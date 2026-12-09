@@ -3,14 +3,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Physics Demos</title>
 <style>
-:root{color-scheme:light dark}
-body{max-width:640px;margin:0 auto;padding:24px 16px;font:17px/1.5 system-ui,sans-serif}
-a{display:block;border:1px solid #8886;border-radius:10px;padding:14px 16px;margin-top:12px;text-decoration:none;color:inherit}
+:root{color-scheme:light dark;--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--line:#dedbd2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--line:#34343d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--line:#34343d}
+:root[data-theme=light]{color-scheme:light}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button{font:inherit;font-size:16px;white-space:nowrap;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+body{max-width:640px;margin:0 auto;padding:24px 16px;font:17px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{display:block;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 16px;margin-top:12px;text-decoration:none;color:inherit}
 a:hover,a:focus{border-color:#d98f00}
 b{display:block}
 </style></head><body>
-<h1>Physics Demos</h1>
+<div class="top"><h1>Physics Demos</h1><button id="theme" type="button"></button></div>
 <a href="wave-pulses.html"><b>Wave pulse superposition</b>Two triangular pulses crossing on a string</a>
 <a href="gravity-spheres.html"><b>Gravitating spheres</b>Momentum and energy for two spheres in deep space</a>
 <!-- To add a demo: copy one <a> line above and change the file name and text. -->
+<script>
+/* same 'theme' key the demos read, so the choice carries over */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)'),btn=document.getElementById('theme');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),t=d?'Switch to light mode':'Switch to dark mode';
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  btn.title=t;btn.setAttribute('aria-label',t)};
+function load(){try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label()}
+btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
+mq.addEventListener('change',label);
+addEventListener('pageshow',load); /* also refreshes after the Back button */
+load();
+</script>
 </body></html>

@@ -18,6 +18,7 @@ input[type=range]{width:100%;accent-color:var(--cm)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Two spheres in deep space</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin:4px 0 0">Released from rest. Only their mutual gravity acts. G = 6.67×10⁻¹¹ N·m²/kg².</p>
@@ -35,7 +36,7 @@ svg text{fill:var(--mut);font:14px system-ui,sans-serif}
 <div class="row"><button id="jStart">Release</button><button id="jD"></button><button id="jHit">Collision</button></div>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .stats b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
 </style>
 <div class="card"><div class="stats" id="stats"></div></div>
@@ -84,15 +85,17 @@ function arrow(s,x1,y,x2,color,w){const L=x2-x1;if(Math.abs(L)<1)return;const h=
   el(s,'path',{d:`M${x2} ${y}L${x2-h} ${y-7}L${x2-h} ${y+7}Z`,style:`fill:${color}`})}
 function scene(d){
   const s=$('scene');s.textContent='';
-  const k=800/P.d0,X=x=>80+x*k,y=120;
+  const W0=s.clientWidth,narrow=W0>0&&W0<850,W=narrow?W0:960,pad=narrow?22:80;
+  const k=(W-2*pad)/P.d0,X=x=>pad+x*k,y=120,aw=narrow?Math.max(.45,W/960):1;
+  s.setAttribute('viewBox',`0 0 ${W} 265`);
   const cm=P.m2*P.d0/M(), x1=cm-P.m2/M()*d, x2=cm+P.m1/M()*d;
-  el(s,'line',{x1:20,x2:940,y1:y,y2:y,style:'stroke:var(--line)'});
+  el(s,'line',{x1:4,x2:W-4,y1:y,y2:y,style:'stroke:var(--line)'});
   [[0,'var(--a)'],[P.d0,'var(--b)']].forEach(([x,c])=>el(s,'line',{x1:X(x),x2:X(x),y1:y-30,y2:y+30,style:`stroke:${c};stroke-dasharray:3 4`}));
   el(s,'line',{x1:X(cm),x2:X(cm),y1:30,y2:200,style:'stroke:var(--cm);stroke-width:2;stroke-dasharray:6 5'});
-  el(s,'text',{x:X(cm),y:22,'text-anchor':'middle'},'center of mass (fixed)');
+  el(s,'text',{x:Math.min(W-75,Math.max(75,X(cm))),y:22,'text-anchor':'middle'},'center of mass (fixed)');
   const u=vrel(d),v1=u*P.m2/M(),v2=u*P.m1/M();
   const vref=vrel(Math.max(contact(),P.d0/2))*Math.max(P.m1,P.m2)/M()||1e-12;
-  const sc=Math.min(70/vref,170/(Math.max(v1,v2)||1e-12));
+  const sc=aw*Math.min(70/vref,170/(Math.max(v1,v2)||1e-12));
   [[x1,P.r1,'var(--a)',v1,1,'1',70],[x2,P.r2,'var(--b)',v2,-1,'2',170]].forEach(([x,r,c,v,dir,n,ay])=>{
     el(s,'circle',{cx:X(x),cy:y,r:r*k,style:`fill:${c};fill-opacity:.75`});
     el(s,'circle',{cx:X(x),cy:y,r:Math.max(14,r*k+3),style:`fill:none;stroke:${c};stroke-width:1.5;stroke-dasharray:4 3`});
@@ -100,20 +103,22 @@ function scene(d){
     el(s,'text',{x:X(x),y:ay+(ay<y?-10:22),'text-anchor':'middle'},'v'+(n==='1'?'₁':'₂'))});
   const by=225;
   el(s,'line',{x1:X(0),x2:X(P.d0),y1:by,y2:by,style:'stroke:var(--mut)'});
-  const step=P.d0>40?10:5;
+  const step=(P.d0>40?10:5)*(W<500?2:1);
   for(let m=0;m<=P.d0;m+=step){el(s,'line',{x1:X(m),x2:X(m),y1:by-4,y2:by+4,style:'stroke:var(--mut)'});el(s,'text',{x:X(m),y:by+20,'text-anchor':'middle'},m)}
-  el(s,'text',{x:945,y:by+20,'text-anchor':'end'},'x (m)');
+  el(s,'text',{x:W/2,y:by+38,'text-anchor':'middle'},'x (m)');
   return {v1,v2,u,x1,x2}
 }
 function momentum(v1,v2){
   const s=$('mom');s.textContent='';
-  const pmax=P.m1*P.m2/M()*vrel(contact())||1,p=P.m1*v1/pmax*330;
-  el(s,'line',{x1:480,x2:480,y1:4,y2:96,style:'stroke:var(--mut)'});
-  arrow(s,480,20,480+p,'var(--a)',8);arrow(s,480,50,480-p,'var(--b)',8);
-  el(s,'circle',{cx:480,cy:80,r:6,style:'fill:var(--cm)'});
-  el(s,'text',{x:10,y:25},'p₁ = +'+sig(P.m1*v1)+' kg·m/s');
-  el(s,'text',{x:10,y:55},'p₂ = −'+sig(P.m2*v2)+' kg·m/s');
-  el(s,'text',{x:10,y:85},'total = 0');
+  const W0=s.clientWidth,narrow=W0>0&&W0<850,W=narrow?W0:960,c=W/2;
+  s.setAttribute('viewBox',`0 0 ${W} ${narrow?120:100}`);
+  const pmax=P.m1*P.m2/M()*vrel(contact())||1,p=P.m1*v1/pmax*(narrow?c-12:330);
+  const rows=narrow?[28,68,106]:[20,50,80];
+  el(s,'line',{x1:c,x2:c,y1:4,y2:116,style:'stroke:var(--mut)'});
+  arrow(s,c,rows[0],c+p,'var(--a)',8);arrow(s,c,rows[1],c-p,'var(--b)',8);
+  el(s,'circle',{cx:c,cy:rows[2],r:6,style:'fill:var(--cm)'});
+  ['p₁ = +'+sig(P.m1*v1)+' kg·m/s','p₂ = −'+sig(P.m2*v2)+' kg·m/s','total = 0'].forEach((t,i)=>
+    el(s,'text',narrow?{x:2,y:[14,54,111][i]}:{x:10,y:rows[i]+5},t));
 }
 function draw(){
   const T=tHit(),t=f*T,d=f>=1?contact():f<=0?P.d0:dAt(t),r=scene(d);
@@ -156,12 +161,15 @@ document.querySelectorAll('[data-k]').forEach(div=>{const k=div.dataset.k,[name,
   n.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setVal(k,P[k]+(e.key==='ArrowUp'?step:-step))}};
   dn.onclick=()=>setVal(k,P[k]-step);up.onclick=()=>setVal(k,P[k]+step)});
 function sync(){Object.values(inputs).forEach(g=>g());f=0;stop();answers();draw()}
+addEventListener('resize',draw);
 $('reset').onclick=()=>{P={...DEF};sync()};
 $('rev').onclick=()=>{const h=$('ans').hidden;$('ans').hidden=!h;$('rev').setAttribute('aria-pressed',h);$('rev').textContent=h?'Hide answers':'Show answers'};
 sync();
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
-const label=()=>$('theme').textContent=isDark()?'Light mode':'Dark mode';
+const label=()=>{const d=isDark(),t=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=t;$('theme').setAttribute('aria-label',t)};
 try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
 $('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
 mq.addEventListener('change',label);label();

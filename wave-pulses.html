@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wave Pulse Superposition</title>
-<meta name="claude:search" content="Interactive physics simulation of two identical triangular wave pulses crossing on a stretched string. Play, scrub or jump between times, show each pulse and their sum, and reveal five snapshot sketches. A superposition and interference demo for class.">
+<meta name="claude:search" content="Interactive physics simulation of two wave pulses crossing on a stretched string. Set each pulse's shape, height and width, play or scrub time, show each pulse and their sum, and view five snapshot sketches. A superposition and interference demo for class.">
 <style>
 :root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--sum:#d98f00;--a:#1f6fd1;--b:#c2417a;--on:#1d1d22;--onink:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--sum:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--on:#eeeef2;--onink:#141418;color-scheme:dark}}
@@ -12,9 +12,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,san
 main{max-width:1000px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:0 0 4px} p{margin:0 0 12px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
+@media (hover:none){.keys{display:none}}
 </style></head><body><main>
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h1>Two pulses on a string</h1><button id="theme" type="button"></button></div>
-<p>Identical triangular pulses, 1.00 cm high and 2.00 cm wide, approach at 2.00 cm/s each. Leading edges are 1.00 cm apart at t = 0.</p>
+<p>Two pulses approach at 2.00 cm/s each, leading edges 1.00 cm apart at t = 0. Textbook case: identical triangles, 1.00 cm high and 2.00 cm wide.</p>
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
@@ -44,69 +46,134 @@ label{display:flex;gap:6px;align-items:center;cursor:pointer}
 <label><input type="checkbox" id="cB" checked><span class="key" style="border-color:var(--b)"></span>Pulse moving left</label>
 <label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1× (real time)</option></select></label>
 </div>
-<p style="margin-top:8px;font-size:.9rem">To have students predict first, uncheck "String (sum)". Keys: space plays, left and right arrows step 0.050 s.</p>
+<p style="margin-top:8px;font-size:.9rem">To have students predict first, uncheck "String (sum)".<span class="keys"> Keys: space plays, left and right arrows step 0.050 s.</span></p>
 
 <style>
 #snaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}
 #snaps[hidden]{display:none}
 #snaps h2{font-size:1rem;margin:0} #snaps p{font-size:.9rem;margin:4px 0 0}
 </style>
+<style>
+.pulses{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.pulses h2{font-size:1rem;margin:0}
+.f{margin-top:8px}.f>label{display:flex;justify-content:space-between}
+.f select{width:100%;margin-top:4px}
+.step{display:flex;gap:6px;margin:4px 0}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.f input[type=range]{width:100%;accent-color:var(--sum)}
+</style>
+<div class="pulses">
+<div class="card" data-p="0"><h2 style="color:var(--a)">Pulse 1 (moving right)</h2></div>
+<div class="card" data-p="1"><h2 style="color:var(--b)">Pulse 2 (moving left)</h2></div>
+</div>
+<div class="row"><button id="preset">Textbook values</button><button id="invert">Inverted pair</button></div>
 <div class="row"><button id="rev" aria-pressed="false">Show all five sketches</button></div>
 <div id="snaps" hidden></div>
 
 <script>
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
-const tri=u=>Math.max(0,1-Math.abs(u));
-const yA=(x,t)=>tri(x-(-1.5+2*t)), yB=(x,t)=>tri(x-(1.5-2*t));
-const S=100,X=x=>(x+3.95)*S,Y=y=>250-y*S;
+/* each shape: u runs from -1 (trailing edge) to +1 (leading edge) */
+const SHAPES={
+ tri:['Triangle',u=>1-Math.abs(u)],
+ rect:['Rectangle',u=>1],
+ sine:['Half sine',u=>Math.cos(Math.PI*u/2)],
+ bell:['Bell (Gaussian)',u=>(Math.exp(-4.5*u*u)-Math.exp(-4.5))/(1-Math.exp(-4.5))],
+ ramp:['Ramp (sawtooth)',u=>(u+1)/2]};
+const DEF={shape:'tri',h:1,w:2};
+let P=[{...DEF},{...DEF}];
+const center=(i,t)=>(i?1:-1)*(.5+P[i].w/2-2*t);
+function y(i,x,t){const p=P[i],u=(i?-1:1)*(x-center(i,t))/(p.w/2);
+  return Math.abs(u)<=1+1e-9?p.h*SHAPES[p.shape][1](Math.max(-1,Math.min(1,u))):0}
+const tEnd=()=>Math.max(1.5,Math.ceil(((1+P[0].w+P[1].w)/4+.25)*4)/4);
+const halfRange=()=>Math.max(3.5,Math.ceil((1+Math.max(P[0].w,P[1].w))*2)/2);
+const isTextbook=()=>P.every(p=>p.shape===DEF.shape&&p.h===DEF.h&&p.w===DEF.w);
 function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
 function plot(svg,t,show){
-  svg.textContent='';svg.setAttribute('viewBox','0 0 760 290');
-  for(let x=-3.5;x<=3.5;x+=.5){el(svg,'line',{class:'g',x1:X(x),x2:X(x),y1:Y(2.25),y2:Y(0)});
-    if(Number.isInteger(x))el(svg,'text',{x:X(x),y:Y(0)+20,'text-anchor':'middle'},x)}
-  for(let y=0;y<=2;y+=.5){el(svg,'line',{class:y?'g':'ax',x1:X(-3.5),x2:X(3.5),y1:Y(y),y2:Y(y)});
-    el(svg,'text',{x:X(-3.5)-6,y:Y(y)+4,'text-anchor':'end'},y.toFixed(1))}
-  el(svg,'text',{x:X(0),y:287,'text-anchor':'middle'},'x (cm)');
-  el(svg,'text',{x:4,y:14},'y (cm)');
-  /* exact corner points, so no sharp tip gets clipped */
-  const a=-1.5+2*t,b=1.5-2*t;
-  const xs=[-3.5,3.5,a-1,a,a+1,b-1,b,b+1].filter(x=>x>=-3.5&&x<=3.5).sort((p,q)=>p-q);
-  const path=f=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(2)+' '+Y(f(x)).toFixed(2)).join('');
-  if(show.sum)el(svg,'path',{class:'sum',d:path(x=>yA(x,t)+yB(x,t))});
-  if(show.a)el(svg,'path',{class:'pa',d:path(x=>yA(x,t))});
-  if(show.b)el(svg,'path',{class:'pb',d:path(x=>yB(x,t))});
+  const L=halfRange();
+  const top=Math.max(2,Math.ceil(Math.max(0,P[0].h)+Math.max(0,P[1].h)));
+  const low=Math.min(0,P[0].h,0+P[1].h,Math.min(0,P[0].h)+Math.min(0,P[1].h));
+  const bot=low<0?Math.min(-1,Math.floor(low)):0, span=top-bot+.25;
+  /* narrow screens: draw in real pixels so labels stay readable */
+  const W=svg.clientWidth,narrow=W>0&&W<500;
+  const left=narrow?30:45,Sx=narrow?(W-left-8)/(2*L):700/(2*L);
+  const Sy=narrow?Math.min(Math.max(Sx,64),300/span):Math.min(100,390/span);
+  const X=x=>left+(x+L)*Sx,Y=v=>16+(top+.25-v)*Sy,foot=Y(bot);
+  svg.textContent='';svg.setAttribute('viewBox',`0 0 ${narrow?W:760} ${foot+40}`);
+  for(let x=-Math.floor(L*2)/2;x<=L;x+=.5){el(svg,'line',{class:'g',x1:X(x),x2:X(x),y1:Y(top+.25),y2:foot});
+    if(Number.isInteger(x)&&(!narrow||L<=4||x%2===0))el(svg,'text',{x:X(x),y:foot+20,'text-anchor':'middle'},x)}
+  const every=Sy<50?1:.5;
+  for(let v=bot;v<=top;v+=every){el(svg,'line',{class:v?'g':'ax',x1:X(-L),x2:X(L),y1:Y(v),y2:Y(v)});
+    el(svg,'text',{x:X(-L)-6,y:Y(v)+4,'text-anchor':'end'},v.toFixed(1))}
+  el(svg,'text',{x:X(0),y:foot+37,'text-anchor':'middle'},'x (cm)');
+  el(svg,'text',{x:4,y:12},'y (cm)');
+  /* dense samples plus both sides of every edge, so jumps stay vertical and tips stay sharp */
+  const xs=[];for(let i=0;i<=700;i++)xs.push(-L+2*L*i/700);
+  [0,1].forEach(i=>[-1,0,1].forEach(k=>{const c=center(i,t)+k*P[i].w/2;xs.push(c-1e-6,c,c+1e-6)}));
+  const pts=xs.filter(x=>x>=-L&&x<=L).sort((p,q)=>p-q);
+  const path=g=>pts.map((x,i)=>(i?'L':'M')+X(x).toFixed(2)+' '+Y(g(x)).toFixed(2)).join('');
+  if(show.sum)el(svg,'path',{class:'sum',d:path(x=>y(0,x,t)+y(1,x,t))});
+  if(show.a)el(svg,'path',{class:'pa',d:path(x=>y(0,x,t))});
+  if(show.b)el(svg,'path',{class:'pb',d:path(x=>y(1,x,t))});
 }
 let t=0,playing=false,last=0;
 const times=[0,.25,.5,.75,1,1.25];
 function draw(){
   plot($('main'),t,{sum:$('cSum').checked,a:$('cA').checked,b:$('cB').checked});
-  $('t').value=t;$('read').textContent='t = '+t.toFixed(3)+' s';
+  $('t').max=tEnd();$('t').value=t;$('read').textContent='t = '+t.toFixed(3)+' s';
   [...$('chips').children].forEach((c,i)=>c.setAttribute('aria-pressed',Math.abs(t-times[i])<.0026));
 }
 function stop(){playing=false;$('play').textContent='Play'}
 function tick(now){if(!playing)return;t+=Math.min(.1,Math.max(0,(now-last)/1000))*+$('spd').value;last=now;
-  if(t>=1.5){t=1.5;stop()}draw();if(playing)requestAnimationFrame(tick)}
-function toggle(){if(playing){stop();return}if(t>=1.5)t=0;playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
+  if(t>=tEnd()){t=tEnd();stop()}draw();if(playing)requestAnimationFrame(tick)}
+function toggle(){if(playing){stop();return}if(t>=tEnd())t=0;playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
 $('play').onclick=toggle;
 $('t').oninput=e=>{stop();t=+e.target.value;draw()};
 times.forEach(v=>{const b=document.createElement('button');b.textContent=v.toFixed(3)+' s';b.onclick=()=>{stop();t=v;draw()};$('chips').appendChild(b)});
 ['cSum','cA','cB'].forEach(i=>$(i).onchange=draw);
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();t=Math.min(1.5,Math.max(0,Math.round((t+(e.key==='ArrowRight'?.05:-.05))*1000)/1000));draw()}});
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();t=Math.min(tEnd(),Math.max(0,Math.round((t+(e.key==='ArrowRight'?.05:-.05))*1000)/1000));draw()}});
 const notes=['Leading edges just meet at x = 0. No overlap yet.',
  'Partial overlap: flat top, 1.00 cm high, from x = −0.500 to 0.500 cm.',
  'Complete overlap: one triangle, 2.00 cm high and 2.00 cm wide.',
  'Same shape as 0.500 s. The pulses have passed through each other.',
  'Same shape as 0.250 s. Pulses separate, unchanged.'];
-times.slice(1).forEach((v,i)=>{const d=document.createElement('div');d.className='card';
+const sketches=times.slice(1).map((v,i)=>{const d=document.createElement('div');d.className='card';
   d.innerHTML='<h2>t = '+v.toFixed(3)+' s</h2>';const s=document.createElementNS(NS,'svg');d.appendChild(s);
-  plot(s,v,{sum:true,a:true,b:true});const p=document.createElement('p');p.textContent=notes[i];d.appendChild(p);$('snaps').appendChild(d)});
-$('rev').onclick=()=>{const h=$('snaps').hidden;$('snaps').hidden=!h;$('rev').setAttribute('aria-pressed',h);$('rev').textContent=h?'Hide the five sketches':'Show all five sketches'};
-draw();
+  const p=document.createElement('p');d.appendChild(p);$('snaps').appendChild(d);
+  return()=>{plot(s,v,{sum:true,a:true,b:true});p.textContent=isTextbook()?notes[i]:''}});
+const drawSketches=()=>{if(!$('snaps').hidden)sketches.forEach(g=>g())};
+$('rev').onclick=()=>{const h=$('snaps').hidden;$('snaps').hidden=!h;$('rev').setAttribute('aria-pressed',h);$('rev').textContent=h?'Hide the five sketches':'Show all five sketches';drawSketches()};
+addEventListener('resize',()=>{draw();drawSketches()});
+/* pulse controls */
+const NUM={h:['Height','cm (negative = inverted)',-2,2,.25],w:['Width','cm',.5,4,.25]},syncs=[];
+function refresh(){syncs.forEach(g=>g());stop();t=Math.min(t,tEnd());draw();drawSketches()}
+document.querySelectorAll('[data-p]').forEach(card=>{const i=+card.dataset.p,n=i+1;
+  const sh=document.createElement('div');sh.className='f';
+  sh.innerHTML=`<label for="shape${n}">Shape</label><select id="shape${n}">${Object.entries(SHAPES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>`;
+  card.appendChild(sh);const sel=sh.querySelector('select');
+  sel.onchange=()=>{P[i].shape=sel.value;refresh()};syncs.push(()=>sel.value=P[i].shape);
+  Object.entries(NUM).forEach(([k,[name,unit,min,max,step]])=>{
+    const d=document.createElement('div');d.className='f';
+    d.innerHTML=`<label for="${k}${n}n"><span>${name}</span><span style="color:var(--mut)">${unit}</span></label>
+    <div class="step"><button type="button" aria-label="Decrease ${name} of pulse ${n}">◀</button><input type="number" id="${k}${n}n" step="any" min="${min}" max="${max}" title="${min} to ${max} cm"><button type="button" aria-label="Increase ${name} of pulse ${n}">▶</button></div>
+    <input type="range" id="${k}${n}" min="${min}" max="${max}" step="${step}" aria-label="${name} of pulse ${n} slider">`;
+    card.appendChild(d);
+    const num=d.querySelector('input[type=number]'),r=d.querySelector('input[type=range]'),[dn,up]=d.querySelectorAll('button');
+    const set=v=>{if(Number.isFinite(v))P[i][k]=Math.round(Math.min(max,Math.max(min,v))*100)/100;refresh()};
+    r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+    num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(P[i][k]+(e.key==='ArrowUp'?step:-step))}};
+    dn.onclick=()=>set(P[i][k]-step);up.onclick=()=>set(P[i][k]+step);
+    syncs.push(()=>{r.value=P[i][k];num.value=P[i][k].toFixed(2)})})});
+$('preset').onclick=()=>{P=[{...DEF},{...DEF}];t=0;refresh()};
+$('invert').onclick=()=>{P=[{...DEF},{...DEF,h:-1}];t=0;refresh()};
+refresh();
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
-const label=()=>$('theme').textContent=isDark()?'Light mode':'Dark mode';
+const label=()=>{const d=isDark(),t=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=t;$('theme').setAttribute('aria-label',t)};
 try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
 $('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
 mq.addEventListener('change',label);label();
