@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravitating Spheres</title>
+<meta name="claude:search" content="Interactive physics simulation of two uniform spheres in deep space pulling each other together by gravity. Adjust masses, radii and separation with sliders, play the motion, watch momentum and speeds, and reveal worked answers. Shows conservation of momentum and energy.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--a:#1f6fd1;--b:#c2417a;--cm:#d98f00;--on:#1d1d22;--onink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--a:#6aaaf5;--b:#f07aae;--cm:#f2ac1e;--on:#eeeef2;--onink:#141418;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--a:#6aaaf5;--b:#f07aae;--cm:#f2ac1e;--on:#eeeef2;--onink:#141418;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+input[type=range]{width:100%;accent-color:var(--cm)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0"><h1>Two spheres in deep space</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin:4px 0 0">Released from rest. Only their mutual gravity acts. G = 6.67×10⁻¹¹ N·m²/kg².</p>
+
+<style>
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font:14px system-ui,sans-serif}
+</style>
+<div class="card"><svg id="scene" viewBox="0 0 960 260" role="img" aria-label="Positions and velocities of the two spheres"></svg>
+<div class="mut" style="font-size:.85rem">Solid disks are drawn to scale. Dashed rings only help you find small spheres.</div></div>
+
+<div class="row"><button id="play" style="min-width:6em">Play</button>
+<div style="flex:1;min-width:200px"><input id="t" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Time"></div>
+<label>Playback <select id="dur"><option value="20">slow</option><option value="10" selected>normal</option><option value="5">fast</option></select></label></div>
+<div class="row"><button id="jStart">Release</button><button id="jD"></button><button id="jHit">Collision</button></div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.stats b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+</style>
+<div class="card"><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Momentum (right is positive)</h2><svg id="mom" viewBox="0 0 960 100" role="img" aria-label="Momentum of each sphere and the total"></svg></div>
+
+<style>
+.s label{display:flex;justify-content:space-between;margin-top:6px}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+</style>
+<div class="grid">
+<div class="card s"><h2 style="color:var(--a)">Sphere 1 (left)</h2><div data-k="m1"></div><div data-k="r1"></div></div>
+<div class="card s"><h2 style="color:var(--b)">Sphere 2 (right)</h2><div data-k="m2"></div><div data-k="r2"></div></div>
+<div class="card s"><h2>Setup</h2><div data-k="d0"></div><div data-k="d"></div></div>
+</div>
+<div class="row"><button id="reset">Reset to textbook values</button><button id="rev" aria-pressed="false">Show answers</button></div>
+
+<style>
+#ans[hidden]{display:none}#ans p{margin:6px 0}
+</style>
+<div class="card" id="ans" hidden></div>
+
+<script>
+const G=6.67e-11,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const DEF={m1:50,m2:100,r1:.2,r2:.2,d0:40,d:20};
+const SL={m1:['Mass m₁','kg',10,500,5,1],r1:['Radius r₁','m',.05,3,.05,2],m2:['Mass m₂','kg',10,500,5,1],r2:['Radius r₂','m',.05,3,.05,2],
+ d0:['Initial center separation','m',10,80,1,1],d:['Find speeds at separation','m',1,80,.5,1]};
+let P={...DEF},f=0,playing=false,last=0;
+const sup={'-':'⁻',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+function sig(v){if(Math.abs(v)<1e-30)return '0';const e=Math.floor(Math.log10(Math.abs(v)));
+  if(e>=-2&&e<4)return v.toPrecision(3);const [m,x]=v.toExponential(2).split('e');return m+'×10'+[...String(+x)].map(c=>sup[c]).join('')}
+/* physics */
+const M=()=>P.m1+P.m2, contact=()=>P.r1+P.r2;
+const vrel=d=>Math.sqrt(Math.max(0,2*G*M()*(1/d-1/P.d0)));
+/* exact radial fall: time to go from rest at d0 to separation d */
+const tAt=d=>{const x=Math.min(1,d/P.d0);return Math.sqrt(P.d0**3/(2*G*M()))*(Math.acos(Math.sqrt(x))+Math.sqrt(x*(1-x)))};
+const dAt=t=>{let lo=contact(),hi=P.d0;for(let i=0;i<60;i++){const m=(lo+hi)/2;tAt(m)>t?lo=m:hi=m}return (lo+hi)/2};
+const tHit=()=>tAt(contact());
+const probe=()=>Math.min(P.d0,Math.max(contact(),P.d));
+/* drawing */
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function arrow(s,x1,y,x2,color,w){const L=x2-x1;if(Math.abs(L)<1)return;const h=Math.min(10,Math.abs(L))*Math.sign(L);
+  el(s,'line',{x1,y1:y,x2:x2-h,y2:y,style:`stroke:${color};stroke-width:${w}`});
+  el(s,'path',{d:`M${x2} ${y}L${x2-h} ${y-7}L${x2-h} ${y+7}Z`,style:`fill:${color}`})}
+function scene(d){
+  const s=$('scene');s.textContent='';
+  const k=800/P.d0,X=x=>80+x*k,y=120;
+  const cm=P.m2*P.d0/M(), x1=cm-P.m2/M()*d, x2=cm+P.m1/M()*d;
+  el(s,'line',{x1:20,x2:940,y1:y,y2:y,style:'stroke:var(--line)'});
+  [[0,'var(--a)'],[P.d0,'var(--b)']].forEach(([x,c])=>el(s,'line',{x1:X(x),x2:X(x),y1:y-30,y2:y+30,style:`stroke:${c};stroke-dasharray:3 4`}));
+  el(s,'line',{x1:X(cm),x2:X(cm),y1:30,y2:200,style:'stroke:var(--cm);stroke-width:2;stroke-dasharray:6 5'});
+  el(s,'text',{x:X(cm),y:22,'text-anchor':'middle'},'center of mass (fixed)');
+  const u=vrel(d),v1=u*P.m2/M(),v2=u*P.m1/M();
+  const vref=vrel(Math.max(contact(),P.d0/2))*Math.max(P.m1,P.m2)/M()||1e-12;
+  const sc=Math.min(70/vref,170/(Math.max(v1,v2)||1e-12));
+  [[x1,P.r1,'var(--a)',v1,1,'1',70],[x2,P.r2,'var(--b)',v2,-1,'2',170]].forEach(([x,r,c,v,dir,n,ay])=>{
+    el(s,'circle',{cx:X(x),cy:y,r:r*k,style:`fill:${c};fill-opacity:.75`});
+    el(s,'circle',{cx:X(x),cy:y,r:Math.max(14,r*k+3),style:`fill:none;stroke:${c};stroke-width:1.5;stroke-dasharray:4 3`});
+    arrow(s,X(x),ay,X(x)+dir*v*sc,c,4);
+    el(s,'text',{x:X(x),y:ay+(ay<y?-10:22),'text-anchor':'middle'},'v'+(n==='1'?'₁':'₂'))});
+  const by=225;
+  el(s,'line',{x1:X(0),x2:X(P.d0),y1:by,y2:by,style:'stroke:var(--mut)'});
+  const step=P.d0>40?10:5;
+  for(let m=0;m<=P.d0;m+=step){el(s,'line',{x1:X(m),x2:X(m),y1:by-4,y2:by+4,style:'stroke:var(--mut)'});el(s,'text',{x:X(m),y:by+20,'text-anchor':'middle'},m)}
+  el(s,'text',{x:945,y:by+20,'text-anchor':'end'},'x (m)');
+  return {v1,v2,u,x1,x2}
+}
+function momentum(v1,v2){
+  const s=$('mom');s.textContent='';
+  const pmax=P.m1*P.m2/M()*vrel(contact())||1,p=P.m1*v1/pmax*330;
+  el(s,'line',{x1:480,x2:480,y1:4,y2:96,style:'stroke:var(--mut)'});
+  arrow(s,480,20,480+p,'var(--a)',8);arrow(s,480,50,480-p,'var(--b)',8);
+  el(s,'circle',{cx:480,cy:80,r:6,style:'fill:var(--cm)'});
+  el(s,'text',{x:10,y:25},'p₁ = +'+sig(P.m1*v1)+' kg·m/s');
+  el(s,'text',{x:10,y:55},'p₂ = −'+sig(P.m2*v2)+' kg·m/s');
+  el(s,'text',{x:10,y:85},'total = 0');
+}
+function draw(){
+  const T=tHit(),t=f*T,d=f>=1?contact():f<=0?P.d0:dAt(t),r=scene(d);
+  momentum(r.v1,r.v2);
+  $('t').value=f;
+  $('stats').innerHTML=[['Time',sig(t/86400)+' days'],['Center separation',d.toFixed(2)+' m'],['Speed v₁',sig(r.v1)+' m/s'],['Speed v₂',sig(r.v2)+' m/s'],
+    ['Relative speed',sig(r.u)+' m/s'],['Sphere 1 has moved',r.x1.toFixed(2)+' m']].map(([a,b])=>`<div><span class="mut">${a}</span><b>${b}</b></div>`).join('')+
+    (f>=1?'<div><b style="color:var(--cm)">Surfaces touch</b></div>':'');
+}
+function answers(){
+  const d=probe(),u=vrel(d),x=P.m2/M()*(P.d0-contact());
+  $('jD').textContent='Separation '+d.toFixed(1)+' m';
+  $('ans').innerHTML=`<p><b>(a)</b> Take both spheres as the system. Gravity between them is internal (equal and opposite, Newton's third law) and there is no external force, so total momentum stays constant. It starts at zero, so m₁v₁ = m₂v₂ in magnitude.</p>
+  <p><b>(b)</b> Energy: −Gm₁m₂/d₀ = −Gm₁m₂/d + ½m₁v₁² + ½m₂v₂². With momentum this gives v_rel = √[2G(m₁+m₂)(1/d − 1/d₀)].</p>
+  <p>At d = ${d.toFixed(1)} m: (i) v₁ = <b>${sig(u*P.m2/M())} m/s</b>, v₂ = <b>${sig(u*P.m1/M())} m/s</b>. (ii) v_rel = <b>${sig(u)} m/s</b>.</p>
+  <p><b>(c)</b> The center of mass stays put, so m₁Δx₁ = m₂Δx₂. At contact Δx₁ + Δx₂ = d₀ − (r₁+r₂). So Δx₁ = m₂(d₀ − r₁ − r₂)/(m₁+m₂) = <b>${sig(x)} m</b>.</p>
+  <p class="mut">Extra: the collision happens ${sig(tHit()/86400)} days after release. Acceleration is not constant, so constant-acceleration kinematics does not apply.</p>`;
+}
+function stop(){playing=false;$('play').textContent='Play'}
+function tick(now){if(!playing)return;f+=Math.min(.1,Math.max(0,(now-last)/1000))/+$('dur').value;last=now;
+  if(f>=1){f=1;stop()}draw();if(playing)requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing){stop();return}if(f>=1)f=0;playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick)};
+$('t').oninput=e=>{stop();f=+e.target.value;draw()};
+const jump=v=>{stop();f=v;draw()};
+$('jStart').onclick=()=>jump(0);$('jHit').onclick=()=>jump(1);$('jD').onclick=()=>jump(tAt(probe())/tHit());
+const inputs={};
+function setVal(k,v){
+  const [,,min,max]=SL[k];
+  if(Number.isFinite(v)){P[k]=Math.round(Math.min(max,Math.max(min,v))*1000)/1000;
+    if(P.d>P.d0)P.d=P.d0;stop();if(k!=='d')f=0}
+  Object.values(inputs).forEach(g=>g());answers();draw()}
+document.querySelectorAll('[data-k]').forEach(div=>{const k=div.dataset.k,[name,unit,min,max,step,dp]=SL[k];
+  div.innerHTML=`<label for="${k}n"><span>${name}</span><span class="mut">${unit}</span></label>
+  <div class="step"><button type="button" aria-label="Decrease ${name}">◀</button><input type="number" id="${k}n" min="${min}" max="${max}" step="any" inputmode="decimal" title="${min} to ${max} ${unit}"><button type="button" aria-label="Increase ${name}">▶</button></div>
+  <input type="range" id="${k}" min="${min}" max="${max}" step="${step}" aria-label="${name} slider">`;
+  const i=div.querySelector('input[type=range]'),n=div.querySelector('input[type=number]'),[dn,up]=div.querySelectorAll('button');
+  inputs[k]=()=>{i.value=P[k];const v=P[k];n.value=Math.abs(v-+v.toFixed(dp))<1e-9?v.toFixed(dp):String(v)};
+  i.oninput=()=>setVal(k,+i.value);
+  n.onchange=()=>setVal(k,n.value===''?NaN:+n.value);
+  n.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setVal(k,P[k]+(e.key==='ArrowUp'?step:-step))}};
+  dn.onclick=()=>setVal(k,P[k]-step);up.onclick=()=>setVal(k,P[k]+step)});
+function sync(){Object.values(inputs).forEach(g=>g());f=0;stop();answers();draw()}
+$('reset').onclick=()=>{P={...DEF};sync()};
+$('rev').onclick=()=>{const h=$('ans').hidden;$('ans').hidden=!h;$('rev').setAttribute('aria-pressed',h);$('rev').textContent=h?'Hide answers':'Show answers'};
+sync();
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>$('theme').textContent=isDark()?'Light mode':'Dark mode';
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
+mq.addEventListener('change',label);label();
+</script>
+</main></body></html>
