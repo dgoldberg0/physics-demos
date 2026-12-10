@@ -24,11 +24,22 @@ label{display:flex;gap:6px;align-items:center;cursor:pointer}
 svg{display:block;width:100%;height:auto}
 .g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
 svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font-family:'Cambria Math','STIX Two Math','STIX Two Text','Latin Modern Math','Times New Roman',serif;font-style:italic;font-size:15px}
 .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
-.eq{font:1.15rem/1.5 "Cambria Math","STIX Two Math","Times New Roman",serif;overflow-wrap:anywhere}
-.eq i{font-style:italic}
+var{font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
+.eq{font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;text-align:center;line-height:1.6}
+.eq var{font-size:1em}
+#eqSym{font-size:clamp(1.4rem,5vw,1.9rem)}
+#eqNum{font-size:clamp(1rem,3.4vw,1.2rem);margin-top:4px}
+.eq .u{font-size:.85em}
+.nw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.rt{border-top:1px solid currentColor;padding:0 .1em}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
-.stats div{font-size:.85rem;color:var(--mut)}
+.stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
+.stats div>span.l{display:block;line-height:1.5}
 .stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 10px}
 .f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
@@ -43,7 +54,7 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 #read{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;min-width:7em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Sinusoidal traveling wave</h1><button id="theme" type="button"></button></div>
-<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at v = ω/k. The top graph shows y versus x along the string; paused, it is a snapshot graph. The bottom graph is the history of one tracked particle.</p>
+<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at <var>v</var> = <var>ω</var>/<var>k</var>. The top graph shows <var>y</var> versus <var>x</var> along the string; paused, it is a snapshot graph. The bottom graph is the history of one tracked particle.</p>
 
 <div class="card">
 <div class="eq" id="eqSym"></div>
@@ -51,20 +62,20 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 <div class="stats" id="stats"></div>
 </div>
 
-<div class="card"><h2 id="snapTitle">Snapshot of the string: y versus x at t = 0.00 s</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
+<div class="card"><h2 id="snapTitle">Snapshot of the string</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
 <span><span class="key" style="border-color:var(--w)"></span> string</span>
-<span><span class="key" style="border-color:var(--b)"></span> tracked particle at x₀</span>
-<span id="legC"><span class="key" style="border-color:var(--a)"></span> one crest, with arrow for wave velocity v</span>
-<span id="legV"><span class="arr" style="color:var(--b)">↑</span> particle velocity v<sub>y</sub></span>
-<span id="legA"><span class="arr" style="color:var(--acc)">↑</span> particle acceleration a<sub>y</sub></span></div></div>
+<span><span class="key" style="border-color:var(--b)"></span> tracked particle at <var>x<sub>0</sub></var></span>
+<span id="legC"><span class="key" style="border-color:var(--a)"></span> one crest, with arrow for wave velocity <var>v</var></span>
+<span id="legV"><span class="arr" style="color:var(--b)">↑</span> particle velocity <var>v<sub>y</sub></var></span>
+<span id="legA"><span class="arr" style="color:var(--acc)">↑</span> particle acceleration <var>a<sub>y</sub></var></span></div></div>
 
 <div class="row"><button id="play" style="min-width:6em">Play</button>
 <button id="back" aria-label="Step back 0.1 s">◀</button><button id="fwd" aria-label="Step forward 0.1 s">▶</button>
-<button id="t0">t = 0</button><span id="read"></span>
+<button id="t0"><var>t</var> = 0</button><span id="read"></span>
 <label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option></select></label></div>
 
-<div class="card"><h2 id="histTitle">History: y versus t for the particle at x₀</h2><svg id="hist" role="img" aria-label="Displacement of the tracked particle versus time"></svg></div>
+<div class="card"><h2 id="histTitle">History graph</h2><svg id="hist" role="img" aria-label="Displacement of the tracked particle versus time"></svg></div>
 
 <div class="row">
 <label><input type="checkbox" id="cMark" checked>λ and T markers</label>
@@ -89,7 +100,7 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 <div class="row"><button id="reset">Default values</button></div>
 
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
-<p style="margin:0">An ideal, endless string with no damping and no reflections, so the wave is a perfect sinusoid everywhere. Displacement is transverse (along y only) and small compared with λ in a real string; here the y scale is stretched so the motion is easy to see. In this page you set k and ω independently; in a real medium the wave speed is fixed by the medium (on a string, v = √(F_T/μ)), so use "Keep v fixed" to model one medium. Graph windows: x from 0 to 4.00 m, t in pages of 8.00 s.</p></div>
+<p style="margin:0">An ideal, endless string with no damping and no reflections, so the wave is a perfect sinusoid everywhere. Displacement is transverse (along <var>y</var> only) and small compared with <var>λ</var> in a real string; here the <var>y</var> scale is stretched so the motion is easy to see. In this page you set <var>k</var> and <var>ω</var> independently; in a real medium the wave speed is fixed by the medium (on a string, <span class=nw><var>v</var> = √<span class=rt><var>F</var><sub>T</sub>/<var>μ</var></span></span>), so use "Keep <var>v</var> fixed" to model one medium. Graph windows: <var>x</var> from 0 to 4.00 m, <var>t</var> in pages of 8.00 s.</p></div>
 
 <script>
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI;
@@ -123,17 +134,18 @@ function frame(svg,xmax,xstep,xlab,ylab){
   for(let v=-.5;v<=.5001;v+=.1){const lab=Math.abs(Math.round(v*100))%25===0;
     el(svg,'line',{class:Math.abs(v)<1e-9?'ax':'g',x1:X(0),x2:X(xmax),y1:Y(v),y2:Y(v)});
     if(lab)el(svg,'text',{x:X(0)-6,y:Y(v)+4,'text-anchor':'end'},sig(v,2).replace(/^0\.00?$/,'0'))}
-  el(svg,'text',{x:(X(0)+X(xmax))/2,y:H-6,'text-anchor':'middle'},xlab.t);
-  el(svg,'text',{x:4,y:14},ylab);
+  el(svg,'text',{x:(X(0)+X(xmax))/2,y:H-6,'text-anchor':'middle'}).innerHTML=xlab.t;
+  el(svg,'text',{x:4,y:14}).innerHTML=ylab;
   return{X,Y,W,H,tp}}
+const IT=c=>`<tspan class="mi">${c}</tspan>`;
 function arrowH(svg,x1,x2,yp,txt,color){ /* horizontal double arrow with a label above */
   el(svg,'line',{x1,x2,y1:yp,y2:yp,stroke:color,'stroke-width':1.6});
   [[x1,1],[x2,-1]].forEach(([x,s])=>el(svg,'path',{d:`M${x} ${yp}l${8*s} -4v8z`,fill:color}));
-  const tx=el(svg,'text',{x:(x1+x2)/2,y:yp-6,'text-anchor':'middle',style:`fill:${color};font-weight:600`},txt)}
+  const tx=el(svg,'text',{x:(x1+x2)/2,y:yp-6,'text-anchor':'middle',style:`fill:${color};font-weight:600`});tx.innerHTML=txt}
 
 function drawSnap(){
   $('legC').hidden=!$('cCrest').checked;$('legV').hidden=!$('cVel').checked;$('legA').hidden=!$('cAcc').checked;
-  const svg=$('snap'),{X,Y,W,tp}=frame(svg,XMAX,.5,{t:'x (m)',off:''},'y (m)');
+  const svg=$('snap'),{X,Y,W,tp}=frame(svg,XMAX,.5,{t:IT('x')+' (m)',off:''},IT('y')+' (m)');
   const C=getComputedStyle(document.documentElement),cw=C.getPropertyValue('--w').trim(),ca=C.getPropertyValue('--a').trim(),cb=C.getPropertyValue('--b').trim();
   const n=Math.max(400,Math.round(W*1.5));let d='';
   for(let i=0;i<=n;i++){const x=XMAX*i/n;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(y(x,t)).toFixed(1)}
@@ -143,7 +155,7 @@ function drawSnap(){
   const xc=crestX(t);
   if($('cMark').checked&&S.A>0){const x2=xc+S.dir*lam();/* bracket runs ahead of the marked crest; hidden once it no longer fits */
     if(x2>=0&&x2<=XMAX&&xc<=XMAX){[xc,x2].forEach(x=>el(svg,'line',{x1:X(x),x2:X(x),y1:Y(S.A),y2:tp-10,stroke:ca,'stroke-width':1,'stroke-dasharray':'2 3'}));
-      arrowH(svg,X(Math.min(xc,x2)),X(Math.max(xc,x2)),tp-10,'λ = '+sig(lam())+' m',ca)}}
+      arrowH(svg,X(Math.min(xc,x2)),X(Math.max(xc,x2)),tp-10,IT('λ')+' = '+sig(lam())+' m',ca)}}
   /* one crest, tagged with a large marker and an arrow for the wave velocity */
   if($('cCrest').checked&&S.A>0&&xc<=XMAX){const cx=X(xc),cy=Y(S.A),s=S.dir,L=Math.min(70,W*.12);
     el(svg,'line',{x1:cx,x2:cx,y1:cy,y2:Y(-YMAX),stroke:ca,'stroke-width':1.5,'stroke-dasharray':'4 4'});
@@ -151,7 +163,7 @@ function drawSnap(){
     const arY=Y(-S.A)+22>Y(-YMAX)?Y(-YMAX)-8:Y(-S.A)+22,ex=cx+s*L;
     el(svg,'line',{x1:cx,x2:ex-s*8,y1:arY,y2:arY,stroke:ca,'stroke-width':3});
     el(svg,'path',{d:`M${ex} ${arY}l${-s*11} -6v12z`,fill:ca});
-    const lr=s>0?cx<W-120:cx<120;el(svg,'text',{x:cx+(lr?6:-6),y:arY+20,'text-anchor':lr?'start':'end',class:'halo',style:`fill:${ca};font-weight:600`},'v = '+sig(speed())+' m/s')}
+    const lr=s>0?cx<W-120:cx<120;el(svg,'text',{x:cx+(lr?6:-6),y:arY+20,'text-anchor':lr?'start':'end',class:'halo',style:`fill:${ca};font-weight:600`}).innerHTML=IT('v')+' = '+sig(speed())+' m/s'}
   /* tracked particle: its path, the particle and its velocity */
   const x0=S.x0,yy=y(x0,t),px=X(x0),py=Y(yy);
   el(svg,'line',{x1:px,x2:px,y1:Y(S.A),y2:Y(-S.A),stroke:cb,'stroke-width':6,opacity:.25,'stroke-linecap':'round'});
@@ -166,7 +178,7 @@ function drawSnap(){
   el(svg,'circle',{cx:px,cy:py,r:7,fill:cb,style:'stroke:var(--card);stroke-width:2'});
 }
 function drawHist(){
-  const t0=Math.floor(t/TW+1e-9)*TW,svg=$('hist'),{X,Y,tp}=frame(svg,TW,.5,{t:'t (s)',off:''},'y (m)');
+  const t0=Math.floor(t/TW+1e-9)*TW,svg=$('hist'),{X,Y,tp}=frame(svg,TW,.5,{t:IT('t')+' (s)',off:''},IT('y')+' (m)');
   /* tick labels show real time on later pages */
   if(t0>0)svg.querySelectorAll('text').forEach(e=>{if(/^\d+$/.test(e.textContent))e.textContent=+e.textContent+t0});
   const C=getComputedStyle(document.documentElement),cb=C.getPropertyValue('--b').trim(),cm=C.getPropertyValue('--mut').trim();
@@ -178,21 +190,21 @@ function drawHist(){
   if($('cMark').checked&&S.A>0){const p1=peakT(t0),p2=p1+per();
     if(p2<=t0+TW&&($('cAhead').checked||p2<=t+1e-9)){
       [p1,p2].forEach(p=>el(svg,'line',{x1:X(p-t0),x2:X(p-t0),y1:Y(S.A),y2:tp-10,stroke:cb,'stroke-width':1,'stroke-dasharray':'2 3'}));
-      arrowH(svg,X(p1-t0),X(p2-t0),tp-10,'T = '+sig(per())+' s',cb)}}
+      arrowH(svg,X(p1-t0),X(p2-t0),tp-10,IT('T')+' = '+sig(per())+' s',cb)}}
 }
 function drawText(){
   const s=S.dir>0?'−':'+',ph=S.phi;
-  $('eqSym').innerHTML=`<i>y</i>(<i>x</i>, <i>t</i>) = <i>A</i> cos(<i>kx</i> ${s} <i>ωt</i> + <i>φ</i>)`;
-  $('eqNum').innerHTML=`<i>y</i> = (${sig(S.A)} m) cos[(${sig(S.k)} rad/m)<i>x</i> ${s} (${sig(S.w)} rad/s)<i>t</i> ${ph<0?'−':'+'} ${sig(Math.abs(ph))} rad]`;
-  const st=[['Wave number k',sig(S.k)+' rad/m'],['Wavelength λ = 2π/k',sig(lam())+' m'],
-   ['Angular freq. ω',sig(S.w)+' rad/s'],['Frequency f = ω/2π',sig(S.w/TAU)+' Hz'],['Period T = 1/f',sig(per())+' s'],
-   ['Wave speed v = ω/k',sig(speed())+' m/s '+(S.dir>0?'(+x)':'(−x)')],
-   ['Particle y at x₀',sig(y(S.x0,t))+' m'],['Particle v<sub>y</sub> at x₀',sig(vy(S.x0,t))+' m/s'],['Max |v<sub>y</sub>| = Aω',sig(S.A*S.w)+' m/s'],
-   ['Particle a<sub>y</sub> at x₀',sig(ay(S.x0,t))+' m/s²'],['Max |a<sub>y</sub>| = Aω²',sig(S.A*S.w*S.w)+' m/s²']];
-  $('stats').innerHTML=st.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
-  $('read').textContent='t = '+t.toFixed(2)+' s';
-  $('snapTitle').textContent=playing?'String in motion: y versus x':'Snapshot of the string: y versus x at t = '+t.toFixed(2)+' s';
-  $('histTitle').textContent='History: y versus t for the particle at x₀ = '+sig(S.x0)+' m';
+  $('eqSym').innerHTML=`<var>y</var>(<var>x</var>,&thinsp;<var>t</var>) = <var>A</var>&thinsp;cos(<var>kx</var> ${s} <var>ωt</var> + <var>φ</var>)`;
+  $('eqNum').innerHTML=`<span class=nw><var>y</var> = (${sig(S.A)}&nbsp;<span class=u>m</span>)&thinsp;cos[(${sig(S.k)}&nbsp;<span class=u>rad/m</span>)&thinsp;<var>x</var></span> <span class=nw>${s} (${sig(S.w)}&nbsp;<span class=u>rad/s</span>)&thinsp;<var>t</var></span> <span class=nw>${ph<0?'−':'+'} ${sig(Math.abs(ph))}&nbsp;<span class=u>rad</span>]</span>`;
+  const st=[['Wave number <var>k</var>',sig(S.k)+' rad/m'],['Wavelength <var>λ</var> = <span class=fr><span>2π</span><span><var>k</var></span></span>',sig(lam())+' m'],
+   ['Angular frequency <var>ω</var>',sig(S.w)+' rad/s'],['Frequency <var>f</var> = <span class=fr><span><var>ω</var></span><span>2π</span></span>',sig(S.w/TAU)+' Hz'],['Period <var>T</var> = <span class=fr><span>1</span><span><var>f</var></span></span>',sig(per())+' s'],
+   ['Wave speed <var>v</var> = <span class=fr><span><var>ω</var></span><span><var>k</var></span></span>',sig(speed())+' m/s '+(S.dir>0?'(+<var>x</var>)':'(−<var>x</var>)')],
+   ['Particle <var>y</var> at <var>x<sub>0</sub></var>',sig(y(S.x0,t))+' m'],['Particle <var>v<sub>y</sub></var>',sig(vy(S.x0,t))+' m/s'],['|<var>v<sub>y</sub></var>|<span class=sub>max</span> = <var>Aω</var>',sig(S.A*S.w)+' m/s'],
+   ['Particle <var>a<sub>y</sub></var> = −<var>ω</var>²<var>y</var>',sig(ay(S.x0,t))+' m/s²'],['|<var>a<sub>y</sub></var>|<span class=sub>max</span> = <var>Aω</var>²',sig(S.A*S.w*S.w)+' m/s²']];
+  $('stats').innerHTML=st.map(([a,b])=>`<div><span class=l>${a}</span><b>${b}</b></div>`).join('');
+  $('read').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';
+  $('snapTitle').innerHTML=playing?'String in motion: <var>y</var> versus <var>x</var>':'Snapshot of the string: <var>y</var> versus <var>x</var> at <var>t</var> = '+t.toFixed(2)+' s';
+  $('histTitle').innerHTML='History: <var>y</var> versus <var>t</var> for the particle at <var>x<sub>0</sub></var> = '+sig(S.x0)+' m';
 }
 function draw(){drawSnap();drawHist();drawText()}
 
@@ -200,16 +212,16 @@ function draw(){drawSnap();drawHist();drawText()}
 function setK(v){v=clamp(v,KMIN,KMAX);if($('lock').checked){const c=speed();v=clamp(v,WMIN/c,WMAX/c);S.w=c*v}S.k=v}
 function setW(v){v=clamp(v,WMIN,WMAX);if($('lock').checked){const c=speed();v=clamp(v,c*KMIN,c*KMAX);S.k=v/c}S.w=v}
 const SPEC={
- cA:{modes:{a:{name:'Amplitude A',unit:'m',min:0,max:.5,step:.01,get:()=>S.A,set:v=>S.A=clamp(v,0,.5)}}},
+ cA:{modes:{a:{name:'Amplitude A',html:'Amplitude <var>A</var>',unit:'m',min:0,max:.5,step:.01,get:()=>S.A,set:v=>S.A=clamp(v,0,.5)}}},
  cK:{modes:{k:{name:'Wave number k',unit:'rad/m',min:.79,max:12.56,step:.01,get:()=>S.k,set:setK},
             lam:{name:'Wavelength λ',unit:'m',min:.5,max:8,step:.05,get:lam,set:v=>setK(TAU/v)}},mode:()=>kMode,setMode:m=>kMode=m},
  cW:{modes:{w:{name:'Angular frequency ω',unit:'rad/s',min:.79,max:12.56,step:.01,get:()=>S.w,set:setW},
             f:{name:'Frequency f',unit:'Hz',min:.125,max:2,step:.005,get:()=>S.w/TAU,set:v=>setW(v*TAU)}},mode:()=>wMode,setMode:m=>wMode=m},
- cP:{modes:{p:{name:'Phase constant φ',unit:'rad',min:-3.14,max:3.14,step:PI/12,get:()=>S.phi,set:v=>S.phi=clamp(v,-PI,PI)}}},
- cX:{modes:{x:{name:'Tracked particle x₀',unit:'m',min:0,max:4,step:.05,get:()=>S.x0,set:v=>S.x0=clamp(v,0,XMAX)}}}};
+ cP:{modes:{p:{name:'Phase constant φ',html:'Phase constant <var>φ</var>',unit:'rad',min:-3.14,max:3.14,step:PI/12,get:()=>S.phi,set:v=>S.phi=clamp(v,-PI,PI)}}},
+ cX:{modes:{x:{name:'Tracked particle x₀',html:'Tracked particle <var>x<sub>0</sub></var>',unit:'m',min:0,max:4,step:.05,get:()=>S.x0,set:v=>S.x0=clamp(v,0,XMAX)}}}};
 const syncs=[];
 Object.entries(SPEC).forEach(([id,sp])=>{const box=$(id),keys=Object.keys(sp.modes),cur=()=>sp.modes[sp.mode?sp.mode():keys[0]];
-  const lab=keys.length>1?`<select id="${id}m" aria-label="Quantity to set">${keys.map(k=>`<option value="${k}">${sp.modes[k].name}</option>`).join('')}</select>`:`<label for="${id}n">${sp.modes[keys[0]].name}</label>`;
+  const lab=keys.length>1?`<select id="${id}m" aria-label="Quantity to set">${keys.map(k=>`<option value="${k}">${sp.modes[k].name}</option>`).join('')}</select>`:`<label for="${id}n">${sp.modes[keys[0]].html||sp.modes[keys[0]].name}</label>`;
   box.innerHTML=`<div class="lab">${lab}<span class="mut" data-u></span></div>
   <div class="step"><button type="button" data-d="-1">◀</button><input type="number" id="${id}n" step="any"><button type="button" data-d="1">▶</button></div>
   <input type="range" aria-label="slider">`;
