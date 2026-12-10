@@ -4,9 +4,9 @@
 <title>Sinusoidal Traveling Wave</title>
 <meta name="claude:search" content="Interactive physics simulation of the sinusoidal traveling wave y(x,t) = A cos(kx - wt + phi). Adjust amplitude, wave number or wavelength, angular frequency or frequency, and phase constant. Watch a snapshot graph (y vs x) and a history graph (y vs t) for one tracked particle, follow a crest moving at v = w/k, and lock the wave speed to see wavelength and frequency trade off.">
 <style>
-:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--a:#1f6fd1;--b:#c2417a;--on:#1d1d22;--onink:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--on:#eeeef2;--onink:#141418;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--on:#eeeef2;--onink:#141418;color-scheme:dark}
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--a:#1f6fd1;--b:#c2417a;--acc:#1a8a47;--on:#1d1d22;--onink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--acc:#52c77e;--on:#eeeef2;--onink:#141418;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--acc:#52c77e;--on:#eeeef2;--onink:#141418;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:16px}
@@ -66,9 +66,10 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 <label><input type="checkbox" id="cMark" checked>λ and T markers</label>
 <label><input type="checkbox" id="cCrest" checked>Follow a crest (blue)</label>
 <label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
+<label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
 <label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
 </div>
-<p class="mut" style="margin-top:8px;font-size:.9rem">The particle arrow is drawn at full length when its speed is the maximum, Aω. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
+<p class="mut" style="margin-top:8px;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: Aω for velocity, Aω² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
 <div class="ctrls">
 <div class="card f" id="cA"></div>
@@ -98,6 +99,7 @@ function sig(v,n=3){if(!Number.isFinite(v))return'';if(Math.abs(v)<5e-10)return(
   const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
 /* physics */
 const y=(x,tt)=>S.A*Math.cos(S.k*x-S.dir*S.w*tt+S.phi);
+const ay=(x,tt)=>-S.w*S.w*y(x,tt);
 const vy=(x,tt)=>S.dir*S.A*S.w*Math.sin(S.k*x-S.dir*S.w*tt+S.phi);
 const speed=()=>S.w/S.k,lam=()=>TAU/S.k,per=()=>TAU/S.w;
 /* a crest has phase 0 (mod 2 pi). Follow one crest across as many whole wavelengths as fit on screen,
@@ -141,20 +143,27 @@ function drawSnap(){
   if($('cCrest').checked&&S.A>0&&xc<=XMAX){const cx=X(xc),cy=Y(S.A),s=S.dir,L=Math.min(70,W*.12);
     el(svg,'line',{x1:cx,x2:cx,y1:cy,y2:Y(-YMAX),stroke:ca,'stroke-width':1.5,'stroke-dasharray':'4 4'});
     el(svg,'circle',{cx,cy,r:9,fill:ca,style:'stroke:var(--card);stroke-width:2'});
-    const ay=Y(-S.A)+22>Y(-YMAX)?Y(-YMAX)-8:Y(-S.A)+22,ex=cx+s*L;
-    el(svg,'line',{x1:cx,x2:ex-s*8,y1:ay,y2:ay,stroke:ca,'stroke-width':3});
-    el(svg,'path',{d:`M${ex} ${ay}l${-s*11} -6v12z`,fill:ca});
-    const lr=s>0?cx<W-120:cx<120;el(svg,'text',{x:cx+(lr?6:-6),y:ay+20,'text-anchor':lr?'start':'end',class:'halo',style:`fill:${ca};font-weight:600`},'v = '+sig(speed())+' m/s')}
+    const arY=Y(-S.A)+22>Y(-YMAX)?Y(-YMAX)-8:Y(-S.A)+22,ex=cx+s*L;
+    el(svg,'line',{x1:cx,x2:ex-s*8,y1:arY,y2:arY,stroke:ca,'stroke-width':3});
+    el(svg,'path',{d:`M${ex} ${arY}l${-s*11} -6v12z`,fill:ca});
+    const lr=s>0?cx<W-120:cx<120;el(svg,'text',{x:cx+(lr?6:-6),y:arY+20,'text-anchor':lr?'start':'end',class:'halo',style:`fill:${ca};font-weight:600`},'v = '+sig(speed())+' m/s')}
   /* tracked particle: its path, the particle and its velocity */
   const x0=S.x0,yy=y(x0,t),px=X(x0),py=Y(yy);
   el(svg,'line',{x1:px,x2:px,y1:Y(S.A),y2:Y(-S.A),stroke:cb,'stroke-width':6,opacity:.25,'stroke-linecap':'round'});
+  /* velocity and acceleration arrows; each is full length at its maximum (A omega, A omega^2) */
+  const cacc=C.getPropertyValue('--acc').trim(),H2=.3*(Y(-YMAX)-Y(YMAX)),showV=$('cVel').checked&&S.A>0,showA=$('cAcc').checked&&S.A>0,off=showV&&showA?9:0;
+  const arrow=(ax,L,col)=>{if(Math.abs(L)<=2)return;const s=Math.sign(L),st=off?py:py-s*9,e=st-L;
+    el(svg,'line',{x1:ax,x2:ax,y1:st,y2:e+s*8,stroke:col,'stroke-width':4});
+    el(svg,'path',{d:`M${ax} ${e}l-7 ${s*12}h14z`,fill:col})};
+  const v=vy(x0,t),a=ay(x0,t);
+  if(showV)arrow(px+off,v/(S.A*S.w)*H2,cb);
+  if(showA)arrow(px-off,a/(S.A*S.w*S.w)*H2,cacc);
   el(svg,'circle',{cx:px,cy:py,r:7,fill:cb,style:'stroke:var(--card);stroke-width:2'});
-  if($('cVel').checked&&S.A>0){const v=vy(x0,t),L=v/(S.A*S.w)*.3*(Y(-YMAX)-Y(YMAX));/* full length = max speed A omega */
-    if(Math.abs(L)>2){const s=Math.sign(L),st=py-s*9,e=py-s*9-L;
-      el(svg,'line',{x1:px,x2:px,y1:st,y2:e+s*8,stroke:cb,'stroke-width':4});
-      el(svg,'path',{d:`M${px} ${e}l-7 ${s*12}h14z`,fill:cb})}
-    const cr=$('cCrest').checked&&xc<=XMAX&&xc>x0&&X(xc)-px<150,right=px<W-140&&!(cr&&px>140),tx=el(svg,'text',{x:px+(right?12:-12),y:py+(L>=0?20:-12),'text-anchor':right?'start':'end',class:'halo',style:`fill:${cb};font-weight:600`});
-    tx.innerHTML='v<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> = '+sig(v)+' m/s</tspan>'}
+  const cr=$('cCrest').checked&&xc<=XMAX&&xc>x0&&X(xc)-px<150,right=px<W-150&&!(cr&&px>150);
+  const lab=(yy,col,q,val,u)=>{const tx=el(svg,'text',{x:px+(right?16:-16),y:yy,'text-anchor':right?'start':'end',class:'halo',style:`fill:${col};font-weight:600`});
+    tx.innerHTML=q+'<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> = '+sig(val)+' '+u+'</tspan>'};
+  if(showV)lab(showA?py-6:py+(v>=0?20:-12),cb,'v',v,'m/s');
+  if(showA)lab(showV?py+14:py+(a>=0?20:-12),cacc,'a',a,'m/s²');
 }
 function drawHist(){
   const t0=Math.floor(t/TW+1e-9)*TW,svg=$('hist'),{X,Y,tp}=frame(svg,TW,.5,{t:'t (s)',off:''},'y (m)');
@@ -178,7 +187,8 @@ function drawText(){
   const st=[['Wave number k',sig(S.k)+' rad/m'],['Wavelength λ = 2π/k',sig(lam())+' m'],
    ['Angular freq. ω',sig(S.w)+' rad/s'],['Frequency f = ω/2π',sig(S.w/TAU)+' Hz'],['Period T = 1/f',sig(per())+' s'],
    ['Wave speed v = ω/k',sig(speed())+' m/s '+(S.dir>0?'(+x)':'(−x)')],
-   ['Particle y at x₀',sig(y(S.x0,t))+' m'],['Particle v<sub>y</sub> at x₀',sig(vy(S.x0,t))+' m/s'],['Max |v<sub>y</sub>| = Aω',sig(S.A*S.w)+' m/s']];
+   ['Particle y at x₀',sig(y(S.x0,t))+' m'],['Particle v<sub>y</sub> at x₀',sig(vy(S.x0,t))+' m/s'],['Max |v<sub>y</sub>| = Aω',sig(S.A*S.w)+' m/s'],
+   ['Particle a<sub>y</sub> at x₀',sig(ay(S.x0,t))+' m/s²'],['Max |a<sub>y</sub>| = Aω²',sig(S.A*S.w*S.w)+' m/s²']];
   $('stats').innerHTML=st.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('read').textContent='t = '+t.toFixed(2)+' s';
   $('histTitle').textContent='History: y versus t for the particle at x₀ = '+sig(S.x0)+' m';
@@ -215,7 +225,7 @@ Object.entries(SPEC).forEach(([id,sp])=>{const box=$(id),keys=Object.keys(sp.mod
 function refresh(){syncs.forEach(g=>g());draw()}
 $('dir').onchange=e=>{S.dir=+e.target.value;refresh()};
 $('reset').onclick=()=>{S={...DEF};$('dir').value='1';$('lock').checked=false;t=0;stop();refresh()};
-['cMark','cCrest','cVel','cAhead'].forEach(i=>$(i).onchange=draw);
+['cMark','cCrest','cVel','cAcc','cAhead'].forEach(i=>$(i).onchange=draw);
 
 /* time */
 function stop(){playing=false;$('play').textContent='Play'}
