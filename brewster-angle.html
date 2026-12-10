@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brewster's Angle: S and P Polarization</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Interactive 3D simulation of reflection and refraction at an interface showing Brewster's angle. Oscillating electric field vectors for the S (perpendicular) and P (parallel, in the plane of incidence) components on the incident, reflected and transmitted rays, with amplitudes from the Fresnel equations. Adjust angle of incidence and the indexes of refraction n1 and n2, orbit the camera or pick view presets, and see the reflected P component vanish at Brewster's angle tan(theta_B) = n2/n1.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--s:#1f6fd1;--p:#c2417a;--acc:#1a8a47;--on:#1d1d22;--onink:#fff;--m1:#cfe3f5;--m2:#9fc4e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--s:#6aaaf5;--p:#f07aae;--acc:#52c77e;--on:#eeeef2;--onink:#141418;--m1:#2b3d52;--m2:#3d6491;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--s:#6aaaf5;--p:#f07aae;--acc:#52c77e;--on:#eeeef2;--onink:#141418;--m1:#2b3d52;--m2:#3d6491;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
+/* 3D view and graph side by side when there is room, stacked on phones */
+#layout{display:none}
+@media (min-width:720px){
+ #layout{display:inline-block}
+ main{max-width:1400px}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 10px;align-items:start}}
+svg{display:block;width:100%;height:auto}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
+svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font-family:'STIX Two Text','STIX Two Math','Times New Roman',serif;font-style:italic;font-size:15px}
+.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:normal}
+var sub i{font-style:italic}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;text-align:center;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 2.2em}
+.eq var{font-size:1em}
+.eqA{font-size:clamp(1.05rem,3.6vw,1.35rem)}
+.eqN{font-size:clamp(1rem,3.4vw,1.2rem);margin-top:6px}
+.nw{white-space:nowrap}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
+.stats div>span.l{display:block;line-height:1.5}
+.stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 10px}
+.f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font-size:.85rem;padding:3px 9px}
+.key{display:inline-block;width:20px;border-top:3px solid}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+[hidden]{display:none!important}
+#views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#views button{font-size:.9rem;padding:5px 10px}
+#stage{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 13px system-ui,sans-serif;color:var(--ink);white-space:nowrap;padding:0 3px;border-radius:4px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.lbl var{font-size:1.05em}
+#badge{position:absolute;left:8px;bottom:8px;font:600 .85rem system-ui,sans-serif;padding:4px 8px;border-radius:6px;background:var(--acc);color:#fff;pointer-events:none}
+#tip{position:absolute;right:8px;top:6px;font-size:.78rem;color:var(--mut);pointer-events:none}
+#nogl{padding:40px 16px;text-align:center}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0"><h1>Brewster's angle: S and P polarization</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin-top:4px">Light hits the boundary between two media. The electric field is split into an S component (perpendicular to the plane of incidence) and a P component (parallel to it, lying in the plane of incidence). The Fresnel equations give how much of each is reflected and transmitted. At Brewster's angle the reflected P component is zero, so the reflected light is purely S polarized.</p>
+
+<div class="card">
+<div class="eq eqA">
+<span class=nw><var>n</var><sub>1</sub> sin <var>θ</var><sub>i</sub><span class=op>=</span><var>n</var><sub>2</sub> sin <var>θ</var><sub>t</sub></span>
+<span class=nw><var>r</var><sub>s</sub><span class=op>=</span><span class=fr><span><var>n</var><sub>1</sub> cos <var>θ</var><sub>i</sub><span class=op>−</span><var>n</var><sub>2</sub> cos <var>θ</var><sub>t</sub></span><span><var>n</var><sub>1</sub> cos <var>θ</var><sub>i</sub><span class=op>+</span><var>n</var><sub>2</sub> cos <var>θ</var><sub>t</sub></span></span></span>
+<span class=nw><var>r</var><sub>p</sub><span class=op>=</span><span class=fr><span><var>n</var><sub>2</sub> cos <var>θ</var><sub>i</sub><span class=op>−</span><var>n</var><sub>1</sub> cos <var>θ</var><sub>t</sub></span><span><var>n</var><sub>2</sub> cos <var>θ</var><sub>i</sub><span class=op>+</span><var>n</var><sub>1</sub> cos <var>θ</var><sub>t</sub></span></span></span>
+<span class=nw>tan <var>θ</var><sub>B</sub><span class=op>=</span><span class=fr><span><var>n</var><sub>2</sub></span><span><var>n</var><sub>1</sub></span></span></span>
+</div>
+<div class="eq eqN" id="eqNum"></div>
+</div>
+
+<div class="row">
+<label>Incident light <select id="pol"><option value="both" selected>S and P (polarized at 45°)</option><option value="s">S only</option><option value="p">P only</option></select></label>
+<label><input type="checkbox" id="cSum">Total <var>E</var> (S + P)</label>
+<label><input type="checkbox" id="cCurve" checked>Wave outline</label>
+<label><input type="checkbox" id="cPlane" checked>Plane of incidence</label>
+<label><input type="checkbox" id="cAng" checked>Angle labels</label>
+<button id="layout" type="button" aria-pressed="true">Side by side</button>
+</div>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Arrow length is the electric field at that point at this instant. Drag the 3D view to turn it, pinch or scroll to zoom. "Looking into the reflected beam" is what a viewer of the glare sees: at Brewster's angle only S remains.</p>
+
+<div id="graphs">
+<div class="card">
+<div id="views" role="group" aria-label="View presets">
+<button data-v="iso" type="button">3D</button>
+<button data-v="side" type="button">Plane of incidence (face on)</button>
+<button data-v="top" type="button">Top</button>
+<button data-v="inc" type="button">Along incident beam</button>
+<button data-v="ref" type="button">Into reflected beam</button>
+<button data-v="tra" type="button">Into transmitted beam</button>
+</div>
+<div id="stage"><div id="labels"></div><div id="badge" hidden>At Brewster's angle: reflected light is pure S</div><div id="tip"></div></div>
+<div class="row mut" style="font-size:.9rem;margin-top:6px">
+<span><span class="arr" style="color:var(--s)">↑</span> S: <var>E</var> perpendicular to the plane of incidence</span>
+<span><span class="arr" style="color:var(--p)">↑</span> P: <var>E</var> in the plane of incidence</span>
+<span id="legSum" hidden><span class="arr" style="color:var(--acc)">↑</span> total <var>E</var></span>
+<span><span class="key" style="border-color:var(--w)"></span> rays</span>
+<span id="legPlane"><span class="key" style="border-color:var(--mut);border-top-style:dashed"></span> normal; shaded vertical sheet is the plane of incidence</span>
+</div></div>
+
+<div class="card"><h2 id="gTitle">Reflectance versus angle of incidence</h2>
+<svg id="graph" role="img" aria-label="Reflectance for S and P versus angle of incidence"></svg>
+<div class="row mut" style="font-size:.9rem;margin-top:4px">
+<span><span class="key" style="border-color:var(--s)"></span> S</span>
+<span><span class="key" style="border-color:var(--p)"></span> P</span>
+<span><span class="key" style="border-color:var(--ink);border-top-width:2px"></span> current <var>θ</var><sub>i</sub></span>
+<label style="margin-left:auto">Plot <select id="gMode"><option value="R" selected>reflectance R</option><option value="r">amplitude ratio r</option></select></label>
+</div>
+<p class="mut" id="gNote" style="font-size:.85rem;margin:6px 0 0"></p>
+</div>
+</div>
+
+<div class="row"><button id="play" style="min-width:6em">Pause</button>
+<label>Speed <select id="spd"><option value="0.15">very slow</option><option value="0.35">slow</option><option value="0.7" selected>medium</option><option value="1.4">fast</option></select></label>
+<span class="mut" style="font-size:.85rem">Real light oscillates about 10<sup>15</sup> times per second; this is slowed down enormously.</span></div>
+
+<div class="ctrls">
+<div class="card f" id="cT"></div>
+<div class="card f" id="cN1"></div>
+<div class="card f" id="cN2"></div>
+</div>
+<div class="row"><button id="brew">Set <var>θ</var><sub>i</sub> to Brewster's angle</button><button id="reset">Default values</button></div>
+<div class="card"><h2>Values</h2><div class="stats" id="stats"></div></div>
+
+<div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<p>Plane waves of a single frequency hit a flat, smooth boundary between two clear, nonmagnetic media with no absorption. The rays are drawn as narrow beams with the field shown along the center of each one. Wavelengths in the picture are not to scale (visible light has a wavelength under a micrometer), but the ratio is right: the wavelength in each medium is <var>λ</var><sub>0</sub>/<var>n</var>. All fields are measured relative to the incident field, so an arrow on the transmitted ray can be longer than the incident one; the energy still balances because the transmitted intensity depends on <var>n</var><sub>2</sub> and the beam width as well (see <var>T</var> in the Values).</p>
+<p>Sign convention: the S reference direction is the same for every ray, and each P reference direction is chosen so that it, the S direction and the direction of travel form a right-handed set. With this choice, <var>r</var><sub>s</sub> and <var>r</var><sub>p</sub> have opposite signs at normal incidence even though the reflected field is physically the same; textbooks differ on this. The arrows always show the physical field, so they do not depend on the convention.</p>
+<p style="margin:0">Why the P reflection vanishes: the transmitted field drives electrons in medium 2, and the reflected wave is the light they radiate back. A dipole does not radiate along its own axis. At Brewster's angle the reflected and transmitted rays are 90° apart, so the P oscillation in medium 2 points straight along the reflected direction and sends no P light that way. When <var>n</var><sub>1</sub> &gt; <var>n</var><sub>2</sub> and <var>θ</var><sub>i</sub> exceeds the critical angle, all light is reflected (total internal reflection) with a phase shift that differs for S and P; the evanescent field in medium 2 is not drawn.</p></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,D2R=PI/180;
+const DEF={th:45,n1:1,n2:1.5};
+let S={...DEF},playing=true,phase=0,last=performance.now();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* three significant figures, no exponent notation */
+function sig(v,n=3){if(!Number.isFinite(v))return'';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+const deg=v=>(Math.abs(v)<.05?0:v).toFixed(1).replace('-','−')+'°';
+
+/* ---------- physics: Fresnel coefficients (complex where needed) ---------- */
+const C=(re,im=0)=>({re,im});
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im),csub=(a,b)=>C(a.re-b.re,a.im-b.im),cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),
+  cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},cabs=a=>Math.hypot(a.re,a.im),carg=a=>Math.atan2(a.im,a.re),cs=(k,a)=>C(k*a.re,k*a.im);
+function fresnel(thDeg,n1,n2){
+  const ti=thDeg*D2R,ci=Math.cos(ti),st=n1*Math.sin(ti)/n2,tir=st>1;
+  /* beyond the critical angle cos(theta_t) is imaginary; +i picks the wave that decays into medium 2 */
+  const ct=tir?C(0,Math.sqrt(st*st-1)):C(Math.sqrt(1-st*st));
+  const a=C(n1*ci),b=cs(n2,ct),c=C(n2*ci),d=cs(n1,ct);
+  const rs=cdiv(csub(a,b),cadd(a,b)),rp=cdiv(csub(c,d),cadd(c,d));
+  const ts=cdiv(C(2*n1*ci),cadd(a,b)),tp=cdiv(C(2*n1*ci),cadd(c,d));
+  const f=tir?0:n2*ct.re/(n1*ci);
+  return{ti,ci,st,tir,ct,tt:tir?NaN:Math.asin(st),rs,rp,ts,tp,Rs:cabs(rs)**2,Rp:cabs(rp)**2,Ts:f*cabs(ts)**2,Tp:f*cabs(tp)**2}}
+const thB=()=>Math.atan(S.n2/S.n1)/D2R;
+const thC=()=>S.n1>S.n2?Math.asin(S.n2/S.n1)/D2R:NaN;
+window.__fresnel=fresnel; /* exposed for checking */
+
+/* ---------- colors from CSS ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- 3D scene ---------- */
+const stage=$('stage');let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false})}catch(e){renderer=null}
+if(!renderer){stage.innerHTML='<p id="nogl" class="mut">This browser could not start 3D graphics (WebGL). The graph and values below still work.</p>'}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1.4,.1,100);
+camera.position.set(6,4.2,8.4);
+let controls=null;
+if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label','3D view of the incident, reflected and transmitted rays with their electric field vectors');
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=4;controls.maxDistance=30;
+  controls.addEventListener('start',()=>{const was=view;view=null;camAnim=null;markView();if(was&&F)buildStatic()});}
+scene.add(new THREE.AmbientLight(0xffffff,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,8,6);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,.8);sun2.position.set(-5,-3,-4);scene.add(sun2);
+
+const BOX=10,H1=4.5,H2=4.5,L=4.2,LAM0=1.5,AS=.85,MAXLEN=2.6;
+const glass=(op)=>new THREE.MeshBasicMaterial({transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide});
+const med1=new THREE.Mesh(new THREE.BoxGeometry(BOX,H1,BOX),glass(.0));med1.position.y=H1/2;scene.add(med1);
+const med2=new THREE.Mesh(new THREE.BoxGeometry(BOX,H2,BOX),glass(.2));med2.position.y=-H2/2;scene.add(med2);
+const surf=new THREE.Mesh(new THREE.PlaneGeometry(BOX,BOX),glass(.25));surf.rotation.x=-PI/2;scene.add(surf);
+const grid=new THREE.GridHelper(BOX,10);grid.material.transparent=true;grid.material.opacity=.5;scene.add(grid);
+const poi=new THREE.Mesh(new THREE.PlaneGeometry(2*L+1.2,2*L+.4),glass(.08));scene.add(poi);
+const poiEdge=new THREE.LineSegments(new THREE.EdgesGeometry(poi.geometry),new THREE.LineBasicMaterial({transparent:true,opacity:.35}));scene.add(poiEdge);
+const normalLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-3.6,0),new THREE.Vector3(0,3.6,0)]),new THREE.LineDashedMaterial({dashSize:.18,gapSize:.12}));
+normalLine.computeLineDistances();scene.add(normalLine);
+
+/* rays: thin cylinders with a cone showing the direction of travel */
+const UP=new THREE.Vector3(0,1,0);
+function makeRay(){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({transparent:true});
+  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,10).translate(0,.5,0),m),cone=new THREE.Mesh(new THREE.ConeGeometry(.11,.32,16).translate(0,.16,0),m);
+  g.add(cyl,cone);g.userData={cyl,cone,m};scene.add(g);return g}
+const rays={i:makeRay(),r:makeRay(),t:makeRay()};
+function placeRay(g,from,dir,len,coneAt){const q=new THREE.Quaternion().setFromUnitVectors(UP,dir);
+  g.userData.cyl.position.copy(from);g.userData.cyl.quaternion.copy(q);g.userData.cyl.scale.set(1,len,1);
+  g.userData.cone.position.copy(from).addScaledVector(dir,coneAt);g.userData.cone.quaternion.copy(q)}
+
+/* field arrows: one instanced mesh of shafts and one of heads for each color */
+const NMAX=700;
+function makeArrows(){const m=new THREE.MeshLambertMaterial();
+  const sh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.022,.022,1,8).translate(0,.5,0),m,NMAX),hd=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,1,12).translate(0,.5,0),m,NMAX);
+  sh.frustumCulled=hd.frustumCulled=false;scene.add(sh,hd);return{sh,hd,m,n:0}}
+const arrows={s:makeArrows(),p:makeArrows(),e:makeArrows()};
+const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpV=new THREE.Vector3(),tmpS=new THREE.Vector3(),tmpD=new THREE.Vector3();
+function addArrow(A,base,vec){const len=vec.length();if(len<.012||A.n>=NMAX)return;
+  tmpD.copy(vec).divideScalar(len);tmpQ.setFromUnitVectors(UP,tmpD);
+  const hl=Math.min(.2,len*.5),k=Math.min(1,len/.25);
+  tmpS.set(1,len-hl,1);tmpM.compose(base,tmpQ,tmpS);A.sh.setMatrixAt(A.n,tmpM);
+  tmpV.copy(base).addScaledVector(tmpD,len-hl);tmpS.set(k,hl,k);tmpM.compose(tmpV,tmpQ,tmpS);A.hd.setMatrixAt(A.n,tmpM);A.n++}
+function finishArrows(A){A.sh.count=A.hd.count=A.n;A.sh.instanceMatrix.needsUpdate=A.hd.instanceMatrix.needsUpdate=true}
+
+/* wave outlines through the arrow tips */
+const CPTS=400;
+function makeCurve(){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CPTS*3),3));
+  const l=new THREE.Line(geo,new THREE.LineBasicMaterial({transparent:true,opacity:.8}));l.frustumCulled=false;scene.add(l);return l}
+const curves={};for(const r of['i','r','t'])for(const c of['s','p','e'])curves[r+c]=makeCurve();
+
+/* angle arcs */
+function makeArc(){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(41*3),3));
+  const l=new THREE.Line(geo,new THREE.LineBasicMaterial());scene.add(l);return l}
+const arcs={i:makeArc(),r:makeArc(),t:makeArc()};
+function setArc(l,a0,a1,rad,down){const p=l.geometry.attributes.position;
+  for(let j=0;j<=40;j++){const a=a0+(a1-a0)*j/40;p.setXYZ(j,rad*Math.sin(a),(down?-1:1)*rad*Math.cos(a),0)}p.needsUpdate=true}
+const rightAngle=new THREE.Line(new THREE.BufferGeometry().setFromPoints([0,0,0].map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial());scene.add(rightAngle);
+
+/* HTML labels that follow points in the scene */
+const LB={};
+function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.innerHTML=html;$('labels').appendChild(d);LB[id]={d,p:new THREE.Vector3(),on:true};return LB[id]}
+lbl('inc','incident');lbl('ref','reflected');lbl('tra','transmitted');lbl('nor','normal');
+lbl('n1','');lbl('n2','');
+lbl('ai','<var>θ</var><sub>i</sub>');lbl('ar','<var>θ</var><sub>r</sub>');lbl('at','<var>θ</var><sub>t</sub>');lbl('ra','90°');
+function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;
+  for(const k in LB){const o=LB[k];if(!o.on){o.d.style.display='none';continue}
+    tmpV.copy(o.p).project(camera);
+    if(tmpV.z>1||tmpV.z<-1||Math.abs(tmpV.x)>1.05||Math.abs(tmpV.y)>1.05){o.d.style.display='none';continue}
+    o.d.style.display='';o.d.style.left=((tmpV.x+1)/2*w).toFixed(1)+'px';o.d.style.top=((1-tmpV.y)/2*h).toFixed(1)+'px'}}
+
+/* geometry of the rays for the current settings */
+let F=null,G=null;
+function geom(){F=fresnel(S.th,S.n1,S.n2);const si=Math.sin(F.ti),ci=F.ci;
+  const ki=new THREE.Vector3(si,-ci,0),kr=new THREE.Vector3(si,ci,0),kt=F.tir?null:new THREE.Vector3(Math.sin(F.tt),-Math.cos(F.tt),0);
+  const sHat=new THREE.Vector3(0,0,1);
+  /* P reference direction: s x k, in the plane of incidence */
+  const pOf=k=>new THREE.Vector3().crossVectors(sHat,k);
+  G={ki,kr,kt,sHat,pi:pOf(ki),pr:pOf(kr),pt:kt&&pOf(kt)}}
+
+function incAmp(){const p=$('pol').value;return p==='s'?{s:1,p:0}:p==='p'?{s:0,p:1}:{s:Math.SQRT1_2,p:Math.SQRT1_2}}
+
+/* fill arrows and outlines for the current instant: field = Re[a e^{i(k s - wt)}] along each ray */
+function buildFields(){
+  for(const k in arrows)arrows[k].n=0;
+  const A=incAmp(),showSum=$('cSum').checked,showCurve=$('cCurve').checked;
+  const list=[{id:'i',k:G.ki,p:G.pi,n:S.n1,s0:-L,s1:0,as:C(A.s),ap:C(A.p)},
+              {id:'r',k:G.kr,p:G.pr,n:S.n1,s0:0,s1:L,as:cs(A.s,F.rs),ap:cs(A.p,F.rp)}];
+  if(!F.tir)list.push({id:'t',k:G.kt,p:G.pt,n:S.n2,s0:0,s1:L,as:cs(A.s,F.ts),ap:cs(A.p,F.tp)});
+  const base=new THREE.Vector3(),vs=new THREE.Vector3(),vp=new THREE.Vector3(),ve=new THREE.Vector3();
+  const field=(a,kk,s)=>{const ph=kk*s-phase;return a.re*Math.cos(ph)-a.im*Math.sin(ph)};
+  const cap=v=>{const l=v.length();if(l>MAXLEN)v.multiplyScalar(MAXLEN/l);return v};
+  const only=view==='inc'?'i':view==='ref'?'r':view==='tra'&&!F.tir?'t':null;
+  for(const c in curves)curves[c].visible=false;
+  for(const R of list){if(only&&R.id!==only)continue;const kk=2*PI*R.n/LAM0,ds=LAM0/R.n/8;
+    /* arrows sit at fixed points along the ray so each one visibly grows and shrinks in place */
+    const j0=Math.ceil(R.s0/ds+1e-9),j1=Math.floor(R.s1/ds-1e-9);
+    for(let j=j0;j<=j1;j++){const s=j*ds;if(R.id!=='i'&&j===0)continue;
+      base.copy(R.k).multiplyScalar(s);
+      const es=field(R.as,kk,s)*AS,ep=field(R.ap,kk,s)*AS;
+      vs.copy(G.sHat).multiplyScalar(es);vp.copy(R.p).multiplyScalar(ep);
+      if(showSum){ve.copy(vs).add(vp);addArrow(arrows.e,base,cap(ve))}
+      else{addArrow(arrows.s,base,cap(vs));addArrow(arrows.p,base,cap(vp))}}
+    for(const c of['s','p','e']){const cv=curves[R.id+c],on=showCurve&&(c==='e')===showSum&&(c==='e'||cabs(c==='s'?R.as:R.ap)>1e-6);cv.visible=on;if(!on)continue;
+      const pa=cv.geometry.attributes.position;
+      for(let j=0;j<CPTS;j++){const s=R.s0+(R.s1-R.s0)*j/(CPTS-1);base.copy(R.k).multiplyScalar(s);
+        vs.copy(G.sHat).multiplyScalar(field(R.as,kk,s)*AS);vp.copy(R.p).multiplyScalar(field(R.ap,kk,s)*AS);
+        if(c==='s')ve.copy(vs);else if(c==='p')ve.copy(vp);else ve.copy(vs).add(vp);
+        cap(ve).add(base);pa.setXYZ(j,ve.x,ve.y,ve.z)}
+      pa.needsUpdate=true}}
+  if(F.tir)for(const c of['s','p','e'])curves['t'+c].visible=false;
+  for(const k in arrows)finishArrows(arrows[k])}
+
+function buildStatic(){geom();
+  const tt=F.tir?0:F.tt;
+  placeRay(rays.i,G.ki.clone().multiplyScalar(-L),G.ki,L,L*.42);
+  placeRay(rays.r,new THREE.Vector3(),G.kr,L,L*.58);
+  rays.t.visible=!F.tir;if(!F.tir)placeRay(rays.t,new THREE.Vector3(),G.kt,L,L*.58);
+  /* fade the reflected ray when no light is reflected */
+  const A=incAmp(),Rtot=A.s**2*F.Rs+A.p**2*F.Rp;rays.r.userData.m.opacity=Rtot<1e-6?.25:1;
+  setArc(arcs.i,-F.ti,0,1.1);setArc(arcs.r,0,F.ti,1.1);arcs.t.visible=!F.tir;if(!F.tir)setArc(arcs.t,0,F.tt,1.1,true);
+  const beamV=view==='inc'||view==='ref'||view==='tra',angOn=$('cAng').checked&&!beamV;arcs.i.visible=arcs.r.visible=angOn;arcs.t.visible=angOn&&!F.tir;
+  const mid=(a,r,down)=>new THREE.Vector3(r*Math.sin(a),(down?-1:1)*r*Math.cos(a),0);
+  LB.ai.p.copy(mid(-F.ti/2,1.42));LB.ar.p.copy(mid(F.ti/2,1.42));LB.at.p.copy(mid(tt/2,1.42,true));
+  LB.ai.on=LB.ar.on=angOn&&S.th>3;LB.at.on=angOn&&!F.tir&&S.th>3;
+  LB.inc.p.copy(G.ki).multiplyScalar(-L-.45);LB.ref.p.copy(G.kr).multiplyScalar(L+.45);LB.tra.on=!F.tir;if(!F.tir)LB.tra.p.copy(G.kt).multiplyScalar(L+.45);
+  LB.nor.p.set(0,3.85,0);
+  LB.inc.on=!beamV;LB.ref.on=!beamV;LB.tra.on=!F.tir&&!beamV;LB.nor.on=!beamV;LB.n1.on=LB.n2.on=!beamV;
+  LB.n1.d.innerHTML='<var>n</var><sub>1</sub> = '+S.n1.toFixed(2);LB.n2.d.innerHTML='<var>n</var><sub>2</sub> = '+S.n2.toFixed(2);
+  LB.n1.p.set(-3.3,1.1,2.4);LB.n2.p.set(-3.3,-1.1,2.4);
+  /* reflected and transmitted rays are perpendicular at Brewster's angle: mark the right angle */
+  const atB=isAtB();rightAngle.visible=LB.ra.on=atB&&!F.tir&&angOn&&S.n1!==S.n2;
+  if(rightAngle.visible){const q=.5,a=G.kr.clone().multiplyScalar(q),b=G.kt.clone().multiplyScalar(q),c=a.clone().add(b);
+    rightAngle.geometry.setFromPoints([a,c,b]);LB.ra.p.copy(c).multiplyScalar(1.6)}
+  document.querySelector('[data-v=tra]').disabled=F.tir;if(F.tir&&view==='tra')view='ref';
+  const pl=$('cPlane').checked;poi.visible=poiEdge.visible=pl;
+  med1.material.opacity=Math.min(.4,.02+.16*(S.n1-1));med2.material.opacity=Math.min(.4,.02+.16*(S.n2-1));
+  $('badge').hidden=!(atB&&S.n1!==S.n2);
+  if(view&&view!=='iso'&&view!=='side'&&view!=='top')setView(view,true);
+  dirty=true}
+const isAtB=()=>Math.abs(S.th-thB())<.05;
+
+function applyTheme(){const ink=new THREE.Color(css('--ink')),mut=new THREE.Color(css('--mut'));
+  scene.background=new THREE.Color(css('--card'));
+  med1.material.color.set(css('--m1'));med2.material.color.set(css('--m2'));surf.material.color.set(css('--m2'));
+  grid.material.color=mut;poi.material.color.set(css('--w'));poiEdge.material.color.set(css('--w'));normalLine.material.color=mut;
+  for(const k in rays)rays[k].userData.m.color.set(css('--w'));
+  arrows.s.m.color.set(css('--s'));arrows.p.m.color.set(css('--p'));arrows.e.m.color.set(css('--acc'));
+  for(const k in curves)curves[k].material.color.set(css(k[1]==='s'?'--s':k[1]==='p'?'--p':'--acc'));
+  for(const k in arcs)arcs[k].material.color=ink;rightAngle.material.color.set(css('--acc'));
+  dirty=true}
+
+/* ---------- camera presets ---------- */
+let view='iso',camAnim=null,dirty=true;
+function viewPos(v){const d=12.5;
+  if(v==='iso')return new THREE.Vector3(6.2,4.6,8.8).setLength(d);
+  if(v==='side')return new THREE.Vector3(0,0,d);
+  if(v==='top')return new THREE.Vector3(0,d,.02);
+  /* beam views sit on the beam's line and look back at the point of incidence */
+  const k=v==='inc'?G.ki.clone().negate():v==='ref'?G.kr.clone():G.kt?G.kt.clone():G.kr.clone();
+  return k.multiplyScalar(5.8).add(new THREE.Vector3(0,0,.02))}
+function setView(v,instant){const was=view;view=v;markView();if(was!==v&&F)buildStatic();const to=viewPos(v);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches||!renderer){camera.position.copy(to);controls&&controls.update();dirty=true;return}
+  camAnim={from:camera.position.clone(),to,t0:performance.now(),dur:650}}
+function markView(){document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('tip').textContent=view==='inc'||view==='ref'||view==='tra'?'only this beam\'s field is shown':'';dirty=true}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- graph of reflectance or amplitude ratio ---------- */
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const IT=c=>`<tspan class="mi">${c}</tspan>`,SUB=c=>`<tspan dy="4" font-size="11">${c}</tspan><tspan dy="-4"> </tspan>`;
+function drawGraph(){const svg=$('graph'),amp=$('gMode').value==='r';
+  const W=Math.max(280,svg.clientWidth||600),H=clamp(Math.round(W*.62),230,360),l=48,r=14,tp=24,b=44;
+  const ymin=amp?-1:0,ymax=1,X=a=>l+a/90*(W-l-r),Y=v=>tp+(ymax-v)/(ymax-ymin)*(H-tp-b);
+  svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const every=W<420?30:10;
+  for(let a=0;a<=90;a+=10){el(svg,'line',{class:'g',x1:X(a),x2:X(a),y1:Y(ymax),y2:Y(ymin)});if(a%every===0)el(svg,'text',{x:X(a),y:Y(ymin)+18,'text-anchor':'middle'},a+'°')}
+  for(let v=ymin;v<=ymax+1e-9;v+=.25){el(svg,'line',{class:Math.abs(v)<1e-9&&amp?'ax':'g',x1:X(0),x2:X(90),y1:Y(v),y2:Y(v)});
+    if(Math.abs(v*2-Math.round(v*2))<1e-9)el(svg,'text',{x:X(0)-6,y:Y(v)+4,'text-anchor':'end'},(v<0?'−':'')+Math.abs(v).toFixed(1).replace(/\.0$/,''))}
+  el(svg,'text',{x:(X(0)+X(90))/2,y:H-6,'text-anchor':'middle'}).innerHTML='angle of incidence '+IT('θ')+SUB('i');
+  el(svg,'text',{x:4,y:14}).innerHTML=amp?IT('r'):IT('R');
+  const tc=thC();
+  if(Number.isFinite(tc)){el(svg,'rect',{x:X(tc),y:Y(ymax),width:X(90)-X(tc),height:Y(ymin)-Y(ymax),style:'fill:var(--mut);opacity:.1'});
+    el(svg,'line',{x1:X(tc),x2:X(tc),y1:Y(ymax),y2:Y(ymin),style:'stroke:var(--mut)','stroke-dasharray':'2 4'});
+    el(svg,'text',{x:X(tc)+4,y:Y(ymin)-6,class:'halo'}).innerHTML=IT('θ')+SUB('c')}
+  if(S.n1!==S.n2){const tb=thB();el(svg,'line',{x1:X(tb),x2:X(tb),y1:Y(ymax),y2:Y(ymin),style:'stroke:var(--acc)','stroke-width':1.5,'stroke-dasharray':'6 4'});
+    el(svg,'text',{x:X(tb)+(tb>70?-4:4),y:Y(amp?.85:.92),'text-anchor':tb>70?'end':'start',class:'halo',style:'fill:var(--acc);font-weight:600'}).innerHTML=IT('θ')+SUB('B')}
+  const N=360,val=(f,c)=>{const z=c==='s'?f.rs:f.rp;return amp?(f.tir?null:z.re):(c==='s'?f.Rs:f.Rp)};
+  for(const c of['s','p']){let d='',dt='';
+    for(let i=0;i<=N;i++){const a=Math.min(89.99,90*i/N),f=fresnel(a,S.n1,S.n2),v=val(f,c);
+      if(v===null){dt+=(dt?'L':'M')+X(a).toFixed(1)+' '+Y(cabs(c==='s'?f.rs:f.rp)).toFixed(1);continue}
+      d+=(d?'L':'M')+X(a).toFixed(1)+' '+Y(v).toFixed(1)}
+    el(svg,'path',{d,fill:'none',style:`stroke:var(--${c})`,'stroke-width':c==='s'?3:3,'stroke-dasharray':c==='p'?'':'','stroke-linejoin':'round'});
+    if(dt)el(svg,'path',{d:dt,fill:'none',style:`stroke:var(--${c})`,'stroke-width':2,'stroke-dasharray':'5 4',opacity:.8})}
+  el(svg,'line',{x1:X(S.th),x2:X(S.th),y1:Y(ymax),y2:Y(ymin),style:'stroke:var(--ink)','stroke-width':1.5});
+  for(const c of['s','p']){const v=val(F,c);el(svg,'circle',{cx:X(S.th),cy:Y(v===null?cabs(c==='s'?F.rs:F.rp):v),r:6,style:`fill:var(--${c});stroke:var(--card);stroke-width:2`})}
+  $('gTitle').innerHTML=amp?'Amplitude ratio <var>r</var> = <var>E</var><sub>reflected</sub>/<var>E</var><sub>incident</sub>':'Reflectance <var>R</var> = |<var>r</var>|² (fraction of intensity reflected)';
+  $('gNote').innerHTML=(Number.isFinite(tc)?'Shaded: total internal reflection beyond the critical angle <var>θ</var><sub>c</sub>'+(amp?'; there <var>r</var> is complex, so its size |<var>r</var>| = 1 is shown dashed.':'.')+' ':'')+(S.n1===S.n2?'With <var>n</var><sub>1</sub> = <var>n</var><sub>2</sub> there is no boundary and nothing reflects.':'Green dashed line: Brewster\'s angle, where <var>R</var><sub>p</sub> = 0.')}
+
+/* ---------- text ---------- */
+function drawText(){
+  const O=c=>`<span class=op>${c}</span>`,tb=thB();
+  $('eqNum').innerHTML=S.n1===S.n2?'<span>With <var>n</var><sub>1</sub> = <var>n</var><sub>2</sub> the boundary disappears: no reflection at any angle.</span>':
+   `<span class=nw><var>θ</var><sub>B</sub>${O('=')}arctan<span class=fr><span>${S.n2.toFixed(2)}</span><span>${S.n1.toFixed(2)}</span></span>${O('=')}${deg(tb)}</span>`+
+   `<span class=nw><var>θ</var><sub>i</sub>${O('=')}${deg(S.th)}${O('→')}<var>θ</var><sub>t</sub>${O('=')}${F.tir?'none (total internal reflection)':deg(F.tt/D2R)}</span>`;
+  const z=(v)=>Math.abs(v.im)<1e-9?sig(v.re):sig(cabs(v))+' at phase '+deg(carg(v)/D2R);
+  const tc=thC(),st=[
+   ['Refraction angle <var>θ</var><sub>t</sub>',F.tir?'none':deg(F.tt/D2R)],
+   ['<var>θ</var><sub>i</sub> + <var>θ</var><sub>t</sub> (90° at <var>θ</var><sub>B</sub>)',F.tir?'none':deg(S.th+F.tt/D2R)],
+   ["Brewster's angle <var>θ</var><sub>B</sub>",S.n1===S.n2?'none':deg(tb)],
+   ['Critical angle <var>θ</var><sub>c</sub>',Number.isFinite(tc)?deg(tc):'none (<var>n</var><sub>1</sub> ≤ <var>n</var><sub>2</sub>)'],
+   ['<var>r</var><sub>s</sub> (reflected S / incident S)',z(F.rs)],['<var>r</var><sub>p</sub> (reflected P / incident P)',z(F.rp)],
+   ['<var>t</var><sub>s</sub> (transmitted S / incident S)',F.tir?'evanescent':z(F.ts)],['<var>t</var><sub>p</sub> (transmitted P / incident P)',F.tir?'evanescent':z(F.tp)],
+   ['Reflectance <var>R</var><sub>s</sub> = |<var>r</var><sub>s</sub>|²',sig(F.Rs)],['Reflectance <var>R</var><sub>p</sub> = |<var>r</var><sub>p</sub>|²',sig(F.Rp)],
+   ['Transmittance <var>T</var><sub>s</sub>',sig(F.Ts)],['Transmittance <var>T</var><sub>p</sub>',sig(F.Tp)]];
+  const A=incAmp(),Rt=A.s**2*F.Rs+A.p**2*F.Rp;
+  if(A.s&&A.p)st.push(['Reflected light that is S',Rt>1e-12?sig(100*A.s**2*F.Rs/Rt)+'%':'no reflection']);
+  $('stats').innerHTML=st.map(([a,b])=>`<div><span class=l>${a}</span><b>${b}</b></div>`).join('');
+}
+function drawAll(){buildStatic();drawGraph();drawText()}
+
+/* ---------- controls: slider, arrow buttons and typed box ---------- */
+const SPEC={
+ cT:{name:'Angle of incidence θi',html:'Angle of incidence <var>θ</var><sub>i</sub>',unit:'degrees',min:0,max:89.9,step:.1,fmt:v=>v.toFixed(1),get:()=>S.th,set:v=>S.th=clamp(v,0,89.9)},
+ cN1:{name:'Index of refraction n1 (top medium)',html:'Index <var>n</var><sub>1</sub> (top, incident side)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n1,set:v=>S.n1=clamp(v,1,3),chips:1},
+ cN2:{name:'Index of refraction n2 (bottom medium)',html:'Index <var>n</var><sub>2</sub> (bottom)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n2,set:v=>S.n2=clamp(v,1,3),chips:1}};
+const MATS=[['Air',1.00],['Water',1.33],['Glass',1.50],['Diamond',2.42]];
+const syncs=[];
+Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
+  box.innerHTML=`<div class="lab"><label for="${id}n"><span>${c.html}</span></label><span class="mut">${c.unit==='no unit'?'':c.unit}</span></div>
+  <div class="step"><button type="button" data-d="-1" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${id}n" step="any" title="${c.min} to ${c.max}"><button type="button" data-d="1" aria-label="Increase ${c.name}">▶</button></div>
+  <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`+
+  (c.chips?`<div class="chips">${MATS.map(([m,v])=>`<button type="button" data-v="${v}">${m} ${v.toFixed(2)}</button>`).join('')}</div>`:'');
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const set=v=>{if(Number.isFinite(v))c.set(v);refresh()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
+  [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
+  box.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>set(+b.dataset.v));
+  syncs.push(()=>{r.value=c.get();num.value=c.fmt(c.get())})});
+function refresh(){syncs.forEach(g=>g());geom();drawAll()}
+$('brew').onclick=()=>{S.th=thB();refresh()};
+$('reset').onclick=()=>{S={...DEF};$('pol').value='both';refresh();setView('iso')};
+['pol','cSum','cCurve','cPlane','cAng'].forEach(i=>$(i).onchange=()=>{$('legSum').hidden=!$('cSum').checked;$('legPlane').hidden=!$('cPlane').checked;drawAll()});
+$('gMode').onchange=drawGraph;
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){playing=false;$('play').textContent='Play'}
+$('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);resize();drawGraph()};
+
+/* ---------- sizing and animation loop ---------- */
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(clamp(w*(w<560?1:.72),280,Math.max(300,Math.min(600,innerHeight*.62))));
+  renderer.setSize(w,h);camera.aspect=w/h;
+  /* keep the whole scene in view on narrow screens */
+  camera.fov=w/h<1.1?48:38;camera.updateProjectionMatrix();dirty=true}
+addEventListener('resize',()=>{resize();drawGraph()});
+function loop(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  if(playing){phase+=2*PI*dt*+$('spd').value;dirty=true}
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+    const r=camAnim.from.length()*(1-e)+camAnim.to.length()*e;camera.position.lerpVectors(camAnim.from,camAnim.to,e).setLength(r);
+    if(u>=1)camAnim=null;dirty=true}
+  const moved=controls?controls.update():false;
+  if(renderer&&(dirty||moved)){buildFields();renderer.render(scene,camera);placeLabels();dirty=false}
+  requestAnimationFrame(loop)}
+
+/* ---------- theme (shared 'theme' key) ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();applyTheme();drawGraph()};
+mq.addEventListener('change',()=>{label();applyTheme();drawGraph()});label();
+
+geom();resize();applyTheme();refresh();setView('iso',true);requestAnimationFrame(loop);
+/* hooks for testing */
+window.__sim={S:()=>S,F:()=>F,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true)};
+</script>
+</main></body></html>
