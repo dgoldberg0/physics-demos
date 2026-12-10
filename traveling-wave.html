@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sinusoidal Traveling Wave</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <meta name="claude:search" content="Interactive physics simulation of the sinusoidal traveling wave y(x,t) = A cos(kx - wt + phi). Adjust amplitude, wave number or wavelength, angular frequency or frequency, and phase constant. Watch the string move (y vs x, a snapshot graph when paused) and a history graph (y vs t) for one tracked particle, follow a crest moving at v = w/k, and lock the wave speed to see wavelength and frequency trade off.">
 <style>
 :root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--a:#1f6fd1;--b:#c2417a;--acc:#1a8a47;--on:#1d1d22;--onink:#fff;color-scheme:light}
@@ -24,17 +26,18 @@ label{display:flex;gap:6px;align-items:center;cursor:pointer}
 svg{display:block;width:100%;height:auto}
 .g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
 svg text{fill:var(--mut);font:13px system-ui,sans-serif}
-svg .mi{font-family:'Cambria Math','STIX Two Math','STIX Two Text','Latin Modern Math','Times New Roman',serif;font-style:italic;font-size:15px}
+svg .mi{font-family:'STIX Two Text','STIX Two Math','Times New Roman',serif;font-style:italic;font-size:15px}
 .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
-var{font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
 var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
-.eq{font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;text-align:center;line-height:1.6}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;text-align:center;line-height:1.6}
 .eq var{font-size:1em}
 #eqSym{font-size:clamp(1.4rem,5vw,1.9rem)}
 #eqNum{font-size:clamp(1rem,3.4vw,1.2rem);margin-top:4px}
 .eq .u{font-size:.85em}
 .nw{white-space:nowrap}
-.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"Cambria Math","STIX Two Math","STIX Two Text","Latin Modern Math","Times New Roman",serif;line-height:1.1;margin:0 .1em;font-size:.95em}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;line-height:1.1;margin:0 .1em;font-size:.95em}
 .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
 .rt{border-top:1px solid currentColor;padding:0 .1em}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
@@ -194,8 +197,9 @@ function drawHist(){
 }
 function drawText(){
   const s=S.dir>0?'−':'+',ph=S.phi;
-  $('eqSym').innerHTML=`<var>y</var>(<var>x</var>,&thinsp;<var>t</var>) = <var>A</var>&thinsp;cos(<var>kx</var> ${s} <var>ωt</var> + <var>φ</var>)`;
-  $('eqNum').innerHTML=`<span class=nw><var>y</var> = (${sig(S.A)}&nbsp;<span class=u>m</span>)&thinsp;cos[(${sig(S.k)}&nbsp;<span class=u>rad/m</span>)&thinsp;<var>x</var></span> <span class=nw>${s} (${sig(S.w)}&nbsp;<span class=u>rad/s</span>)&thinsp;<var>t</var></span> <span class=nw>${ph<0?'−':'+'} ${sig(Math.abs(ph))}&nbsp;<span class=u>rad</span>]</span>`;
+  const O=c=>`<span class=op>${c}</span>`;
+  $('eqSym').innerHTML=`<var>y</var>(<var>x</var>,&thinsp;<var>t</var>)${O('=')}<var>A</var>&thinsp;cos(<var>k</var><var>x</var>${O(s)}<var>ω</var><var>t</var>${O('+')}<var>φ</var>)`;
+  $('eqNum').innerHTML=`<span class=nw><var>y</var>${O('=')}(${sig(S.A)}&nbsp;<span class=u>m</span>)&thinsp;cos[(${sig(S.k)}&nbsp;<span class=u>rad/m</span>)&thinsp;<var>x</var></span>&#8203;<span class=nw>${O(s)}(${sig(S.w)}&nbsp;<span class=u>rad/s</span>)&thinsp;<var>t</var></span>&#8203;<span class=nw>${O(ph<0?'−':'+')}${sig(Math.abs(ph))}&nbsp;<span class=u>rad</span>]</span>`;
   const st=[['Wave number <var>k</var>',sig(S.k)+' rad/m'],['Wavelength <var>λ</var> = <span class=fr><span>2π</span><span><var>k</var></span></span>',sig(lam())+' m'],
    ['Angular frequency <var>ω</var>',sig(S.w)+' rad/s'],['Frequency <var>f</var> = <span class=fr><span><var>ω</var></span><span>2π</span></span>',sig(S.w/TAU)+' Hz'],['Period <var>T</var> = <span class=fr><span>1</span><span><var>f</var></span></span>',sig(per())+' s'],
    ['Wave speed <var>v</var> = <span class=fr><span><var>ω</var></span><span><var>k</var></span></span>',sig(speed())+' m/s '+(S.dir>0?'(+<var>x</var>)':'(−<var>x</var>)')],
