@@ -22,12 +22,11 @@ input[type=range]{width:100%;accent-color:var(--w)}
 label{display:flex;gap:6px;align-items:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #theme{white-space:nowrap}
-#layout{display:none}
-@media (min-width:860px){
- #layout{display:inline-block}
- body.side main{max-width:1400px}
- body.side #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s h" "c c";gap:0 10px}
- body.side .gS{grid-area:s}body.side .gH{grid-area:h}body.side .gC{grid-area:c}}
+/* graphs side by side when there is room (tablets and up), stacked on phones */
+@media (min-width:720px){
+ main{max-width:1400px}
+ #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s h" "c c";gap:0 10px}
+ .gS{grid-area:s}.gH{grid-area:h}.gC{grid-area:c}}
 @media (hover:none){.keys{display:none}}
 svg{display:block;width:100%;height:auto}
 .g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
@@ -50,7 +49,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
 .stats div>span.l{display:block;line-height:1.5}
 .stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
-.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 10px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:0 10px}
 .f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
 .f select{padding:4px 6px}
 .step{display:flex;gap:6px;margin:4px 0}
@@ -63,7 +62,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 #read{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;min-width:7em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Sinusoidal traveling wave</h1><button id="theme" type="button"></button></div>
-<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at <var>v</var> = <var>ω</var>/<var>k</var>. The top graph shows <var>y</var> versus <var>x</var> along the string; paused, it is a snapshot graph. The bottom graph is the history of one tracked particle.</p>
+<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at <var>v</var> = <var>ω</var>/<var>k</var>. One graph shows <var>y</var> versus <var>x</var> along the string (paused, it is a snapshot graph); the other is the history of one tracked particle.</p>
 
 <div class="card">
 <div class="eq" id="eqSym"></div>
@@ -76,7 +75,6 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
 <label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
 <label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
-<button id="layout" type="button" aria-pressed="false">Graphs side by side</button>
 </div>
 <p class="mut" style="margin:8px 0 0;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: <var>Aω</var> for velocity, <var>Aω</var>² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
@@ -263,10 +261,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))r
   if(e.code==='Space'){e.preventDefault();toggle()}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepT(e.key==='ArrowRight'?.1:-.1)}});
 addEventListener('resize',draw);
-function setLayout(side){document.body.classList.toggle('side',side);$('layout').setAttribute('aria-pressed',side);
-  try{localStorage.setItem('twLayout',side?'side':'stack')}catch(e){}draw()}
-$('layout').onclick=()=>setLayout(!document.body.classList.contains('side'));
-try{if(localStorage.getItem('twLayout')==='side')document.body.classList.add('side'),$('layout').setAttribute('aria-pressed',true)}catch(e){}
+
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
