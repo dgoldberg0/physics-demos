@@ -134,7 +134,7 @@ function drawSnap(){
   /* beads of the string, so students see each point moving only vertically */
   for(let x=0;x<=XMAX+1e-9;x+=.2)el(svg,'circle',{cx:X(x),cy:Y(y(x,t)),r:2.6,style:'fill:var(--ink);opacity:.55'});
   const xc=crestX(t);
-  if($('cMark').checked&&S.A>0){const x2=xc+lam()<=XMAX?xc+lam():xc-lam();
+  if($('cMark').checked&&S.A>0){const x2=xc+S.dir*lam();/* bracket runs ahead of the marked crest; hidden once it no longer fits */
     if(x2>=0&&x2<=XMAX&&xc<=XMAX){[xc,x2].forEach(x=>el(svg,'line',{x1:X(x),x2:X(x),y1:Y(S.A),y2:tp-10,stroke:ca,'stroke-width':1,'stroke-dasharray':'2 3'}));
       arrowH(svg,X(Math.min(xc,x2)),X(Math.max(xc,x2)),tp-10,'λ = '+sig(lam())+' m',ca)}}
   /* one crest, tagged with a large marker and an arrow for the wave velocity */
