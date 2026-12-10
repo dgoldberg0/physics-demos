@@ -162,7 +162,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
 <p>A plane wave of one wavelength travels along <var>z</var>. The elements are ideal and very thin: a polarizer passes all of the field along its transmission axis and none across it, waveplates and rotators absorb nothing, and there are no reflections at the surfaces. Waveplates are treated as true zero-order plates with exactly the stated retardance. Wavelength and spacing in the picture are not to scale.</p>
 <p>Fully polarized light is tracked with Jones vectors and matrices. Intensities are worked out with the coherency matrix, which is equivalent to Stokes parameters and Mueller matrices, so unpolarized light is handled exactly: it is an equal mix of all polarizations, and any ideal polarizer passes half of it.</p>
-<p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. That is why the arrows after a polarizer grow and shrink, but the intensity shown is a steady <var>I</var><sub>0</sub>/2.</p>
+<p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. Once a polarizer has made the light fully polarized, it is drawn as a steady wave with the average intensity (<var>I</var><sub>0</sub>/2 after the first polarizer).</p>
 <p style="margin:0">Handedness: this page calls light right circular when the field turns clockwise as seen looking toward the source, the usual convention in optics textbooks. Some books and engineering fields use the opposite convention, so check which one your book uses. A rotator turns linear polarization counterclockwise (as seen looking toward the source) for a positive rotation angle.</p></div>
 
 <script type="module">
@@ -220,7 +220,19 @@ function compute(){ST=[];let M=ID,rho;
   if(SRC.type==='unpol')rho=[C(SRC.I0/2),C(0),C(0),C(SRC.I0/2)];
   else{const J=srcJones();rho=[cmul(J[0],cconj(J[0])),cmul(J[0],cconj(J[1])),cmul(J[1],cconj(J[0])),cmul(J[1],cconj(J[1]))].map(z=>cs(SRC.I0,z))}
   ST.push({M,rho,St:stokes(rho)});
-  for(const e of CHAIN){const J=jones(e);M=mmul(J,M);rho=mmul(mmul(J,rho),mdag(J));ST.push({M,rho,St:stokes(rho),e})}}
+  for(const e of CHAIN){const J=jones(e);M=mmul(J,M);rho=mmul(mmul(J,rho),mdag(J));ST.push({M,rho,St:stokes(rho),e})}
+  /* Drawn field. Polarized source: M times the source Jones vector. Unpolarized source: a wandering state while the
+     light is still unpolarized; once an element makes it fully polarized, a steady wave with the average intensity,
+     carried on through later elements by their Jones matrices. */
+  let Jfix=null;
+  ST.forEach((st,k)=>{if(SRC.type!=='unpol'){st.J=mvec(st.M,srcJones());return}
+    if(Jfix){Jfix=mvec(jones(st.e),Jfix);st.J=Jfix;return}
+    const r=st.rho,I=r[0].re+r[3].re,P=I>0?Math.hypot(st.St.S1,st.St.S2,st.St.S3)/I:0;
+    if(I<1e-9*SRC.I0&&k>0){Jfix=[C(0),C(0)];st.J=Jfix;return}
+    if(P>1-1e-6){/* pure state of the coherency matrix rho = J J†, scaled so |J|² = I/I0 */
+      const a=r[0].re,b=r[3].re;Jfix=a>=b?[C(Math.sqrt(a)),cs(1/Math.sqrt(a),r[2])]:[cs(1/Math.sqrt(b),r[1]),C(Math.sqrt(b))];
+      Jfix=Jfix.map(z=>cs(1/Math.sqrt(SRC.I0),z));st.J=Jfix;return}
+    st.J=null})}
 function describe(St){const I0=SRC.I0;
   if(St.S0<1e-9*I0)return{k:'none',txt:'no light'};
   const P=Math.hypot(St.S1,St.S2,St.S3)/St.S0;
@@ -386,7 +398,7 @@ function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.cli
 let phase=0;
 function fieldAt(x,ph){const k=segOf(x),st=ST[k],arg=KW*x-ph;
   /* the source Jones vector has length 1, which stands for intensity I0 */
-  const J=SRC.type==='unpol'?wander(arg/(2*PI)):srcJones(),E=mvec(st.M,J);
+  const E=st.J||mvec(st.M,wander(arg/(2*PI)));
   const c=Math.cos(arg),sn=Math.sin(arg);return[E[0].re*c-E[0].im*sn,E[1].re*c-E[1].im*sn]}
 function buildFields(){for(const k in arrows)arrows[k].n=0;
   const comp=$('cComp').checked,showCurve=$('cCurve').checked,n=CHAIN.length,ds=LAM/8;
@@ -504,7 +516,7 @@ mq.addEventListener('change',()=>{label();applyTheme()});label();
 
 syncSrc();resize();applyTheme();rebuildChain();setView('iso',true);requestAnimationFrame(loop);
 /* hooks for testing */
-window.__sim={SRC:()=>SRC,CHAIN:()=>CHAIN,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),
+window.__sim={cam:()=>camera,SRC:()=>SRC,CHAIN:()=>CHAIN,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),
   load:(src,ch)=>{Object.assign(SRC,src);CHAIN=ch.map(([t,a,d])=>({...newEl(t),a,d:d??60}));syncSrc();rebuildChain()},fieldAt};
 </script>
 </main></body></html>
