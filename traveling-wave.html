@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sinusoidal Traveling Wave</title>
-<meta name="claude:search" content="Interactive physics simulation of the sinusoidal traveling wave y(x,t) = A cos(kx - wt + phi). Adjust amplitude, wave number or wavelength, angular frequency or frequency, and phase constant. Watch the whole string move (y vs x, a snapshot graph when paused) and a history graph (y vs t) for one tracked particle, follow a crest moving at v = w/k, and lock the wave speed to see wavelength and frequency trade off.">
+<meta name="claude:search" content="Interactive physics simulation of the sinusoidal traveling wave y(x,t) = A cos(kx - wt + phi). Adjust amplitude, wave number or wavelength, angular frequency or frequency, and phase constant. Watch the string move (y vs x, a snapshot graph when paused) and a history graph (y vs t) for one tracked particle, follow a crest moving at v = w/k, and lock the wave speed to see wavelength and frequency trade off.">
 <style>
 :root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--a:#1f6fd1;--b:#c2417a;--acc:#1a8a47;--on:#1d1d22;--onink:#fff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--acc:#52c77e;--on:#eeeef2;--onink:#141418;color-scheme:dark}}
@@ -43,7 +43,7 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 #read{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;min-width:7em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Sinusoidal traveling wave</h1><button id="theme" type="button"></button></div>
-<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at v = ω/k. The top graph shows the whole string (y versus x) as the wave moves; paused, it is a snapshot graph. The bottom graph is the history of one tracked particle.</p>
+<p class="mut" style="margin-top:4px">Every point of the string moves only up and down, yet the wave shape travels along it at v = ω/k. The top graph shows y versus x along the string; paused, it is a snapshot graph. The bottom graph is the history of one tracked particle.</p>
 
 <div class="card">
 <div class="eq" id="eqSym"></div>
@@ -51,7 +51,7 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 <div class="stats" id="stats"></div>
 </div>
 
-<div class="card"><h2 id="snapTitle">Snapshot: y versus x at t = 0.00 s</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
+<div class="card"><h2 id="snapTitle">Snapshot of the string: y versus x at t = 0.00 s</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
 <span><span class="key" style="border-color:var(--w)"></span> string</span>
 <span><span class="key" style="border-color:var(--b)"></span> tracked particle at x₀</span>
@@ -191,7 +191,7 @@ function drawText(){
    ['Particle a<sub>y</sub> at x₀',sig(ay(S.x0,t))+' m/s²'],['Max |a<sub>y</sub>| = Aω²',sig(S.A*S.w*S.w)+' m/s²']];
   $('stats').innerHTML=st.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('read').textContent='t = '+t.toFixed(2)+' s';
-  $('snapTitle').textContent=playing?'The whole string: y versus x':'Snapshot: y versus x at t = '+t.toFixed(2)+' s';
+  $('snapTitle').textContent=playing?'String in motion: y versus x':'Snapshot of the string: y versus x at t = '+t.toFixed(2)+' s';
   $('histTitle').textContent='History: y versus t for the particle at x₀ = '+sig(S.x0)+' m';
 }
 function draw(){drawSnap();drawHist();drawText()}
