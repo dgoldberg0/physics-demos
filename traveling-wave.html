@@ -38,6 +38,8 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 .step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
 .step input::-webkit-inner-spin-button{-webkit-appearance:none}
 .key{display:inline-block;width:20px;border-top:3px solid}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+[hidden]{display:none!important}
 #read{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;min-width:7em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Sinusoidal traveling wave</h1><button id="theme" type="button"></button></div>
@@ -53,7 +55,9 @@ svg text{fill:var(--mut);font:13px system-ui,sans-serif}
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
 <span><span class="key" style="border-color:var(--w)"></span> string</span>
 <span><span class="key" style="border-color:var(--b)"></span> tracked particle at x₀</span>
-<span><span class="key" style="border-color:var(--a)"></span> one crest</span></div></div>
+<span id="legC"><span class="key" style="border-color:var(--a)"></span> one crest, with arrow for wave velocity v</span>
+<span id="legV"><span class="arr" style="color:var(--b)">↑</span> particle velocity v<sub>y</sub></span>
+<span id="legA"><span class="arr" style="color:var(--acc)">↑</span> particle acceleration a<sub>y</sub></span></div></div>
 
 <div class="row"><button id="play" style="min-width:6em">Play</button>
 <button id="back" aria-label="Step back 0.1 s">◀</button><button id="fwd" aria-label="Step forward 0.1 s">▶</button>
@@ -128,6 +132,7 @@ function arrowH(svg,x1,x2,yp,txt,color){ /* horizontal double arrow with a label
   const tx=el(svg,'text',{x:(x1+x2)/2,y:yp-6,'text-anchor':'middle',style:`fill:${color};font-weight:600`},txt)}
 
 function drawSnap(){
+  $('legC').hidden=!$('cCrest').checked;$('legV').hidden=!$('cVel').checked;$('legA').hidden=!$('cAcc').checked;
   const svg=$('snap'),{X,Y,W,tp}=frame(svg,XMAX,.5,{t:'x (m)',off:''},'y (m)');
   const C=getComputedStyle(document.documentElement),cw=C.getPropertyValue('--w').trim(),ca=C.getPropertyValue('--a').trim(),cb=C.getPropertyValue('--b').trim();
   const n=Math.max(400,Math.round(W*1.5));let d='';
@@ -159,11 +164,6 @@ function drawSnap(){
   if(showV)arrow(px+off,v/(S.A*S.w)*H2,cb);
   if(showA)arrow(px-off,a/(S.A*S.w*S.w)*H2,cacc);
   el(svg,'circle',{cx:px,cy:py,r:7,fill:cb,style:'stroke:var(--card);stroke-width:2'});
-  const cr=$('cCrest').checked&&xc<=XMAX&&xc>x0&&X(xc)-px<150,right=px<W-150&&!(cr&&px>150);
-  const lab=(yy,col,q,val,u)=>{const tx=el(svg,'text',{x:px+(right?16:-16),y:yy,'text-anchor':right?'start':'end',class:'halo',style:`fill:${col};font-weight:600`});
-    tx.innerHTML=q+'<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> = '+sig(val)+' '+u+'</tspan>'};
-  if(showV)lab(showA?py-6:py+(v>=0?20:-12),cb,'v',v,'m/s');
-  if(showA)lab(showV?py+14:py+(a>=0?20:-12),cacc,'a',a,'m/s²');
 }
 function drawHist(){
   const t0=Math.floor(t/TW+1e-9)*TW,svg=$('hist'),{X,Y,tp}=frame(svg,TW,.5,{t:'t (s)',off:''},'y (m)');
