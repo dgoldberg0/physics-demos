@@ -71,6 +71,16 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="stats" id="stats"></div>
 </div>
 
+<div class="row">
+<label><input type="checkbox" id="cMark" checked>λ and T markers</label>
+<label><input type="checkbox" id="cCrest" checked>Follow a crest (blue)</label>
+<label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
+<label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
+<label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
+<button id="layout" type="button" aria-pressed="false">Graphs side by side</button>
+</div>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: <var>Aω</var> for velocity, <var>Aω</var>² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
+
 <div id="graphs">
 <div class="card gS"><h2 id="snapTitle">Snapshot of the string</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
@@ -87,16 +97,6 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 
 <div class="card gH"><h2 id="histTitle">History graph</h2><svg id="hist" role="img" aria-label="Displacement of the tracked particle versus time"></svg></div>
 </div>
-
-<div class="row">
-<label><input type="checkbox" id="cMark" checked>λ and T markers</label>
-<label><input type="checkbox" id="cCrest" checked>Follow a crest (blue)</label>
-<label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
-<label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
-<label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
-<button id="layout" type="button" aria-pressed="false">Graphs side by side</button>
-</div>
-<p class="mut" style="margin-top:8px;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: Aω for velocity, Aω² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
 <div class="ctrls">
 <div class="card f" id="cA"></div>
