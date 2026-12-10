@@ -22,6 +22,12 @@ input[type=range]{width:100%;accent-color:var(--w)}
 label{display:flex;gap:6px;align-items:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #theme{white-space:nowrap}
+#layout{display:none}
+@media (min-width:860px){
+ #layout{display:inline-block}
+ body.side main{max-width:1400px}
+ body.side #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s h" "c c";gap:0 10px}
+ body.side .gS{grid-area:s}body.side .gH{grid-area:h}body.side .gC{grid-area:c}}
 @media (hover:none){.keys{display:none}}
 svg{display:block;width:100%;height:auto}
 .g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
@@ -65,7 +71,8 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="stats" id="stats"></div>
 </div>
 
-<div class="card"><h2 id="snapTitle">Snapshot of the string</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
+<div id="graphs">
+<div class="card gS"><h2 id="snapTitle">Snapshot of the string</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
 <span><span class="key" style="border-color:var(--w)"></span> string</span>
 <span><span class="key" style="border-color:var(--b)"></span> tracked particle at <var>x<sub>0</sub></var></span>
@@ -73,12 +80,13 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <span id="legV"><span class="arr" style="color:var(--b)">↑</span> particle velocity <var>v<sub>y</sub></var></span>
 <span id="legA"><span class="arr" style="color:var(--acc)">↑</span> particle acceleration <var>a<sub>y</sub></var></span></div></div>
 
-<div class="row"><button id="play" style="min-width:6em">Play</button>
+<div class="row gC"><button id="play" style="min-width:6em">Play</button>
 <button id="back" aria-label="Step back 0.1 s">◀</button><button id="fwd" aria-label="Step forward 0.1 s">▶</button>
 <button id="t0"><var>t</var> = 0</button><span id="read"></span>
 <label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option></select></label></div>
 
-<div class="card"><h2 id="histTitle">History graph</h2><svg id="hist" role="img" aria-label="Displacement of the tracked particle versus time"></svg></div>
+<div class="card gH"><h2 id="histTitle">History graph</h2><svg id="hist" role="img" aria-label="Displacement of the tracked particle versus time"></svg></div>
+</div>
 
 <div class="row">
 <label><input type="checkbox" id="cMark" checked>λ and T markers</label>
@@ -86,6 +94,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
 <label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
 <label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
+<button id="layout" type="button" aria-pressed="false">Graphs side by side</button>
 </div>
 <p class="mut" style="margin-top:8px;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: Aω for velocity, Aω² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
@@ -254,6 +263,10 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))r
   if(e.code==='Space'){e.preventDefault();toggle()}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepT(e.key==='ArrowRight'?.1:-.1)}});
 addEventListener('resize',draw);
+function setLayout(side){document.body.classList.toggle('side',side);$('layout').setAttribute('aria-pressed',side);
+  try{localStorage.setItem('twLayout',side?'side':'stack')}catch(e){}draw()}
+$('layout').onclick=()=>setLayout(!document.body.classList.contains('side'));
+try{if(localStorage.getItem('twLayout')==='side')document.body.classList.add('side'),$('layout').setAttribute('aria-pressed',true)}catch(e){}
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
