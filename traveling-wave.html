@@ -152,7 +152,7 @@ function drawSnap(){
     if(Math.abs(L)>2){const s=Math.sign(L),st=py-s*9,e=py-s*9-L;
       el(svg,'line',{x1:px,x2:px,y1:st,y2:e+s*8,stroke:cb,'stroke-width':4});
       el(svg,'path',{d:`M${px} ${e}l-7 ${s*12}h14z`,fill:cb})}
-    const right=px<W-140,tx=el(svg,'text',{x:px+(right?12:-12),y:py+(L>=0?20:-12),'text-anchor':right?'start':'end',class:'halo',style:`fill:${cb};font-weight:600`});
+    const cr=$('cCrest').checked&&xc<=XMAX&&xc>x0&&X(xc)-px<150,right=px<W-140&&!(cr&&px>140),tx=el(svg,'text',{x:px+(right?12:-12),y:py+(L>=0?20:-12),'text-anchor':right?'start':'end',class:'halo',style:`fill:${cb};font-weight:600`});
     tx.innerHTML='v<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> = '+sig(v)+' m/s</tspan>'}
 }
 function drawHist(){
