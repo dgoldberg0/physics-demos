@@ -23,9 +23,11 @@ label{display:flex;gap:6px;align-items:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #theme{white-space:nowrap}
 /* graphs side by side when there is room (tablets and up), stacked on phones */
+#layout{display:none}
 @media (min-width:720px){
+ #layout{display:inline-block}
  main{max-width:1400px}
- #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s h" "c c";gap:0 10px}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s h" "c c";gap:0 10px}
  .gS{grid-area:s}.gH{grid-area:h}.gC{grid-area:c}}
 @media (hover:none){.keys{display:none}}
 svg{display:block;width:100%;height:auto}
@@ -75,6 +77,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <label><input type="checkbox" id="cVel" checked>Particle velocity arrow</label>
 <label><input type="checkbox" id="cAcc" checked>Particle acceleration arrow</label>
 <label><input type="checkbox" id="cAhead">Draw history ahead of time</label>
+<button id="layout" type="button" aria-pressed="true">Graphs side by side</button>
 </div>
 <p class="mut" style="margin:8px 0 0;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: <var>Aω</var> for velocity, <var>Aω</var>² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
@@ -261,6 +264,8 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))r
   if(e.code==='Space'){e.preventDefault();toggle()}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepT(e.key==='ArrowRight'?.1:-.1)}});
 addEventListener('resize',draw);
+/* the screen width picks the starting layout; the button overrides it for this visit */
+$('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);draw()};
 
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
