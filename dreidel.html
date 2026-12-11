@@ -75,13 +75,14 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .he{font-family:"Noto Sans Hebrew","Arial Hebrew","Arial","David",sans-serif;font-style:normal}
 #tally span{display:inline-block;margin-right:14px}
 .dt{position:relative;display:inline-block}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.38em;transform:translateX(-35%);font-style:normal}
+.vec{position:relative;display:inline-block}.vec::after{content:"\2192";position:absolute;left:50%;top:-.6em;transform:translateX(-42%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics from torque and angular momentum up to the Lagrangian of a heavy top, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>.</p>
 
 <div class="card">
 <div class="eq eqA">
-<span class=nw><span class=fr><span><var>d</var><b><var>L</var></b></span><span><var>dt</var></span></span><span class=op>=</span><b><var>τ</var></b></span>
+<span class=nw><span class=fr><span><var>d</var><var class=vec>L</var></span><span><var>dt</var></span></span><span class=op>=</span><var class=vec>τ</var></span>
 <span class=nw><var>Ω</var><span class=op>≈</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span></span>
 <span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
 </div>
@@ -90,7 +91,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 </div>
 
 <div class="row">
-<label><input type="checkbox" id="cL" checked>Angular momentum <b><var>L</var></b></label>
+<label><input type="checkbox" id="cL" checked>Angular momentum <var class=vec>L</var></label>
 <label><input type="checkbox" id="cAx" checked>Spin axis</label>
 <label><input type="checkbox" id="cTop" checked>Path of the handle top</label>
 <label><input type="checkbox" id="cTip" checked>Tip track on floor</label>
@@ -108,7 +109,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 </div>
 <div id="stage"><div id="clock"></div><div id="badge" hidden></div></div>
 <div class="row mut leg" id="leg3">
-<span id="kL"><span class="arr" style="color:var(--L)">↑</span> angular momentum <b><var>L</var></b> about the center of mass</span>
+<span id="kL"><span class="arr" style="color:var(--L)">↑</span> angular momentum <var class=vec>L</var> about the center of mass</span>
 <span id="kAx"><span class="key" style="border-color:var(--mut);border-top-style:dashed"></span> spin axis and vertical</span>
 <span id="kTop"><span class="key" style="border-color:var(--tr)"></span> handle top, last 1.5 s</span>
 <span id="kTip"><span class="key" style="border-color:var(--w)"></span> where the tip touched the floor</span>
@@ -150,7 +151,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
 <p id="mdl"></p>
 <p>Forces: gravity (<var>g</var> = 9.81 m/s²) at the center of mass; at each point touching the floor (the spherical tip and the corners of the body and handle), a stiff spring and damper for the normal force <var>F</var><sub>N</sub> and Coulomb friction of size <var>μF</var><sub>N</sub> opposing sliding. Friction is smoothed below a slip speed of 0.5 mm/s so that rolling without slipping can be represented; below about 1 mm/s the tip is reported as rolling. The tip also feels a small spin-friction torque <var>μF</var><sub>N</sub> × 0.1 mm from its flattened contact patch, and air drag gives a torque 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var>|<var>ω</var>| (a rough estimate for this size, not a measurement). The floor is flat, rigid apart from a 0.03 mm springy contact, and the same everywhere.</p>
-<p>Method: Newton's second law for the center of mass and <var>d</var><b><var>L</var></b>/<var>dt</var> = <b><var>τ</var></b> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
+<p>Method: Newton's second law for the center of mass and <var>d</var><var class=vec>L</var>/<var>dt</var> = <var class=vec>τ</var> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
 <p style="margin:0">Not included: wobble of the table, bouncing of a hollow plastic dreidel, uneven mass, wear of the tip, air drag on the sideways motion. Real dreidels differ in shape and mass, so treat spin times and which letter comes up as illustrations.</p>
 </div>
 
