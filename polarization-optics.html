@@ -77,8 +77,10 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 .el .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .el .hd h3{flex:1;min-width:10em}
 .el .hd button{padding:3px 10px}
-.el .sub2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
+.el .sub2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 12px}
 .num{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--on);color:var(--onink);font-size:.8rem;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{font-size:.8rem;padding:3px 8px}
+.ro{font-size:.85rem;margin:8px 0 0}
 .adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .adds button{font-size:.9rem;padding:5px 10px}
 .vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px}
@@ -106,10 +108,11 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 <div class="row">
 <label><input type="checkbox" id="cComp">Components along <var>x</var> and <var>y</var></label>
 <label><input type="checkbox" id="cCurve" checked>Wave outline</label>
+<label><input type="checkbox" id="cFluct">Show fluctuations of real unpolarized light</label>
 <label><input type="checkbox" id="cHide">Hide numbers (predict first)</label>
 <button id="layout" type="button" aria-pressed="true">Side by side</button>
 </div>
-<p class="mut" style="margin:8px 0 0;font-size:.9rem">Arrow length is the electric field at that point at this instant. Drag the 3D view to turn it, pinch or scroll to zoom. Angles are measured from the <var>x</var> axis, counterclockwise as seen looking toward the source (into the oncoming light), which is also how the small panels are drawn.</p>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Arrow length is the electric field at that point at this instant. Drag the 3D view to turn it, pinch or scroll to zoom, and right-drag, shift-drag or drag with two fingers to slide it sideways. The view buttons reset it. Angles are measured from the <var>x</var> axis, counterclockwise as seen looking toward the source (into the oncoming light), which is also how the small panels are drawn.</p>
 
 <div id="graphs">
 <div class="card">
@@ -142,7 +145,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 <div class="row" style="margin-top:0"><label>Starting light <select id="srcType">
 <option value="unpol">Unpolarized</option><option value="lin">Linear</option><option value="rcp">Right circular</option><option value="lcp">Left circular</option><option value="ell">Elliptical</option></select></label>
 <label id="handBox">Handedness <select id="hand"><option value="R">right (clockwise)</option><option value="L">left (counterclockwise)</option></select></label></div>
-<div class="ctrls"><div class="f" id="cI0"></div><div class="f" id="cAng"></div><div class="f" id="cRat"></div></div>
+<div class="ctrls"><div class="f" id="cI0"></div><div class="f" id="cAng"></div><div class="f" id="cRat"></div><div class="f" id="cLam"></div></div>
 </div>
 
 <div class="card"><h2>Optical elements, in the order the light meets them</h2>
@@ -162,8 +165,9 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
 <p>A plane wave of one wavelength travels along <var>z</var>. The elements are ideal and very thin: a polarizer passes all of the field along its transmission axis and none across it, waveplates and rotators absorb nothing, and there are no reflections at the surfaces. Waveplates are treated as true zero-order plates with exactly the stated retardance. Wavelength and spacing in the picture are not to scale.</p>
 <p>Fully polarized light is tracked with Jones vectors and matrices. Intensities are worked out with the coherency matrix, which is equivalent to Stokes parameters and Mueller matrices, so unpolarized light is handled exactly: it is an equal mix of all polarizations, and any ideal polarizer passes half of it.</p>
-<p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. Once a polarizer has made the light fully polarized, it is drawn as a steady wave with the average intensity (<var>I</var><sub>0</sub>/2 after the first polarizer).</p>
-<p style="margin:0">Handedness: this page calls light right circular when the field turns clockwise as seen looking toward the source, the usual convention in optics textbooks. Some books and engineering fields use the opposite convention, so check which one your book uses. A rotator turns linear polarization counterclockwise (as seen looking toward the source) for a positive rotation angle.</p></div>
+<p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. Once a polarizer has made the light fully polarized, it is drawn as a steady wave with the average intensity (<var>I</var><sub>0</sub>/2 after the first polarizer). Check "Show fluctuations of real unpolarized light" to keep the random wandering through every element instead: after a polarizer the field then stays along the axis but its size and timing keep changing, as real thermal light does. Neither picture is complete; this model keeps the total field size fixed, while real thermal light fluctuates in size too.</p>
+<p>Thick elements are drawn wider so the field can be seen changing inside them; their real thicknesses (micrometers for a quartz waveplate, centimeters for a sugar solution) are not to scale, and the wavelength inside the material is not drawn shorter. A birefringent plate's retardance is <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub>, so it depends on wavelength; the quarter- and half-wave plates are ideal at every wavelength. Absorption follows the Beer–Lambert law: intensity is multiplied by 10<sup>−OD</sup>, with optical density OD proportional to thickness. A real dichroic polarizer (like polarizing film) absorbs strongly across its axis and a little along it, so it partly polarizes unpolarized light and leaks when crossed. The default optical densities are illustrative, not a particular product. Material values: quartz |Δ<var>n</var>| ≈ 0.0091 and calcite ≈ 0.172 (from <var>n</var><sub>o</sub> and <var>n</var><sub>e</sub> listed by HyperPhysics); quartz rotates about 21.7°/mm at 589 nm (sign depends on the crystal's handedness); sucrose has specific rotation +66.4° mL/(g dm) at 589 nm, so 0.20 g/mL gives about 0.133°/mm. Rotation of these materials also depends on wavelength, which is not modeled.</p>
+<p style="margin:0">Handedness: this page calls light right circular when the field turns clockwise as seen looking toward the source, the usual convention in optics textbooks. Some books and engineering fields use the opposite convention, so check which one your book uses. A thin rotator turns linear polarization counterclockwise (as seen looking toward the source) for a positive rotation angle, matching the angle convention used for the other elements. Optically active materials follow the chemistry convention instead: a positive (dextrorotatory) rotatory power turns the polarization clockwise as seen looking toward the source.</p></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -192,15 +196,28 @@ const TYPES={
  qwp:{name:'Quarter-wave plate',short:'λ/4',ang:'Fast axis angle'},
  hwp:{name:'Half-wave plate',short:'λ/2',ang:'Fast axis angle'},
  ret:{name:'Retarder (any retardance)',short:'δ',ang:'Fast axis angle'},
- rot:{name:'Rotator (optically active)',short:'rot',ang:'Rotation angle'}};
-const retOf=e=>e.t==='qwp'?90:e.t==='hwp'?180:e.d;
-function jones(e){
-  if(e.t==='rot'){const r=e.a*D2R,c=Math.cos(r),s=Math.sin(r);return[C(c),C(-s),C(s),C(c)]}
-  const th=e.a*D2R,c=Math.cos(th),s=Math.sin(th);
-  if(e.t==='pol')return[C(c*c),C(c*s),C(c*s),C(s*s)];
-  /* retarder: R(θ) diag(1, e^{iδ}) R(−θ); the slow component lags by δ */
-  const x=cexp(retOf(e)*D2R),one=C(1-x.re,-x.im);
-  return[cadd(C(c*c),cs(s*s,x)),cs(c*s,one),cs(c*s,one),cadd(C(s*s),cs(c*c,x))]}
+ rot:{name:'Rotator (thin)',short:'rot',ang:'Rotation angle'},
+ bir:{name:'Birefringent plate (thick)',short:'Δn',ang:'Fast axis angle',thick:1},
+ act:{name:'Optically active slab (thick)',short:'act',thick:1},
+ nd:{name:'Absorbing filter (thick)',short:'OD',thick:1},
+ dich:{name:'Real dichroic polarizer (thick)',short:'dich',ang:'Transmission axis angle',thick:1}};
+const retOf=e=>e.t==='qwp'?90:e.t==='hwp'?180:e.t==='bir'?360*e.dn*e.th*1000/SRC.lam:e.d;
+/* rotation in this page's convention (counterclockwise looking toward the source is positive);
+   rotatory power follows chemistry: + (dextrorotatory) turns clockwise looking toward the source */
+const rotOf=e=>e.t==='act'?-e.rp*e.th:e.a;
+const rotM=r=>{const c=Math.cos(r),s=Math.sin(r);return[C(c),C(-s),C(s),C(c)]};
+/* R(θ) diag(p, q) R(−θ) for complex p, q */
+function axisM(th,p,q){const c=Math.cos(th),s=Math.sin(th),d=cadd(p,cs(-1,q));
+  return[cadd(cs(c*c,p),cs(s*s,q)),cs(c*s,d),cs(c*s,d),cadd(cs(s*s,p),cs(c*c,q))]}
+/* Jones matrix of an element, or of the first fraction f of a thick one */
+function jones(e,f=1){
+  if(e.t==='rot'||e.t==='act')return rotM(rotOf(e)*f*D2R);
+  if(e.t==='nd'){const t=10**(-e.od*e.th*f/2);return[C(t),C(0),C(0),C(t)]}
+  const th=e.a*D2R;
+  if(e.t==='pol')return axisM(th,C(1),C(0));
+  if(e.t==='dich')return axisM(th,C(10**(-e.odA*e.th*f/2)),C(10**(-e.odX*e.th*f/2)));
+  /* retarder: the slow component lags by δ */
+  return axisM(th,C(1),cexp(retOf(e)*f*D2R))}
 const rotV=(v,psi)=>{const c=Math.cos(psi),s=Math.sin(psi);return[cadd(cs(c,v[0]),cs(-s,v[1])),cadd(cs(s,v[0]),cs(c,v[1]))]};
 /* polarized state from major axis angle psi and ellipticity angle chi (chi > 0: right handed) */
 const ellJ=(psi,chi)=>rotV([C(Math.cos(chi)),C(0,-Math.sin(chi))],psi);
@@ -248,10 +265,11 @@ function describe(St){const I0=SRC.I0;
 window.__pol={jones,stokes,ellJ,wander,ST:()=>ST,compute:()=>{compute();return ST}}; /* for checking */
 
 /* ---------- state ---------- */
-const DEF_SRC={type:'unpol',I0:100,ang:0,ratio:.5,hand:'R'};
+const DEF_SRC={type:'unpol',I0:100,ang:0,ratio:.5,hand:'R',lam:589};
 const DEF_CHAIN=[{t:'pol',a:0},{t:'qwp',a:45}];
 let SRC={...DEF_SRC},CHAIN=DEF_CHAIN.map(e=>({...e})),uid=0;
-const newEl=t=>({t,a:t==='rot'?45:t==='pol'?0:45,d:60,id:++uid});
+const newEl=t=>({t,a:t==='rot'?45:t==='pol'||t==='dich'?0:45,d:60,id:++uid,
+  th:{bir:16.2,act:2,nd:1,dich:1}[t]??0,dn:.0091,rp:21.7,od:.3,odA:.1,odX:2});
 CHAIN.forEach(e=>e.id=++uid);
 const MAXN=6;
 const EX=[
@@ -264,10 +282,15 @@ const EX=[
  ['Half-wave plate turns linear polarization','lin',[['hwp',30]]],
  ['Circular light through a polarizer at any angle','rcp',[['pol',30]]],
  ['Telling right from left circular light','rcp',[['qwp',0],['pol',45]]],
- ['Rotator (sugar solution) between crossed polarizers','unpol',[['pol',0],['rot',30],['pol',90]]]];
+ ['Rotator between crossed polarizers','unpol',[['pol',0],['rot',30],['pol',90]]],
+ ['Quartz plate: thickness sets the retardance','unpol',[['pol',0],['bir',45,{th:16.2,dn:.0091}],['pol',90]]],
+ ['Sugar water between crossed polarizers','unpol',[['pol',0],['act',0,{th:200,rp:.1327}],['pol',90]]],
+ ['Quartz crystal rotates polarization','lin',[['act',0,{th:2,rp:21.7}]]],
+ ['Real polarizers leak a little when crossed','unpol',[['dich',0],['dich',90]]],
+ ['Absorbing filter: optical density','unpol',[['nd',0,{od:.3,th:1}],['nd',0,{od:.3,th:2}]]]];
 $('ex').innerHTML='<option value="">Choose…</option>'+EX.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
 $('ex').onchange=()=>{const x=EX[+$('ex').value];if(!x)return;
-  SRC.type=x[1];if(x[1]==='lin')SRC.ang=0;CHAIN=x[2].map(([t,a])=>({...newEl(t),a}));$('ex').value='';syncSrc();rebuildChain()};
+  SRC.type=x[1];if(x[1]==='lin')SRC.ang=0;CHAIN=x[2].map(([t,a,o])=>({...newEl(t),a,...o}));$('ex').value='';syncSrc();rebuildChain()};
 
 /* ---------- slider + arrows + typed box ---------- */
 function ctrl(box,c){
@@ -280,32 +303,50 @@ function ctrl(box,c){
   r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
   num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
   [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
+  if(c.chips){const ch=document.createElement('div');ch.className='chips';ch.innerHTML=c.chips.map(([l,v])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+    box.appendChild(ch);ch.querySelectorAll('button').forEach(b=>b.onclick=()=>set(+b.dataset.v))}
   sync();return sync}
 /* axis angles repeat every 180°: 180° is the same axis as 0° */
 const wrap180=v=>{const m=mod(v,180);return m>179.9999?0:m};
 const srcSync=[
  ctrl($('cI0'),{id:'nI0',name:'Source intensity I0',html:'Intensity <var>I</var><sub>0</sub>',unit:'W/m²',min:1,max:1000,step:1,fmt:v=>sig(v),get:()=>SRC.I0,set:v=>SRC.I0=clamp(v,1,1000)}),
  ctrl($('cAng'),{id:'nAng',name:'Source polarization angle',html:'<span id="angLab">Polarization angle</span>',unit:'degrees',min:0,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>SRC.ang,set:v=>SRC.ang=v>=0&&v<=180?v:wrap180(v)}),
+ ctrl($('cLam'),{id:'nLam',name:'Vacuum wavelength',html:'Wavelength <var>λ</var><sub>0</sub> (sets the retardance of birefringent plates)',unit:'nm',min:380,max:750,step:1,fmt:v=>sig(v),get:()=>SRC.lam,set:v=>SRC.lam=clamp(v,380,750)}),
  ctrl($('cRat'),{id:'nRat',name:'Axis ratio b/a',html:'Axis ratio <var>b</var>/<var>a</var> (minor/major)',unit:'',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>SRC.ratio,set:v=>SRC.ratio=clamp(v,0,1)})];
 function syncSrc(){$('srcType').value=SRC.type;$('hand').value=SRC.hand;srcSync.forEach(f=>f());
   const t=SRC.type;$('cAng').hidden=!(t==='lin'||t==='ell');$('cRat').hidden=$('handBox').hidden=t!=='ell';
+  $('cLam').hidden=!CHAIN.some(e=>e.t==='bir');
   $('angLab').textContent=t==='ell'?'Major axis angle':'Polarization angle'}
 $('srcType').onchange=()=>{SRC.type=$('srcType').value;syncSrc();update()};
 $('hand').onchange=()=>{SRC.hand=$('hand').value;update()};
 
-function rebuildChain(){const box=$('chain');box.innerHTML='';
+function rebuildChain(){const box=$('chain');box.innerHTML='';$('cLam').hidden=!CHAIN.some(e=>e.t==='bir');
   CHAIN.forEach((e,i)=>{const T=TYPES[e.t],d=document.createElement('div');d.className='el';
     d.innerHTML=`<div class="hd"><h3><span class="num">${i+1}</span>${T.name}</h3>
       <button type="button" data-m="-1" aria-label="Move element ${i+1} earlier" ${i===0?'disabled':''}>▲</button>
       <button type="button" data-m="1" aria-label="Move element ${i+1} later" ${i===CHAIN.length-1?'disabled':''}>▼</button>
       <button type="button" data-x aria-label="Remove element ${i+1}">✕</button></div><div class="sub2"><div class="f"></div><div class="f"></div></div>`;
-    box.appendChild(d);const [fa,fb]=d.querySelectorAll('.f');
-    if(e.t==='rot')ctrl(fa,{id:'ea'+e.id,name:`rotation angle of element ${i+1}`,html:T.ang+' <var>ρ</var>',unit:'degrees',min:-180,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=clamp(v,-180,180)});
-    else ctrl(fa,{id:'ea'+e.id,name:`${T.ang.toLowerCase()} of element ${i+1}`,html:T.ang+' <var>θ</var>',unit:'degrees from x',min:0,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=v>=0&&v<=180?v:wrap180(v)});
-    if(e.t==='ret')ctrl(fb,{id:'ed'+e.id,name:`retardance of element ${i+1}`,html:'Retardance <var>δ</var>',unit:'degrees',min:0,max:360,step:1,fmt:v=>v.toFixed(1),get:()=>e.d,set:v=>e.d=clamp(v,0,360)});
-    else if(e.t==='qwp'||e.t==='hwp')fb.innerHTML=`<p class="mut" style="font-size:.85rem;margin:8px 0 0">Retardance <var>δ</var> = ${retOf(e)}°: the slow component lags by ${e.t==='qwp'?'a quarter':'half'} of a cycle.</p>`;
-    else if(e.t==='pol')fb.innerHTML='<p class="mut" style="font-size:.85rem;margin:8px 0 0">Passes the field component along the transmission axis and blocks the rest.</p>';
-    else fb.innerHTML='<p class="mut" style="font-size:.85rem;margin:8px 0 0">Turns any polarization by <var>ρ</var>, like a sugar solution. Positive is counterclockwise looking toward the source.</p>';
+    box.appendChild(d);const sub=d.querySelector('.sub2');sub.innerHTML='';
+    const F=()=>{const f=document.createElement('div');f.className='f';sub.appendChild(f);return f};
+    const note=h=>{const f=F();f.innerHTML=`<p class="mut" style="font-size:.85rem;margin:8px 0 0">${h}</p>`};
+    const N=i+1,angSpec={id:'ea'+e.id,name:`${(T.ang||'').toLowerCase()} of element ${N}`,html:T.ang+' <var>θ</var>',unit:'degrees from x',min:0,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=v>=0&&v<=180?v:wrap180(v)};
+    const thSpec=(unit,max,step)=>({id:'et'+e.id,name:`thickness of element ${N}`,html:'Thickness <var>d</var>',unit,min:0,max,step,fmt:v=>sig(v),get:()=>e.th,set:v=>e.th=clamp(v,0,max)});
+    if(e.t==='rot'){ctrl(F(),{id:'ea'+e.id,name:`rotation angle of element ${N}`,html:T.ang+' <var>ρ</var>',unit:'degrees',min:-180,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=clamp(v,-180,180)});
+      note('Turns any polarization by <var>ρ</var> with no thickness. Positive is counterclockwise looking toward the source.')}
+    else if(e.t==='bir'){ctrl(F(),angSpec);ctrl(F(),thSpec('µm',200,.1));
+      ctrl(F(),{id:'en'+e.id,name:`birefringence of element ${N}`,html:'Birefringence |<var>n</var><sub>slow</sub> − <var>n</var><sub>fast</sub>|',unit:'',min:0,max:.2,step:.0001,fmt:v=>sig(v),get:()=>e.dn,set:v=>e.dn=clamp(v,0,.2),chips:[['Quartz 0.0091',.0091],['Calcite 0.172',.172]]})}
+    else if(e.t==='act'){ctrl(F(),thSpec('mm',300,.1));
+      ctrl(F(),{id:'er'+e.id,name:`rotatory power of element ${N}`,html:'Rotatory power (+ = dextrorotatory)',unit:'degrees/mm',min:-30,max:30,step:.01,fmt:v=>sig(v),get:()=>e.rp,set:v=>e.rp=clamp(v,-30,30),chips:[['Quartz 21.7',21.7],['Sugar water 0.20 g/mL: 0.133',.1327]]})}
+    else if(e.t==='nd'){ctrl(F(),thSpec('mm',10,.01));
+      ctrl(F(),{id:'eo'+e.id,name:`optical density per mm of element ${N}`,html:'Optical density per mm',unit:'per mm',min:0,max:3,step:.01,fmt:v=>sig(v),get:()=>e.od,set:v=>e.od=clamp(v,0,3)})}
+    else if(e.t==='dich'){ctrl(F(),angSpec);ctrl(F(),thSpec('mm',5,.01));
+      ctrl(F(),{id:'eA'+e.id,name:`optical density along the axis of element ${N}`,html:'Optical density along the axis',unit:'per mm',min:0,max:3,step:.01,fmt:v=>sig(v),get:()=>e.odA,set:v=>e.odA=clamp(v,0,3)});
+      ctrl(F(),{id:'eX'+e.id,name:`optical density across the axis of element ${N}`,html:'Optical density across the axis',unit:'per mm',min:0,max:5,step:.01,fmt:v=>sig(v),get:()=>e.odX,set:v=>e.odX=clamp(v,0,5)})}
+    else{ctrl(F(),angSpec);
+      if(e.t==='ret')ctrl(F(),{id:'ed'+e.id,name:`retardance of element ${N}`,html:'Retardance <var>δ</var>',unit:'degrees',min:0,max:360,step:1,fmt:v=>v.toFixed(1),get:()=>e.d,set:v=>e.d=clamp(v,0,360)});
+      else if(e.t==='qwp'||e.t==='hwp')note(`Retardance <var>δ</var> = ${retOf(e)}°: the slow component lags by ${e.t==='qwp'?'a quarter':'half'} of a cycle.`);
+      else note('Passes the field component along the transmission axis and blocks the rest.')}
+    if(T.thick){const ro=document.createElement('p');ro.className='mut ro hn';ro.dataset.i=i;d.appendChild(ro)}
     d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.m;[CHAIN[i],CHAIN[j]]=[CHAIN[j],CHAIN[i]];rebuildChain()});
     d.querySelector('[data-x]').onclick=()=>{CHAIN.splice(i,1);rebuildChain()}});
   if(!CHAIN.length)box.innerHTML='<p class="mut" style="margin:0">No elements: the light goes straight through. Add one below.</p>';
@@ -323,7 +364,7 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1.6,.1,100);
 let controls=null,view='iso',camAnim=null,dirty=true;
 if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label','3D view of the light beam and its electric field passing through the optical elements');
-  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=4;controls.maxDistance=40;
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=1.5;controls.maxDistance=40;
   controls.addEventListener('start',()=>{view=null;camAnim=null;markView()})}
 scene.add(new THREE.AmbientLight(0xffffff,1.6));
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,8,6);scene.add(sun);
@@ -355,34 +396,43 @@ function addArrow(A,base,vec){const len=vec.length();if(len<.012||A.n>=NMAX)retu
 function finishArrows(A){A.sh.count=A.hd.count=A.n;A.sh.instanceMatrix.needsUpdate=A.hd.instanceMatrix.needsUpdate=true}
 /* wave outlines, one per segment and kind */
 const CPTS=240,curves=[];
-for(let s=0;s<=MAXN;s++){const o={};for(const c of['e','x','y']){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CPTS*3),3));
+for(let s=0;s<=2*MAXN;s++){const o={};for(const c of['e','x','y']){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CPTS*3),3));
   const l=new THREE.Line(geo,new THREE.LineBasicMaterial({transparent:true,opacity:.85}));l.frustumCulled=false;scene.add(l);o[c]=l}curves.push(o)}
 
 /* element positions along the beam */
-const elX=i=>X0+TL*(i+1)/(CHAIN.length+1);
-const segOf=x=>{let k=0;for(let i=0;i<CHAIN.length;i++)if(x>=elX(i))k=i+1;return k};
+/* element i occupies [EA[i], EB[i]] along the beam; thin elements have EA = EB */
+const WT=1.3;let EA=[],EB=[];
+function layout(){const w=CHAIN.map(e=>TYPES[e.t].thick?WT:0),gap=(TL-w.reduce((a,b)=>a+b,0))/(CHAIN.length+1);
+  EA=[];EB=[];let x=X0;w.forEach((wi,i)=>{x+=gap;EA.push(x);x+=wi;EB.push(x)})}
+const elX=i=>(EA[i]+EB[i])/2;
+/* k: elements fully passed at x; inside: index of the thick element containing x, with fraction f */
+function locate(x){let k=0;for(let i=0;i<CHAIN.length;i++){if(x>=EB[i]&&(EB[i]>EA[i]||x>=EA[i])){k=i+1;continue}
+  if(EB[i]>EA[i]&&x>EA[i])return{k,inside:i,f:(x-EA[i])/(EB[i]-EA[i])};break}return{k,inside:-1}}
 let elGroup=new THREE.Group();scene.add(elGroup);
 const LB={};
 function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.innerHTML=html;$('labels').appendChild(d);LB[id]={d,p:new THREE.Vector3(),on:true};return LB[id]}
-function rebuildScene(){if(!renderer)return;
+function rebuildScene(){layout();if(!renderer)return;
   scene.remove(elGroup);elGroup.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});elGroup=new THREE.Group();scene.add(elGroup);
   for(const k in LB){LB[k].d.remove();delete LB[k]}
   const ls=lbl('src','source');ls.p.set(X0-.3,.55,0);ls.pTop=new THREE.Vector3(X0-.3,0,-.6);
   lbl('tx','<var>x</var>').p.set(X0-.3,-1.9,-1.15);lbl('ty','<var>y</var>').p.set(X0-.3,-.8,0);LB.tx.hideIn='side';LB.ty.hideIn='top';ls.pTop.set(X0-.9,0,.5);lbl('tz','<var>z</var>').p.set(X0+.85,-1.9,0);
   const ink=css('--ink'),fa=css('--fa'),mut=css('--mut');
-  CHAIN.forEach((e,i)=>{const g=new THREE.Group();g.position.x=elX(i);
-    const tint=e.t==='pol'?mut:e.t==='rot'?css('--p'):css('--m2');
-    const disk=new THREE.Mesh(new THREE.CylinderGeometry(RD,RD,.04,48).rotateZ(PI/2),new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:e.t==='pol'?.22:.28,depthWrite:false,side:THREE.DoubleSide}));
+  CHAIN.forEach((e,i)=>{const g=new THREE.Group();g.position.x=elX(i);const W=EB[i]-EA[i],rotLike=e.t==='rot'||e.t==='act';
+    const tint=e.t==='pol'||e.t==='dich'||e.t==='nd'?mut:rotLike?css('--p'):css('--m2');
+    const op=e.t==='nd'?clamp(.12+.18*e.od*e.th,.12,.6):e.t==='pol'?.22:W?.18:.28;
+    const disk=new THREE.Mesh(new THREE.CylinderGeometry(RD,RD,Math.max(.04,W),48,1,!!W).rotateZ(PI/2),new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
     g.add(disk);
-    const rim=[];for(let j=0;j<=64;j++){const a=2*PI*j/64;rim.push(new THREE.Vector3(0,RD*Math.cos(a),RD*Math.sin(a)))}
-    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),new THREE.LineBasicMaterial({color:tint})));
-    const ax=new THREE.Group();ax.rotation.x=e.t==='rot'?0:e.a*D2R;g.add(ax); /* local -Z is the element's axis */
-    const bar=(len,off,w,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,w,len),new THREE.MeshLambertMaterial({color:col}));m.position.y=off;ax.add(m)};
-    if(e.t==='pol'){bar(2*RD,0,.07,ink);for(const o of[-.95,-.5,.5,.95])bar(2*Math.sqrt(RD*RD-o*o),o,.025,ink)}
-    else if(e.t!=='rot'){bar(2*RD,0,.07,fa);
+    for(const xo of W?[-W/2,W/2]:[0]){const rim=[];for(let j=0;j<=64;j++){const a=2*PI*j/64;rim.push(new THREE.Vector3(xo,RD*Math.cos(a),RD*Math.sin(a)))}
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),new THREE.LineBasicMaterial({color:tint})))}
+    const ax=new THREE.Group();ax.rotation.x=rotLike||e.t==='nd'?0:e.a*D2R;g.add(ax); /* local -Z is the element's axis */
+    if(rotLike&&W)ax.position.x=W/2;
+    const bar=(len,off,w,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,W),w,len),new THREE.MeshLambertMaterial({color:col,transparent:!!W,opacity:W?.32:1,depthWrite:!W}));m.position.y=off;ax.add(m)};
+    if(e.t==='nd'){}
+    else if(e.t==='pol'||e.t==='dich'){bar(2*RD,0,.07,ink);for(const o of W?[-.75,.75]:[-.95,-.5,.5,.95])bar(2*Math.sqrt(RD*RD-o*o),o,W?.02:.025,ink)}
+    else if(!rotLike){bar(2*RD,0,.07,fa);
       const sl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-RD,0),new THREE.Vector3(0,RD,0)]),new THREE.LineDashedMaterial({color:mut,dashSize:.12,gapSize:.1}));sl.computeLineDistances();ax.add(sl)}
     else{/* curved arrow showing the sense of rotation */
-      const r=.95,sg=e.a>=0?1:-1,pts=[];for(let j=0;j<=30;j++){const a=(-50+100*j/30)*D2R*sg;pts.push(physTo3(r*Math.cos(a),r*Math.sin(a),new THREE.Vector3()))}
+      const r=.95,sg=rotOf(e)>=0?1:-1,pts=[];for(let j=0;j<=30;j++){const a=(-50+100*j/30)*D2R*sg;pts.push(physTo3(r*Math.cos(a),r*Math.sin(a),new THREE.Vector3()))}
       ax.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.035,6),new THREE.MeshLambertMaterial({color:fa})));
       const end=pts[30],tan=pts[30].clone().sub(pts[29]).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(.11,.3,14),new THREE.MeshLambertMaterial({color:fa}));
       cone.position.copy(end);cone.quaternion.setFromUnitVectors(UP,tan);ax.add(cone)}
@@ -398,16 +448,20 @@ function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.cli
 
 /* complex field amplitude (Jones vector, relative to the source field) at position x along the beam */
 let phase=0;
-function fieldAt(x,ph){const k=segOf(x),st=ST[k],arg=KW*x-ph;
-  /* the source Jones vector has length 1, which stands for intensity I0 */
-  const E=st.J||mvec(st.M,wander(arg/(2*PI)));
+function fieldAt(x,ph){const L=locate(x),st=ST[L.inside>=0?L.inside:L.k],arg=KW*x-ph;
+  /* the source Jones vector has length 1, which stands for intensity I0. With "fluctuations" on, unpolarized
+     light keeps its random wandering through every element instead of being drawn as its steady average. */
+  const steady=st.J&&!(FLUCT&&SRC.type==='unpol');
+  let E=steady?st.J:mvec(st.M,wander(arg/(2*PI)));
+  if(L.inside>=0)E=mvec(jones(CHAIN[L.inside],L.f),E);
   const c=Math.cos(arg),sn=Math.sin(arg);return[E[0].re*c-E[0].im*sn,E[1].re*c-E[1].im*sn]}
 function buildFields(){for(const k in arrows)arrows[k].n=0;
   const comp=$('cComp').checked,showCurve=$('cCurve').checked,n=CHAIN.length,ds=LAM/8;
   const base=new THREE.Vector3(),v=new THREE.Vector3();
-  for(let s=0;s<=MAXN;s++)for(const c in curves[s])curves[s][c].visible=false;
-  for(let s=0;s<=n;s++){if(view==='end'&&s<n)continue;
-    const a=s===0?X0:elX(s-1),b=s===n?TL/2:elX(s),mid=(a+b)/2;
+  for(const o of curves)for(const c in o)o[c].visible=false;
+  /* pieces of beam between element faces; the field is drawn inside thick elements too */
+  const cuts=[X0];for(let i=0;i<n;i++){cuts.push(EA[i]);if(EB[i]>EA[i])cuts.push(EB[i])}cuts.push(TL/2);
+  for(let s=0;s<cuts.length-1;s++){const a=cuts[s],b=cuts[s+1];if(b-a<1e-6||(view==='end'&&n&&a<EB[n-1]-1e-9))continue;
     for(let j=Math.ceil((a+1e-6)/ds);j*ds<b-1e-6;j++){const x=j*ds,[ex,ey]=fieldAt(Math.max(x,a+1e-9),phase);base.set(x,0,0);
       if(comp){addArrow(arrows.x,base,physTo3(ex*AS,0,v));addArrow(arrows.y,base,physTo3(0,ey*AS,v))}
       else addArrow(arrows.e,base,physTo3(ex*AS,ey*AS,v))}
@@ -450,14 +504,14 @@ function buildPanels(){const box=$('panels');box.innerHTML='';PN=[];
     el(svg,'line',{class:'ax',x1:PC-PR-10,x2:PC+PR+10,y1:PC,y2:PC});el(svg,'line',{class:'ax',x1:PC,x2:PC,y1:PC-PR-10,y2:PC+PR+10});
     const tx=el(svg,'text',{x:PC+PR+4,y:PC-5});tx.textContent='x';const ty=el(svg,'text',{x:PC+5,y:PC-PR-2});ty.textContent='y';
     el(svg,'circle',{cx:PC,cy:PC,r:PR,fill:'none',style:'stroke:var(--grid)'});
-    if(e&&e.t!=='rot'){const a=e.a*D2R,dx=Math.cos(a)*PR,dy=-Math.sin(a)*PR;
-      el(svg,'line',{x1:PC-dx,y1:PC-dy,x2:PC+dx,y2:PC+dy,style:`stroke:var(${e.t==='pol'?'--ink':'--fa'})`,'stroke-width':2,'stroke-dasharray':e.t==='pol'?'':'7 4',opacity:e.t==='pol'?.45:.7})}
+    if(e&&TYPES[e.t].ang&&e.t!=='rot'){const a=e.a*D2R,dx=Math.cos(a)*PR,dy=-Math.sin(a)*PR;
+      el(svg,'line',{x1:PC-dx,y1:PC-dy,x2:PC+dx,y2:PC+dy,style:`stroke:var(${e.t==='pol'||e.t==='dich'?'--ink':'--fa'})`,'stroke-width':2,'stroke-dasharray':e.t==='pol'||e.t==='dich'?'':'7 4',opacity:e.t==='pol'||e.t==='dich'?.45:.7})}
     const trace=el(svg,'path',{fill:'none',style:'stroke:var(--acc)','stroke-width':2.5,opacity:.75});
     const vec=el(svg,'line',{style:'stroke:var(--acc)','stroke-width':3,'stroke-linecap':'round'});
     const tip=el(svg,'circle',{r:4,style:'fill:var(--acc)'});
     const iv=document.createElement('div');iv.className='iv hn';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
     const st=document.createElement('div');st.className='st hn';d.append(iv,bar,st);box.appendChild(d);
-    PN.push({trace,vec,tip,iv,bar:bar.firstChild,st,x:k===0?X0+.001:elX(k-1)+.001})}}
+    PN.push({trace,vec,tip,iv,bar:bar.firstChild,st,x:k===0?X0+.001:EB[k-1]+.001})}}
 function drawPanels(){PN.forEach(p=>{let d='';
   for(let j=0;j<=64;j++){const[ex,ey]=fieldAt(p.x,phase-2*PI*j/64);d+=(j?'L':'M')+(PC+ex*PR).toFixed(1)+' '+(PC-ey*PR).toFixed(1)}
   p.trace.setAttribute('d',d);const[ex,ey]=fieldAt(p.x,phase),X=PC+ex*PR,Y=PC-ey*PR;
@@ -469,7 +523,9 @@ function drawText(){const O=c=>`<span class=op>${c}</span>`;
   $('eqNum').innerHTML=ST.map((s,k)=>`<span class=nw>${k?O('→'):''}${k?`<span class=num>${k}</span>`:'<var>I</var><sub>0</sub>'+O('=')}${sig(clean(s.St.S0))}${k?'':' W/m²'}</span>`).join('')+(ST.length>1?' <span class=nw>W/m²</span>':'');
   ST.forEach((s,k)=>{const p=PN[k],I=clean(s.St.S0);if(!p)return;p.iv.textContent=`I = ${sig(I)} W/m²`;p.bar.style.width=(100*I/SRC.I0).toFixed(1)+'%';p.st.textContent=describe(s.St).txt+(k===0&&SRC.type==='unpol'?' (drawn as a wandering state)':'')});
   $('vals').innerHTML=ST.map((s,k)=>{const I=clean(s.St.S0),D=describe(s.St),n=I>0?I:1;
-    let head=k===0?'Source':`<span class=num>${k}</span>${TYPES[s.e.t].name}, ${s.e.t==='rot'?'<var>ρ</var> = '+deg(s.e.a):(s.e.t==='pol'?'axis':'fast axis')+' at '+deg(s.e.a)}${s.e.t==='ret'?', <var>δ</var> = '+deg(s.e.d):''}`;
+    const t=k?s.e.t:'',hd={rot:()=>'<var>ρ</var> = '+deg(s.e.a),act:()=>sig(s.e.th)+' mm',nd:()=>sig(s.e.th)+' mm',pol:()=>'axis at '+deg(s.e.a),dich:()=>'axis at '+deg(s.e.a)+', '+sig(s.e.th)+' mm',
+      bir:()=>'fast axis at '+deg(s.e.a)+', '+sig(s.e.th)+' µm',ret:()=>'fast axis at '+deg(s.e.a)+', <var>δ</var> = '+deg(s.e.d)};
+    let head=k===0?'Source':`<span class=num>${k}</span>${TYPES[t].name}, ${(hd[t]||(()=>'fast axis at '+deg(s.e.a)))()}`;
     let why='';
     if(k>0){const Iin=clean(ST[k-1].St.S0),Din=describe(ST[k-1].St);
       if(Iin===0)why='No light reaches this element.';
@@ -477,16 +533,25 @@ function drawText(){const O=c=>`<span class=op>${c}</span>`;
         if(s.e.t==='pol'){if(Din.k==='unpol')why+=' (unpolarized light: ½)';
           else if(Din.k==='circ')why+=' (circular light: ½ at any axis angle)';
           else if(Din.k==='lin'){let dt=mod(s.e.a-Din.psi,180);if(dt>90)dt=180-dt;why+=`: cos²(${deg(dt)}) = ${sig(Math.cos(dt*D2R)**2)} (Malus's law)`}}
-        else why+=' (ideal plates and rotators absorb nothing)';why+='.'}}
+        else if(t==='nd')why+=`: 10<sup>−OD</sup> with OD = ${sig(s.e.od*s.e.th)}`;
+        else if(t!=='dich')why+=' (plates and rotators here absorb nothing)';why+='.'}}
     return`<div><div class=t>${head}</div>Intensity <b>${sig(I)} W/m²</b> (${sig(100*I/SRC.I0)}% of <var>I</var><sub>0</sub>)<br>State: <b>${D.txt}</b><br>`+
       (I>0?`Stokes (<var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>, <var>S</var><sub>3</sub>)/<var>S</var><sub>0</sub> = (${[s.St.S1,s.St.S2,s.St.S3].map(v=>sig(v/n)).join(', ')})<br>`:'')+(why?`<span class=mut>${why}</span>`:'')+'</div>'}).join('')}
 
-function update(){compute();drawText();dirty=true}
+/* live readouts on the thick element cards */
+function infoOf(e){
+  if(e.t==='bir'){const d=retOf(e);return`Retardance <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub> = ${sig(d)}° = ${sig(d/360)} wavelengths at ${sig(SRC.lam)} nm`+(Math.abs(d%360-90)<.5?' (quarter-wave)':Math.abs(d%360-180)<.5?' (half-wave)':'')+'.'}
+  if(e.t==='act'){const r=e.rp*e.th;return`Rotation = ${sig(Math.abs(r))}° ${r>0?'clockwise (dextrorotatory)':r<0?'counterclockwise (levorotatory)':''} looking toward the source.`}
+  if(e.t==='nd'){const od=e.od*e.th;return`Total optical density OD = ${sig(od)}, so it passes 10<sup>−OD</sup> = ${sig(10**-od)} of the intensity, whatever the polarization.`}
+  if(e.t==='dich'){const a=10**(-e.odA*e.th),x=10**(-e.odX*e.th);return`Passes ${sig(a)} of light polarized along the axis and ${sig(x)} across it (extinction ratio ${sig(a/x)}).`}
+  return''}
+function update(){compute();drawText();document.querySelectorAll('.ro').forEach(p=>{const e=CHAIN[+p.dataset.i];if(e)p.innerHTML=infoOf(e)});dirty=true}
 
 /* ---------- controls ---------- */
 $('reset').onclick=()=>{SRC={...DEF_SRC};CHAIN=DEF_CHAIN.map(e=>({...newEl(e.t),a:e.a}));syncSrc();rebuildChain();setView('iso')};
 $('cComp').onchange=()=>{$('legE').hidden=$('cComp').checked;$('legC').hidden=!$('cComp').checked;dirty=true};
 $('cCurve').onchange=()=>dirty=true;
+let FLUCT=false;$('cFluct').onchange=()=>{FLUCT=$('cFluct').checked;dirty=true};
 $('cHide').onchange=()=>document.body.classList.toggle('hideNums',$('cHide').checked);
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()};
 let playing=true,last=performance.now();
@@ -518,7 +583,7 @@ mq.addEventListener('change',()=>{label();applyTheme()});label();
 
 syncSrc();resize();applyTheme();rebuildChain();setView('iso',true);requestAnimationFrame(loop);
 /* hooks for testing */
-window.__sim={cam:()=>camera,SRC:()=>SRC,CHAIN:()=>CHAIN,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),
-  load:(src,ch)=>{Object.assign(SRC,src);CHAIN=ch.map(([t,a,d])=>({...newEl(t),a,d:d??60}));syncSrc();rebuildChain()},fieldAt};
+window.__sim={cam:()=>camera,ctl:()=>controls,SRC:()=>SRC,CHAIN:()=>CHAIN,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),
+  load:(src,ch)=>{Object.assign(SRC,src);CHAIN=ch.map(([t,a,o])=>({...newEl(t),a,...(typeof o==='number'?{d:o}:o)}));syncSrc();rebuildChain()},fieldAt};
 </script>
 </main></body></html>
