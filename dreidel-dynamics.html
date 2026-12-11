@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Physics of a Spinning Dreidel</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Textbook-style reading on the physics of a spinning dreidel (a heavy symmetric top on a floor): angular momentum and torque, gyroscopic precession, the inertia tensor and why a square dreidel is a symmetric top, Euler's equations, Euler angles, the Lagrangian of the heavy symmetric top, conserved quantities, effective potential and nutation, the fast top, the sleeping top stability criterion, the top on a frictionless floor, friction at the tip, Jellett's integral and rising, spin decay, toppling and landing. Interactive effective potential and axis path figure, worked examples with dreidel numbers, exercises with hidden answers.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--acc:#1a8a47;--box:#f4f1e8;--tr:#7a4fc9;--f:#c2417a;--L:#1f6fd1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--acc:#52c77e;--box:#23232b;--tr:#b293f0;--f:#f07aae;--L:#6aaaf5;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--acc:#52c77e;--box:#23232b;--tr:#b293f0;--f:#f07aae;--L:#6aaaf5;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "STIX Two Text","Times New Roman",serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px 18px 48px}
+h1{font-size:1.9rem;line-height:1.15;margin:.4em 0 .2em}
+h2{font-size:1.3rem;margin:1.8em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:.15em}
+h3{font-size:1.08rem;margin:1.3em 0 .3em}
+p{margin:0 0 .8em}
+a{color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font:15px system-ui,sans-serif}
+button{font:15px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.sub{color:var(--mut);font-style:italic;margin:0 0 1em}
+nav.toc{font:15px/1.5 system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+nav.toc ol{margin:.3em 0 0;padding-left:1.4em}
+var{font-style:italic;padding-right:.04em}
+b var,var b{font-weight:700}
+sub,sup{line-height:0}
+.eq{position:relative;text-align:center;margin:.7em 0;padding:2px 2.8em;line-height:2.4}
+.eq .n{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--mut);line-height:1}
+.op{margin:0 .25em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.rt{border-top:1px solid currentColor;padding:0 .15em;margin-left:-.05em}
+.big{font-size:1.35em;vertical-align:-.08em}
+.box{background:var(--box);border-left:4px solid var(--w);border-radius:6px;padding:10px 14px;margin:1em 0}
+.box>b:first-child{font-family:system-ui,sans-serif;font-size:.85rem;letter-spacing:.02em;display:block;margin-bottom:.2em}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:1em 0;background:var(--card)}
+.ex>b:first-child{font-family:system-ui,sans-serif;font-size:.9rem;display:block;margin-bottom:.2em}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.6em 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{font:600 .8rem system-ui,sans-serif;color:var(--mut)}
+td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.nw{white-space:nowrap}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:.5em 0 1em;background:var(--card)}
+summary{cursor:pointer;font:600 .9rem system-ui,sans-serif;color:var(--acc)}
+ol.exer>li{margin-bottom:.4em}
+figure{margin:1.2em 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+figcaption{font-size:.9rem;color:var(--mut);margin-top:6px}
+.fig2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:600px){.fig2{grid-template-columns:minmax(0,1fr)}body{font-size:17px}.eq{padding:2px 2.4em 2px 0}}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font:italic 15px "STIX Two Text","Times New Roman",serif}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
+.f{font:15px system-ui,sans-serif}
+.f .lab{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=range]{width:100%;accent-color:var(--w)}
+#figOut{font-size:.95rem;margin-top:6px}
+.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle}
+.leg{font:13px system-ui,sans-serif;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.back{font:15px system-ui,sans-serif}
+.he{font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;font-style:normal}
+.dt{position:relative;display:inline-block}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.38em;transform:translateX(-35%);font-style:normal}
+.vec{position:relative;display:inline-block;line-height:1}.vec::after{content:"\2192";position:absolute;left:50%;top:-.5em;transform:translateX(-32%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
+</style></head><body><main>
+<div class="top"><a class="back" href="dreidel.html">← Back to the dreidel simulation</a><button id="theme" type="button"></button></div>
+<h1>The physics of a spinning dreidel</h1>
+<p class="sub">From torque and angular momentum to the Lagrangian of a heavy top, friction at the tip, and the fall.</p>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#s1">What a dreidel does</a></li>
+<li><a href="#s2">Angular momentum and torque</a></li>
+<li><a href="#s3">Simple precession</a></li>
+<li><a href="#s4">The rigid body: inertia tensor and Euler's equations</a></li>
+<li><a href="#s5">Euler angles</a></li>
+<li><a href="#s6">Lagrangian of the heavy symmetric top</a></li>
+<li><a href="#s7">Effective potential and nutation</a></li>
+<li><a href="#s8">The fast top</a></li>
+<li><a href="#s9">The sleeping top</a></li>
+<li><a href="#s10">A top on a frictionless floor</a></li>
+<li><a href="#s11">Friction at the tip: sliding, rolling, rising</a></li>
+<li><a href="#s12">Spin decay, toppling and landing</a></li>
+<li><a href="#s13">How the simulation works</a></li>
+<li><a href="#s14">Exercises</a></li>
+</ol></nav>
+
+<h2 id="s1">1. What a dreidel does</h2>
+<p>Spin a dreidel on a table and watch closely. For a moment the handle may wobble rapidly while the body leans. Then the lean steadies and the axis sweeps slowly around the vertical: this is <i>precession</i>. Small fast nods of the axis superimposed on it are <i>nutation</i>. If the dreidel was spun hard enough, it may straighten up until it seems to stand still, spinning silently: a <i>sleeping</i> top. As friction and air drag rob it of spin, the lean grows, the precession speeds up, the edge of the body slaps the table, and the dreidel tumbles onto one of its four faces.</p>
+<p>Every one of these stages is ordinary Newtonian mechanics applied to a rigid body. This chapter builds the mechanics in layers. Sections 2 and 3 need only <var class=vec>τ</var> = <var>d</var><var class=vec>L</var>/<var>dt</var>. Sections 4 to 9 develop the classical theory of the heavy symmetric top with a fixed point, using Euler angles and a Lagrangian. Sections 10 to 12 let the tip move on the floor and add friction, which is where a dreidel parts ways with the textbook top. Throughout we use one concrete dreidel, the one in the <a href="dreidel.html">simulation</a>:</p>
+<div class="box"><b>THE MODEL DREIDEL</b>Solid wood, density 700 kg/m³. A cube 2.20 cm on a side; below it a square pyramid 1.00 cm tall whose point is rounded into a ball of radius <var>r</var> = 2.0 mm; above it a cylindrical handle 0.70 cm across and 1.60 cm long. Mass <var>m</var> = 9.01 g. Its center of mass G lies on the axis, <var>s</var> = 1.75 cm above the center of the rounded tip.</div>
+
+<h2 id="s2">2. Angular momentum and torque</h2>
+<p>For a particle at position <var class=vec>r</var> with momentum <var class=vec>p</var>, the angular momentum about the origin is <var class=vec>L</var> = <var class=vec>r</var> × <var class=vec>p</var>. Adding up the particles of a body and using Newton's second law for each one, the internal forces cancel in pairs (they are equal, opposite and along the line joining the particles) and what remains is</p>
+<div class="eq"><span><span class=nw><span class=fr><span><var>d</var><var class=vec>L</var></span><span><var>dt</var></span></span><span class=op>=</span><var class=vec>τ</var><span class=op>=</span><span class=big>∑</span> <var class=vec>r</var><sub><var>i</var></sub> × <var class=vec>F</var><sub><var>i</var></sub><sup>ext</sup>.</span></span><span class=n>(2.1)</span></div>
+<p>This holds about any fixed point, and also about the center of mass even when the center of mass accelerates. It is the rotational partner of <var class=vec>F</var> = <var>d</var><var class=vec>p</var>/<var>dt</var>, and it is the only law the simulation really uses.</p>
+<p>For a body spinning with angular velocity <var>ω</var> about a symmetry axis, every particle moves in a circle around that axis and the angular momentum points along the axis:</p>
+<div class="eq"><span><span class=nw><var class=vec>L</var><span class=op>=</span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub> <var>ê</var><sub>3</sub>,</span>&emsp;<span class=nw><var>I</var><sub>3</sub><span class=op>=</span><span class=big>∑</span> <var>m<sub>i</sub></var> <var>ρ<sub>i</sub></var><sup>2</sup>,</span></span><span class=n>(2.2)</span></div>
+<p>where <var>ρ<sub>i</sub></var> is the distance of particle <var>i</var> from the axis and <var>ê</var><sub>3</sub> is a unit vector along the axis, pointing from the tip toward the handle. For the model dreidel <var>I</var><sub>3</sub> = 6.59 × 10<sup>−7</sup> kg·m², almost all of it from the cube (the solid cube alone gives <var>m</var><sub>cube</sub><var>a</var><sup>2</sup>/6 = 6.01 × 10<sup>−7</sup> kg·m²).</p>
+<p>Two external forces act on a spinning dreidel: its weight <var>m</var><var class=vec>g</var> at G, and the contact force of the floor at the tip, made of the normal force <var>F</var><sub>N</sub> (straight up) and friction (along the floor). Take torques about the tip. The contact force has no lever arm, so only gravity contributes. When the axis leans by an angle <var>θ</var> from vertical, gravity's torque about the tip is horizontal, perpendicular to the plane containing the axis and the vertical, with size</p>
+<div class="eq"><span><span class=nw><var>τ</var><span class=op>=</span><var>mgs</var> sin <var>θ</var>.</span></span><span class=n>(2.3)</span></div>
+<p>A non-spinning dreidel simply falls over under this torque, like a pencil balanced on its point. Spin changes everything because the torque now has to change an angular momentum that is already large.</p>
+
+<h2 id="s3">3. Simple precession</h2>
+<p>Suppose the dreidel spins fast, so that <var class=vec>L</var> ≈ <var>I</var><sub>3</sub><var>ω</var><sub>3</sub><var>ê</var><sub>3</sub> lies along the axis, and suppose (for now) that the tip stays put. In a short time <var>dt</var> the torque adds <var>d</var><var class=vec>L</var> = <var class=vec>τ</var> <var>dt</var>. That change is horizontal and perpendicular to <var class=vec>L</var>, so it does not change the length of <var class=vec>L</var> or its angle with the vertical; it swings the horizontal part of <var class=vec>L</var>, of length <var>L</var> sin <var>θ</var>, sideways through an angle <var>dφ</var> = <var>τ dt</var>/(<var>L</var> sin <var>θ</var>). The axis follows <var class=vec>L</var> around a cone at the rate</p>
+<div class="eq"><span><span class=nw><var>Ω</var><span class=op>=</span><span class=fr><span><var>dφ</var></span><span><var>dt</var></span></span><span class=op>=</span><span class=fr><span><var>mgs</var> sin <var>θ</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub> sin <var>θ</var></span></span><span class=op>=</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span>.</span></span><span class=n>(3.1)</span></div>
+<p>Three features are worth noticing. The precession rate does not depend on the tilt. It is inversely proportional to the spin, so a slowing dreidel precesses faster and faster. And the axis moves sideways, at right angles to the pull of gravity, rather than falling.</p>
+<div class="ex"><b>Worked example 3.1</b>The model dreidel spins at 30.0 rev/s, so <var>ω</var><sub>3</sub> = 2π × 30.0 = 188 rad/s. With <var>mgs</var> = (9.01 × 10<sup>−3</sup> kg)(9.81 m/s²)(0.0175 m) = 1.55 × 10<sup>−3</sup> N·m,
+<div class="eq"><span><var>Ω</var><span class=op>=</span><span class=fr><span>1.55 × 10<sup>−3</sup> N·m</span><span>(6.59 × 10<sup>−7</sup> kg·m²)(188 rad/s)</span></span><span class=op>=</span>12.5 rad/s,</span></div>
+one trip around the vertical every 2π/<var>Ω</var> = 0.504 s while the body turns 15 times. The ratio <var>Ω</var>/<var>ω</var><sub>3</sub> = 0.066 is small, which is what "fast" means here.</div>
+<p>This argument quietly assumed two things that are not quite true. First, a precessing top also turns about a horizontal axis, so <var class=vec>L</var> is not exactly along <var>ê</var><sub>3</sub>. Second, if you release a tilted spinning top with its axis at rest, it cannot instantly start precessing: the axis must first acquire sideways speed, and the only source of that is gravity, so the axis first dips. The result is nutation, which the exact theory of sections 6 to 8 will describe. Equation (3.1) is the average precession rate of a fast top.</p>
+
+<h2 id="s4">4. The rigid body: inertia tensor and Euler's equations</h2>
+<h3>The inertia tensor</h3>
+<p>For rotation about an arbitrary axis through G, the angular momentum is not generally parallel to <var class=vec>ω</var>. Writing each particle's velocity as <var class=vec>ω</var> × <var class=vec>r</var><sub><var>i</var></sub> gives <var class=vec>L</var> = <b><var>I</var></b><var class=vec>ω</var>, with the symmetric <i>inertia tensor</i></p>
+<div class="eq"><span><span class=nw><var>I<sub>jk</sub></var><span class=op>=</span><span class=big>∑</span> <var>m<sub>i</sub></var> (<var>r<sub>i</sub></var><sup>2</sup><var>δ<sub>jk</sub></var> − <var>r<sub>ij</sub></var> <var>r<sub>ik</sub></var>).</span></span><span class=n>(4.1)</span></div>
+<p>Every symmetric matrix has three perpendicular eigenvectors, the <i>principal axes</i>. In those axes <b><var>I</var></b> is diagonal with entries <var>I</var><sub>1</sub>, <var>I</var><sub>2</sub>, <var>I</var><sub>3</sub>, and <var class=vec>L</var> = (<var>I</var><sub>1</sub><var>ω</var><sub>1</sub>, <var>I</var><sub>2</sub><var>ω</var><sub>2</sub>, <var>I</var><sub>3</sub><var>ω</var><sub>3</sub>). A <i>symmetric top</i> has two equal principal moments, <var>I</var><sub>1</sub> = <var>I</var><sub>2</sub>.</p>
+<h3>Why a square dreidel is a symmetric top</h3>
+<p>A dreidel is square, not round, so it is not obvious that <var>I</var><sub>1</sub> = <var>I</var><sub>2</sub>. Here is the argument. Turning the dreidel by 90° about its axis leaves the mass distribution unchanged, so the 2 × 2 block of <b><var>I</var></b> describing directions across the axis must be unchanged by a 90° rotation <var>R</var>: <var>R</var><b><var>I</var></b><var>R</var><sup>T</sup> = <b><var>I</var></b>. For a symmetric 2 × 2 matrix with entries <var>A</var>, <var>B</var> on the diagonal and <var>C</var> off it, rotating by 90° swaps <var>A</var> and <var>B</var> and flips the sign of <var>C</var>. Invariance demands <var>A</var> = <var>B</var> and <var>C</var> = 0, so every direction across the axis has the same moment. Any body with three-fold or higher rotational symmetry is a symmetric top in this sense. The square shape still matters when the dreidel touches the floor with its edges (section 12), but not for its inertia.</p>
+<p>For the model dreidel the moments about G are built from the parts with the parallel-axis theorem:</p>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Mass (g)</th><th>Own <var>I</var><sub>3</sub></th><th>Own <var>I</var><sub>1</sub> about its center</th><th class=r>Contribution to <var>I</var><sub>1</sub> about G (10<sup>−7</sup> kg·m²)</th></tr>
+<tr><td>Cube, side <var>a</var></td><td class=r>7.45</td><td><var>ma</var><sup>2</sup>/6</td><td><var>ma</var><sup>2</sup>/6</td><td class=r>6.06</td></tr>
+<tr><td>Pyramid, base <var>a</var>, height <var>p</var></td><td class=r>1.13</td><td><var>ma</var><sup>2</sup>/10</td><td><var>m</var>(<var>a</var><sup>2</sup>/20 + 3<var>p</var><sup>2</sup>/80)</td><td class=r>2.14</td></tr>
+<tr><td>Handle, radius <var>ρ</var>, length <var>ℓ</var></td><td class=r>0.431</td><td><var>mρ</var><sup>2</sup>/2</td><td><var>m</var>(<var>ρ</var><sup>2</sup>/4 + <var>ℓ</var><sup>2</sup>/12)</td><td class=r>1.79</td></tr>
+<tr><td><b>Whole dreidel</b></td><td class=r><b>9.01</b></td><td colspan=2><var>I</var><sub>3</sub> = 6.59 × 10<sup>−7</sup> kg·m²</td><td class=r><b><var>I</var><sub>1</sub> = 9.99</b></td></tr>
+</table></div>
+<p>The last column includes <var>md</var><sup>2</sup> for each part's distance <var>d</var> from G. The handle is light but far from G, so it adds a lot to <var>I</var><sub>1</sub>.</p>
+<h3>Euler's equations</h3>
+<p>In axes fixed in the body, the components of <var class=vec>L</var> are simple but the axes themselves rotate. The rate of change seen from the ground is the rate seen in the body plus <var class=vec>ω</var> × <var class=vec>L</var>, so (2.1) becomes, for a symmetric top in principal axes,</p>
+<div class="eq"><span><span class=nw><var>I</var><sub>1</sub><var><span class=dt>ω</span></var><sub>1</sub> − (<var>I</var><sub>1</sub> − <var>I</var><sub>3</sub>)<var>ω</var><sub>2</sub><var>ω</var><sub>3</sub><span class=op>=</span><var>τ</var><sub>1</sub>,</span>&ensp;<span class=nw><var>I</var><sub>1</sub><var><span class=dt>ω</span></var><sub>2</sub> − (<var>I</var><sub>3</sub> − <var>I</var><sub>1</sub>)<var>ω</var><sub>3</sub><var>ω</var><sub>1</sub><span class=op>=</span><var>τ</var><sub>2</sub>,</span>&ensp;<span class=nw><var>I</var><sub>3</sub><var><span class=dt>ω</span></var><sub>3</sub><span class=op>=</span><var>τ</var><sub>3</sub>.</span></span><span class=n>(4.2)</span></div>
+<p>The last equation already says something useful: any torque with no component along the symmetry axis leaves the spin <var>ω</var><sub>3</sub> unchanged. Gravity about the tip, and the normal force about G, are both of that kind. Only friction and air drag can slow the spin.</p>
+<p>With no torque at all, the first two equations make (<var>ω</var><sub>1</sub>, <var>ω</var><sub>2</sub>) rotate in the body at the rate (<var>I</var><sub>3</sub> − <var>I</var><sub>1</sub>)<var>ω</var><sub>3</sub>/<var>I</var><sub>1</sub>. Seen from the ground, the axis cones around the fixed <var class=vec>L</var> at <var>L</var>/<var>I</var><sub>1</sub>. This free precession is the seed of nutation.</p>
+
+<h2 id="s5">5. Euler angles</h2>
+<p>To write a Lagrangian we need coordinates for the orientation. The standard choice for a top uses three <i>Euler angles</i>. Start with the body axes aligned with the fixed axes <var>x</var>, <var>y</var>, <var>z</var> (with <var>z</var> up). Then</p>
+<ol>
+<li>turn by <var>φ</var> about the vertical <var>z</var> axis (this sets the direction of the lean: <b>precession angle</b>);</li>
+<li>tip by <var>θ</var> about the new <var>x</var> axis, called the line of nodes (this is the lean from vertical: <b>tilt</b> or <b>nutation angle</b>);</li>
+<li>turn by <var>ψ</var> about the body's own symmetry axis (this is the <b>spin angle</b>).</li>
+</ol>
+<p>The angular velocity is the sum of the three rotation rates, each about its own axis: <var><span class=dt>φ</span></var> about <var>z</var>, <var><span class=dt>θ</span></var> about the line of nodes, and <var><span class=dt>ψ</span></var> about <var>ê</var><sub>3</sub>. Resolving along the body principal axes gives</p>
+<div class="eq"><span><span class=nw><var>ω</var><sub>1</sub><span class=op>=</span><var><span class=dt>φ</span></var> sin <var>θ</var> sin <var>ψ</var> + <var><span class=dt>θ</span></var> cos <var>ψ</var>,</span>&ensp;<span class=nw><var>ω</var><sub>2</sub><span class=op>=</span><var><span class=dt>φ</span></var> sin <var>θ</var> cos <var>ψ</var> − <var><span class=dt>θ</span></var> sin <var>ψ</var>,</span>&ensp;<span class=nw><var>ω</var><sub>3</sub><span class=op>=</span><var><span class=dt>ψ</span></var> + <var><span class=dt>φ</span></var> cos <var>θ</var>.</span></span><span class=n>(5.1)</span></div>
+<p>Note that <var>ω</var><sub>3</sub> is not just <var><span class=dt>ψ</span></var>: precessing about the vertical also turns the body a little about its own tilted axis. For a symmetric top the kinetic energy of rotation needs only <var>ω</var><sub>1</sub><sup>2</sup> + <var>ω</var><sub>2</sub><sup>2</sup>, in which <var>ψ</var> drops out:</p>
+<div class="eq"><span><span class=nw><var>T</var><sub>rot</sub><span class=op>=</span>½<var>I</var><sub>1</sub>(<var><span class=dt>θ</span></var><sup>2</sup> + <var><span class=dt>φ</span></var><sup>2</sup> sin<sup>2</sup><var>θ</var>)</span> <span class=nw>+ ½<var>I</var><sub>3</sub>(<var><span class=dt>ψ</span></var> + <var><span class=dt>φ</span></var> cos <var>θ</var>)<sup>2</sup>.</span></span><span class=n>(5.2)</span></div>
+
+<h2 id="s6">6. Lagrangian of the heavy symmetric top</h2>
+<p>Hold the tip at a fixed point O on the floor (imagine it sitting in a tiny dimple). The body then rotates about O, and its kinetic energy is (5.2) with <var>I</var><sub>1</sub> taken about O rather than G. By the parallel-axis theorem <var>I</var><sub>1</sub><sup>O</sup> = <var>I</var><sub>1</sub> + <var>ms</var><sup>2</sup> = 3.76 × 10<sup>−6</sup> kg·m² for the model dreidel, nearly four times the value about G. The center of mass is at height <var>s</var> cos <var>θ</var> above O, so the Lagrangian is</p>
+<div class="eq"><span><span class=nw>ℒ<span class=op>=</span>½<var>I</var><sub>1</sub><sup>O</sup>(<var><span class=dt>θ</span></var><sup>2</sup> + <var><span class=dt>φ</span></var><sup>2</sup> sin<sup>2</sup><var>θ</var>)</span> <span class=nw>+ ½<var>I</var><sub>3</sub>(<var><span class=dt>ψ</span></var> + <var><span class=dt>φ</span></var> cos <var>θ</var>)<sup>2</sup></span> <span class=nw>− <var>mgs</var> cos <var>θ</var>.</span></span><span class=n>(6.1)</span></div>
+<h3>Conserved quantities</h3>
+<p>Neither <var>φ</var> nor <var>ψ</var> appears in ℒ; only their rates do. Such <i>cyclic</i> coordinates have conserved conjugate momenta, by Lagrange's equation <var>d</var>(∂ℒ/∂<var><span class=dt>q</span></var>)/<var>dt</var> = ∂ℒ/∂<var>q</var> = 0:</p>
+<div class="eq"><span><span class=nw><var>p<sub>ψ</sub></var><span class=op>=</span><span class=fr><span>∂ℒ</span><span>∂<var><span class=dt>ψ</span></var></span></span><span class=op>=</span><var>I</var><sub>3</sub>(<var><span class=dt>ψ</span></var> + <var><span class=dt>φ</span></var> cos <var>θ</var>)<span class=op>=</span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub><span class=op>≡</span><var>L</var><sub>3</sub>,</span></span><span class=n>(6.2)</span></div>
+<div class="eq"><span><span class=nw><var>p<sub>φ</sub></var><span class=op>=</span><span class=fr><span>∂ℒ</span><span>∂<var><span class=dt>φ</span></var></span></span><span class=op>=</span><var>I</var><sub>1</sub><sup>O</sup><var><span class=dt>φ</span></var> sin<sup>2</sup><var>θ</var> + <var>L</var><sub>3</sub> cos <var>θ</var><span class=op>≡</span><var>L<sub>z</sub></var>.</span></span><span class=n>(6.3)</span></div>
+<p>Physically, <var>L</var><sub>3</sub> is the component of angular momentum along the dreidel's axis and <var>L<sub>z</sub></var> the component along the vertical. Gravity's torque about O is horizontal and perpendicular to the axis, so it can change neither. The spin <var>ω</var><sub>3</sub> is therefore exactly constant, as (4.2) promised. Because ℒ does not depend on time, the energy is conserved too:</p>
+<div class="eq"><span><span class=nw><var>E</var><span class=op>=</span>½<var>I</var><sub>1</sub><sup>O</sup>(<var><span class=dt>θ</span></var><sup>2</sup> + <var><span class=dt>φ</span></var><sup>2</sup> sin<sup>2</sup><var>θ</var>)</span> <span class=nw>+ <span class=fr><span><var>L</var><sub>3</sub><sup>2</sup></span><span>2<var>I</var><sub>3</sub></span></span></span> <span class=nw>+ <var>mgs</var> cos <var>θ</var>.</span></span><span class=n>(6.4)</span></div>
+<p>Three conserved quantities for three degrees of freedom: the heavy symmetric top is <i>integrable</i>, and its motion can be reduced to a single equation for <var>θ</var>(<var>t</var>).</p>
+
+<h2 id="s7">7. Effective potential and nutation</h2>
+<p>Solve (6.3) for the precession rate and (6.2) for the spin rate:</p>
+<div class="eq"><span><span class=nw><var><span class=dt>φ</span></var><span class=op>=</span><span class=fr><span><var>L<sub>z</sub></var> − <var>L</var><sub>3</sub> cos <var>θ</var></span><span><var>I</var><sub>1</sub><sup>O</sup> sin<sup>2</sup><var>θ</var></span></span>,</span>&emsp;<span class=nw><var><span class=dt>ψ</span></var><span class=op>=</span><span class=fr><span><var>L</var><sub>3</sub></span><span><var>I</var><sub>3</sub></span></span> − <var><span class=dt>φ</span></var> cos <var>θ</var>.</span></span><span class=n>(7.1)</span></div>
+<p>Put <var><span class=dt>φ</span></var> into (6.4) and move the constant <var>L</var><sub>3</sub><sup>2</sup>/2<var>I</var><sub>3</sub> to the left. What is left looks like a particle moving in one dimension:</p>
+<div class="eq"><span><span class=nw><var>E</var>′<span class=op>=</span>½<var>I</var><sub>1</sub><sup>O</sup><var><span class=dt>θ</span></var><sup>2</sup> + <var>U</var><sub>eff</sub>(<var>θ</var>),</span>&emsp;<span class=nw><var>U</var><sub>eff</sub>(<var>θ</var>)<span class=op>=</span><span class=fr><span>(<var>L<sub>z</sub></var> − <var>L</var><sub>3</sub> cos <var>θ</var>)<sup>2</sup></span><span>2<var>I</var><sub>1</sub><sup>O</sup> sin<sup>2</sup><var>θ</var></span></span></span> <span class=nw>+ <var>mgs</var> cos <var>θ</var>.</span></span><span class=n>(7.2)</span></div>
+<p>The first term of <var>U</var><sub>eff</sub> is a centrifugal barrier that rises without limit at <var>θ</var> = 0 and π (unless <var>L<sub>z</sub></var> = ±<var>L</var><sub>3</sub>), so <var>U</var><sub>eff</sub> has a single well. The tilt oscillates between the two angles <var>θ</var><sub>1</sub> and <var>θ</var><sub>2</sub> where <var>U</var><sub>eff</sub> = <var>E</var>′. That oscillation is nutation.</p>
+<h3>The cubic</h3>
+<p>The substitution <var>u</var> = cos <var>θ</var> turns (7.2) into a polynomial. With <var>α</var> = 2<var>E</var>′/<var>I</var><sub>1</sub><sup>O</sup>, <var>β</var> = 2<var>mgs</var>/<var>I</var><sub>1</sub><sup>O</sup>, <var>a</var> = <var>L</var><sub>3</sub>/<var>I</var><sub>1</sub><sup>O</sup> and <var>b</var> = <var>L<sub>z</sub></var>/<var>I</var><sub>1</sub><sup>O</sup>,</p>
+<div class="eq"><span><span class=nw><var><span class=dt>u</span></var><sup>2</sup><span class=op>=</span><var>f</var>(<var>u</var>)<span class=op>=</span>(<var>α</var> − <var>βu</var>)(1 − <var>u</var><sup>2</sup>) − (<var>b</var> − <var>au</var>)<sup>2</sup>.</span></span><span class=n>(7.3)</span></div>
+<p>Since <var>f</var> is cubic with <var>f</var>(±1) ≤ 0 and <var>f</var> → +∞ as <var>u</var> → +∞, physical motion lives between the two roots <var>u</var><sub>1</sub> &lt; <var>u</var><sub>2</sub> in [−1, 1] where <var>f</var> ≥ 0. The time for one nutation is 2∫<var>du</var>/√<var>f</var>, an elliptic integral, and <var>u</var>(<var>t</var>) is a Weierstrass elliptic function. For our purposes the picture matters more than the closed form.</p>
+<h3>Three shapes of path</h3>
+<p>Follow the point where the axis pierces a sphere around O. Its height is <var>u</var> and its azimuth is <var>φ</var>. By (7.1), <var><span class=dt>φ</span></var> changes sign at <var>u</var>′ = <var>b</var>/<var>a</var> = <var>L<sub>z</sub></var>/<var>L</var><sub>3</sub>. So:</p>
+<ul>
+<li>If <var>u</var>′ lies outside [<var>u</var><sub>1</sub>, <var>u</var><sub>2</sub>], <var><span class=dt>φ</span></var> never changes sign and the path is a <b>wavy</b> line between two circles.</li>
+<li>If <var>u</var>′ lies strictly between them, the axis moves backward for part of each nod and the path makes <b>loops</b>.</li>
+<li>If <var>u</var>′ equals <var>u</var><sub>2</sub> (the upper circle), <var><span class=dt>φ</span></var> and <var><span class=dt>θ</span></var> vanish together there and the path has <b>cusps</b>.</li>
+</ul>
+<p>The cusped case is exactly the one a hand-spun dreidel starts in: released with its axis momentarily at rest at tilt <var>θ</var><sub>0</sub>, it has <var>L<sub>z</sub></var> = <var>L</var><sub>3</sub> cos <var>θ</var><sub>0</sub>, so <var>u</var>′ = cos <var>θ</var><sub>0</sub> is a turning point. Energy conservation then forces <var>θ</var> to grow at first (the axis can only gain sideways speed by lowering the center of mass), so <var>θ</var><sub>0</sub> is the smallest tilt of the motion and the cusps point toward the vertical.</p>
+
+<figure>
+<div class="ctr">
+<div class="f" id="fW"></div><div class="f" id="fT"></div><div class="f" id="fP"></div>
+</div>
+<div style="margin-top:8px;font:15px system-ui,sans-serif"><button id="figReset" type="button">Default values</button>&ensp;<button id="figCusp" type="button">Release from rest (cusps)</button></div>
+<div class="fig2" style="margin-top:8px">
+<svg id="figU" role="img" aria-label="Effective potential against tilt angle with the energy line"></svg>
+<svg id="figL" role="img" aria-label="Path of the spin axis seen from above"></svg>
+</div>
+<div class="leg"><span><span class="key" style="border-color:var(--ink)"></span> <var>U</var><sub>eff</sub>(<var>θ</var>)</span><span><span class="key" style="border-color:var(--w);border-top-style:dashed"></span> energy <var>E</var>′</span><span><span class="key" style="border-color:var(--tr)"></span> axis path seen from above (1.5 s)</span></div>
+<div id="figOut"></div>
+<figcaption>Figure 1. The model dreidel with its tip held at a fixed point. Left: effective potential (7.2) in millijoules, measured from its minimum, and the energy line; the tilt swings between the two crossings. Right: the axis path seen from above, from solving the equations of this section numerically, with the distance from the center equal to the tilt. Start with spin <var>ω</var><sub>3</sub>, tilt <var>θ</var><sub>0</sub> and precession rate <var><span class=dt>φ</span></var><sub>0</sub>, with <var><span class=dt>θ</span></var><sub>0</sub> = 0.</figcaption>
+</figure>
+
+<h2 id="s8">8. The fast top</h2>
+<p>When the spin is large, (7.3) can be solved approximately. Release the top from rest at <var>θ</var><sub>0</sub>, so <var>b</var> = <var>au</var><sub>0</sub> and <var>α</var> = <var>βu</var><sub>0</sub>, and write <var>x</var> = <var>u</var><sub>0</sub> − <var>u</var> for how far the axis has dropped. Then exactly</p>
+<div class="eq"><span><span class=nw><var>ẋ</var><sup>2</sup><span class=op>=</span><var>x</var>[<var>β</var>(1 − <var>u</var><sup>2</sup>) − <var>a</var><sup>2</sup><var>x</var>].</span></span><span class=n>(8.1)</span></div>
+<p>For a fast top <var>x</var> stays small, so replace 1 − <var>u</var><sup>2</sup> by sin<sup>2</sup><var>θ</var><sub>0</sub>. Then <var>x</var> oscillates between 0 and <var>x</var><sub>max</sub> = <var>β</var> sin<sup>2</sup><var>θ</var><sub>0</sub>/<var>a</var><sup>2</sup> as <var>x</var> = ½<var>x</var><sub>max</sub>(1 − cos <var>at</var>). Translating back:</p>
+<div class="eq"><span><span class=nw><var>ω</var><sub>nut</sub><span class=op>=</span><span class=fr><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span><span><var>I</var><sub>1</sub><sup>O</sup></span></span>,</span>&emsp;<span class=nw>Δ<var>θ</var><span class=op>=</span><span class=fr><span>2<var>I</var><sub>1</sub><sup>O</sup><var>mgs</var> sin <var>θ</var><sub>0</sub></span><span>(<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>)<sup>2</sup></span></span>,</span>&emsp;<span class=nw>⟨<var><span class=dt>φ</span></var>⟩<span class=op>=</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span>.</span></span><span class=n>(8.2)</span></div>
+<p>The nutation gets faster in proportion to the spin and its size shrinks as the square of the spin, so a fast top's nutation is a tiny, rapid tremor that friction soon damps out, leaving the smooth precession of section 3. The average precession rate is exactly (3.1).</p>
+<div class="ex"><b>Worked example 8.1</b>With the tip held, at 30.0 rev/s: <var>ω</var><sub>nut</sub> = (6.59 × 10<sup>−7</sup>)(188)/(3.76 × 10<sup>−6</sup>) = 33.0 rad/s, or 5.25 nods per second. For <var>θ</var><sub>0</sub> = 10.0°, Δ<var>θ</var> = 2(3.76 × 10<sup>−6</sup>)(1.55 × 10<sup>−3</sup>)(0.174)/(1.24 × 10<sup>−4</sup>)<sup>2</sup> = 0.131 rad = 7.5°. That is not small compared with <var>θ</var><sub>0</sub>: at 30 rev/s, a dreidel held at its tip is not a fast top. Section 9 explains why; try it in Figure 1.</div>
+
+<h2 id="s9">9. The sleeping top</h2>
+<p>Can the top spin perfectly upright? At <var>θ</var> = 0 the axis is vertical, so <var>L<sub>z</sub></var> = <var>L</var><sub>3</sub> (<var>b</var> = <var>a</var>), and <var>E</var>′ = <var>mgs</var> (<var>α</var> = <var>β</var>). Then (7.3) factors:</p>
+<div class="eq"><span><span class=nw><var>f</var>(<var>u</var>)<span class=op>=</span>(1 − <var>u</var>)<sup>2</sup>[<var>β</var>(1 + <var>u</var>) − <var>a</var><sup>2</sup>].</span></span><span class=n>(9.1)</span></div>
+<p>A small disturbance moves <var>u</var> slightly below 1. If the bracket is negative there, <var>f</var> &lt; 0 and no motion away from upright is possible: the top is stable. Near <var>u</var> = 1 the bracket is 2<var>β</var> − <var>a</var><sup>2</sup>, so stability requires <var>a</var><sup>2</sup> &gt; 2<var>β</var>, that is <var>L</var><sub>3</sub><sup>2</sup> &gt; 4<var>I</var><sub>1</sub><sup>O</sup><var>mgs</var>:</p>
+<div class="eq"><span><span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><sup>O</sup><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span>.</span></span><span class=n>(9.2)</span></div>
+<p>A top spinning faster than this stands upright so steadily that it looks motionless: it "sleeps". Below <var>ω</var><sub>c</sub>, the slightest disturbance grows and the top begins to lean. For the model dreidel with its tip held, <var>ω</var><sub>c</sub> = 232 rad/s = 36.9 rev/s.</p>
+<p>The same criterion follows from linearizing about the vertical. Let the small horizontal tilt be the complex number <var>ξ</var> = <var>θ</var>e<sup><var>iφ</var></sup>. Gravity gives a torque proportional to <var>ξ</var> and the spin couples the two horizontal directions, leading to <var>I</var><sub>1</sub><sup>O</sup><var>ξ̈</var> − <var>iL</var><sub>3</sub><var><span class=dt>ξ</span></var> − <var>mgsξ</var> = 0. Trying <var>ξ</var> = e<sup><var>iλt</var></sup> gives <var>I</var><sub>1</sub><sup>O</sup><var>λ</var><sup>2</sup> − <var>L</var><sub>3</sub><var>λ</var> + <var>mgs</var> = 0, whose roots are real (pure oscillation) exactly when <var>L</var><sub>3</sub><sup>2</sup> &gt; 4<var>I</var><sub>1</sub><sup>O</sup><var>mgs</var>. The two real roots are the slow precession and the fast nutation of a nearly upright top.</p>
+
+<h2 id="s10">10. A top on a frictionless floor</h2>
+<p>A dreidel's tip is not held in a dimple; it sits on a flat floor. Start with the idealization of no friction at all. Then every external force is vertical, so the center of mass has no horizontal acceleration. If it starts at rest horizontally, G moves only straight up and down, and the tip skates across the floor beneath it.</p>
+<p>Use G as the reference point. With the rounded tip of radius <var>r</var> centered a distance <var>s</var> below G on the axis, the lowest point of the ball is at height <var>z</var><sub>G</sub> − <var>s</var> cos <var>θ</var> − <var>r</var>, which must be zero. So <var>z</var><sub>G</sub> = <var>r</var> + <var>s</var> cos <var>θ</var> and <var>ż</var><sub>G</sub> = −<var>s</var> sin <var>θ</var> <var><span class=dt>θ</span></var>. The Lagrangian is</p>
+<div class="eq"><span><span class=nw>ℒ<span class=op>=</span>½(<var>I</var><sub>1</sub> + <var>ms</var><sup>2</sup> sin<sup>2</sup><var>θ</var>)<var><span class=dt>θ</span></var><sup>2</sup></span> <span class=nw>+ ½<var>I</var><sub>1</sub><var><span class=dt>φ</span></var><sup>2</sup> sin<sup>2</sup><var>θ</var></span> <span class=nw>+ ½<var>I</var><sub>3</sub>(<var><span class=dt>ψ</span></var> + <var><span class=dt>φ</span></var> cos <var>θ</var>)<sup>2</sup></span> <span class=nw>− <var>mgs</var> cos <var>θ</var>,</span></span><span class=n>(10.1)</span></div>
+<p>dropping the constant <var>mgr</var>. Now <var>I</var><sub>1</sub> is taken about G. Compared with (6.1), two things changed: <var>I</var><sub>1</sub><sup>O</sup> became <var>I</var><sub>1</sub>, and the <var><span class=dt>θ</span></var><sup>2</sup> term gained the vertical motion of G. The tip radius <var>r</var> dropped out completely. Everything in sections 6, 7 and 9 that does not involve the speed of <var>θ</var> carries over with <var>I</var><sub>1</sub><sup>O</sup> → <var>I</var><sub>1</sub>: the same conserved <var>L</var><sub>3</sub> and <var>L<sub>z</sub></var>, the same effective potential, the same turning points, and a sleeping-top criterion</p>
+<div class="eq"><span><span class=nw><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span><span class=op>=</span>119 rad/s<span class=op>=</span>19.0 rev/s.</span></span><span class=n>(10.2)</span></div>
+<p>The threshold is about half the held-tip value because the dreidel no longer has to swing its whole mass around the tip when it leans; it pivots about its own center of mass, which is much easier to turn. A frictionless floor makes the dreidel <i>more</i> stable, not less.</p>
+<div class="ex"><b>Worked example 10.1</b>The simulation's frictionless check (friction coefficient 0, air drag off) starts the dreidel at 25.0 rev/s and <var>θ</var><sub>0</sub> = 11.46° (0.200 rad), released from rest. Finding where <var>U</var><sub>eff</sub> = <var>E</var>′ in (7.2) with <var>I</var><sub>1</sub> about G gives a lower turning point of 17.42°, and integrating 2∫<var>dθ</var>/<var><span class=dt>θ</span></var> with the extra <var>ms</var><sup>2</sup> sin<sup>2</sup><var>θ</var> term gives a nutation period of 98.8 ms. The simulation, which knows nothing about Euler angles, gives 17.41° and 98.9 ms.</div>
+
+<h2 id="s11">11. Friction at the tip: sliding, rolling, rising</h2>
+<h3>The contact point</h3>
+<p>Real floors have friction. Let P be the lowest point of the rounded tip, the point touching the floor. The velocity of the material of the dreidel at P is</p>
+<div class="eq"><span><span class=nw><var class=vec>v</var><sub>P</sub><span class=op>=</span><var class=vec>v</var><sub>G</sub> + <var class=vec>ω</var> × (<var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub>),</span>&emsp;<span class=nw><var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub><span class=op>=</span>−<var>s</var><var>ê</var><sub>3</sub> − <var>r</var><var>ẑ</var>.</span></span><span class=n>(11.1)</span></div>
+<p>If <var class=vec>v</var><sub>P</sub> = 0 the tip rolls without slipping; otherwise it slides. Coulomb's law says a sliding contact feels friction <var class=vec>F</var><sub>f</sub> = −<var>μF</var><sub>N</sub> <var class=vec>v</var><sub>P</sub>/|<var class=vec>v</var><sub>P</sub>|, opposite to the slip, while a rolling contact feels whatever friction is needed to keep <var class=vec>v</var><sub>P</sub> = 0, up to |<var class=vec>F</var><sub>f</sub>| ≤ <var>μF</var><sub>N</sub>.</p>
+<p>Here is the key geometric fact. For a sharp tip (<var>r</var> = 0), P is on the axis, and spin about the axis does not move it. For a rounded tip tilted by <var>θ</var>, P is a distance <var>r</var> sin <var>θ</var> from the axis, so the spin alone drags the material at P across the floor at about <var>rω</var><sub>3</sub> sin <var>θ</var>. For the model dreidel at 35 rev/s and 10°, that is 76 mm/s. Friction opposes this slip, and its torque about G turns out to push the axis toward the vertical.</p>
+<h3>Newton–Euler equations</h3>
+<p>Rolling is a <i>nonholonomic</i> constraint: it restricts velocities in a way that cannot be integrated into a restriction on positions, so it cannot be used to eliminate coordinates from a Lagrangian. The cleanest route is to go back to the vector laws for the center of mass and for rotation about it:</p>
+<div class="eq"><span><span class=nw><var>m</var><span class=fr><span><var>d</var><var class=vec>v</var><sub>G</sub></span><span><var>dt</var></span></span><span class=op>=</span><var>m</var><var class=vec>g</var> + <var>F</var><sub>N</sub><var>ẑ</var> + <var class=vec>F</var><sub>f</sub>,</span>&emsp;<span class=nw><span class=fr><span><var>d</var><var class=vec>L</var><sub>G</sub></span><span><var>dt</var></span></span><span class=op>=</span>(<var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub>) × (<var>F</var><sub>N</sub><var>ẑ</var> + <var class=vec>F</var><sub>f</sub>).</span></span><span class=n>(11.2)</span></div>
+<p>These, plus the contact law, are what the simulation integrates.</p>
+<h3>Jellett's integral</h3>
+<p>Friction destroys the conservation of energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub>, but one combination survives. Consider</p>
+<div class="eq"><span><span class=nw><var>J</var><span class=op>=</span><var class=vec>L</var><sub>G</sub> · (<var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub>)<span class=op>=</span>−<var>sL</var><sub>3</sub> − <var>rL<sub>z</sub></var>.</span></span><span class=n>(11.3)</span></div>
+<p>Differentiate. The term <var class=vec>τ</var> · (<var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub>) vanishes because the torque of a force at P is perpendicular to the lever arm. In the other term, <var>ẑ</var> is constant and <var>ê</var><sub>3</sub> turns with the body, so <var>d</var>(<var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub>)/<var>dt</var> = −<var>s</var><var class=vec>ω</var> × <var>ê</var><sub>3</sub>, and <var class=vec>L</var> · (<var class=vec>ω</var> × <var>ê</var><sub>3</sub>) = 0 for a symmetric top because <var class=vec>L</var> lies in the plane of <var class=vec>ω</var> and <var>ê</var><sub>3</sub>. Hence <var>dJ</var>/<var>dt</var> = 0 whatever the friction law, sliding or rolling. This was found by J. H. Jellett in 1872. It fails only when there is a torque not produced by a force at P, such as air drag or spin friction from a finite contact patch.</p>
+<h3>Why a sliding top rises</h3>
+<p>Here is a rough but instructive argument. For a fast top, <var class=vec>L</var> ≈ <var>L</var><sub>3</sub><var>ê</var><sub>3</sub> and <var>L<sub>z</sub></var> ≈ <var>L</var><sub>3</sub> cos <var>θ</var>, so <var>J</var> ≈ −<var>L</var><sub>3</sub>(<var>s</var> + <var>r</var> cos <var>θ</var>). Sliding friction drains energy while keeping <var>J</var> fixed. Using <var>J</var> to eliminate <var>L</var><sub>3</sub>, the energy as a function of <var>c</var> = cos <var>θ</var> is</p>
+<div class="eq"><span><span class=nw><var>E</var>(<var>c</var>)<span class=op>≈</span><span class=fr><span><var>J</var><sup>2</sup></span><span>2<var>I</var><sub>3</sub>(<var>s</var> + <var>rc</var>)<sup>2</sup></span></span></span> <span class=nw>+ <var>mg</var>(<var>r</var> + <var>sc</var>),</span>&emsp;<span class=nw><span class=fr><span><var>dE</var></span><span><var>dc</var></span></span><span class=op>=</span><var>mgs</var> − <span class=fr><span><var>rI</var><sub>3</sub><var>ω</var><sub>3</sub><sup>2</sup></span><span><var>s</var> + <var>rc</var></span></span>.</span></span><span class=n>(11.4)</span></div>
+<p>If <var>dE</var>/<var>dc</var> &lt; 0, raising the axis (increasing <var>c</var>) lowers the energy, and a dissipative process moves the top that way. Near upright this happens when</p>
+<div class="eq"><span><span class=nw><var>ω</var><sub>3</sub><sup>2</sup><span class=op>&gt;</span><span class=fr><span><var>mgs</var>(<var>s</var> + <var>r</var>)</span><span><var>rI</var><sub>3</sub></span></span>,</span></span><span class=n>(11.5)</span></div>
+<p>which is 24.1 rev/s for the model dreidel with <var>r</var> = 2.0 mm, 15.4 rev/s with <var>r</var> = 4.0 mm and 35.7 rev/s with <var>r</var> = 1.0 mm. A rounder tip rises more readily; a perfectly sharp tip never does, because then <var>J</var> = −<var>sL</var><sub>3</sub> and friction has no lever to work with. The spin energy pays for lifting the center of mass: the top rises by giving up a little spin.</p>
+<p>Two cautions. This energy argument ignores the energy of precession and nutation, so treat (11.5) as an estimate, not a sharp threshold. And rising needs sliding. In the simulation with <var>μ</var> = 0.30, the slip set up by the rounded tip is wiped out within a fraction of a second as the tip starts rolling in small circles, and the rise stops after a few degrees. On a slippery floor (try <var>μ</var> = 0.03 and <var>r</var> = 4 mm at 40 rev/s) the tip slides longer and the dreidel stands up nearly straight. This is the same physics that flips a tippe top upside down.</p>
+
+<h2 id="s12">12. Spin decay, toppling and landing</h2>
+<h3>Losing spin</h3>
+<p>By (4.2), only torques along the axis change <var>ω</var><sub>3</sub>. Two act on a dreidel. The tip touches the floor over a tiny flattened patch, not a point, and spinning that patch against friction costs a torque of order <var>μF</var><sub>N</sub><var>ρ</var>, where <var>ρ</var> is a typical patch radius. Air drag on the spinning body adds a torque that grows roughly as <var>ω</var><sup>2</sup>. With the simulation's values (<var>ρ</var> = 0.1 mm and air drag 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var><sup>2</sup>), at 35 rev/s these are 2.7 × 10<sup>−6</sup> N·m and 2.9 × 10<sup>−6</sup> N·m, slowing the spin by about 1.3 rev/s each second. Both values are estimates, not measurements, and a real dreidel may lose spin faster or slower.</p>
+<h3>From wobble to fall</h3>
+<p>As <var>ω</var><sub>3</sub> drops, everything in sections 8 and 9 gets worse at once. The precession rate (3.1) grows as 1/<var>ω</var><sub>3</sub>, the nutation amplitude (8.2) grows as 1/<var>ω</var><sub>3</sub><sup>2</sup>, and once <var>ω</var><sub>3</sub> passes below the sleeping threshold the upright position is no longer stable. The lean grows into a fast, wide wobble, which is the familiar death rattle of a dreidel.</p>
+<p>The wobble ends when the body touches the floor. With the ball tip of radius <var>r</var> on the floor, a point of the body at distance <var>ρ</var> from the axis and height <var>h</var> above the ball's center reaches the floor when</p>
+<div class="eq"><span><span class=nw><var>h</var> cos <var>θ</var> − <var>ρ</var> sin <var>θ</var> + <var>r</var><span class=op>=</span>0.</span></span><span class=n>(12.1)</span></div>
+<p>For the corners of the pyramid's base (<var>ρ</var> = <var>a</var>/√2 = 1.56 cm) this gives <var>θ</var> = 31.8°, and for the middles of its edges (<var>ρ</var> = <var>a</var>/2) 42.3°. Leaning toward a corner, the dreidel hits sooner. These are the band in the simulation's tilt graph and the dotted circles in its axis plot.</p>
+<h3>Landing</h3>
+<p>After the first strike, the dreidel is a rigid body bouncing and rolling on its edges and corners, with several contacts switching on and off. There is no tidy analytic theory for this stage; the simulation just keeps applying (11.2) at every contact. Energy drains in impacts and sliding until the dreidel lies flat on one side of the cube. With the handle and pyramid both narrower than the cube, the only stable resting positions are the four cube faces, and the letter on the opposite face looks up.</p>
+<p>Which face wins depends on the spin angle <var>ψ</var> at the moment of the first strike, and <var>ψ</var> advances by a full turn every 40 ms or so near the end. A change of a few milliseconds in the spin's duration, caused by an imperceptible difference in the throw, changes the outcome. That sensitivity makes the outcome effectively random. For a perfectly symmetric dreidel each letter has probability 1/4. Uneven mass or a lopsided tip breaks the fourfold symmetry of section 4 and can favor some faces.</p>
+
+<h2 id="s13">13. How the simulation works</h2>
+<p>The <a href="dreidel.html">simulation</a> does not use Euler angles or the effective potential. Its state is the position and velocity of G, the orientation as a unit quaternion, and the angular momentum <var class=vec>L</var><sub>G</sub> in fixed axes. From these it computes <var class=vec>ω</var> = <b><var>R</var></b><b><var>I</var></b><sup>−1</sup><b><var>R</var></b><sup>T</sup><var class=vec>L</var>, finds which points touch the floor (the ball tip and 16 corner points of the cube and handle), and applies (11.2) to each contact: a stiff spring and damper for <var>F</var><sub>N</sub> and Coulomb friction smoothed below 0.5 mm/s of slip. It advances by fourth-order Runge–Kutta in steps of 0.05 ms, about 20,000 steps per simulated second.</p>
+<p>Because the theory of sections 6 to 11 is independent of that code, it gives checks:</p>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Theory</th><th class=r>Simulation</th></tr>
+<tr><td>Energy, frictionless, no drag, 2 s</td><td>constant</td><td class=r>change 0.0014%</td></tr>
+<tr><td><var>L<sub>z</sub></var> and <var>L</var><sub>3</sub>, same run</td><td>constant</td><td class=r>change below 10<sup>−10</sup></td></tr>
+<tr><td>Lower turning point, 25 rev/s from 11.46° (section 10)</td><td>17.42°</td><td class=r>17.41°</td></tr>
+<tr><td>Nutation period, same run</td><td>98.8 ms</td><td class=r>98.9 ms</td></tr>
+<tr><td>Same at 40 rev/s from 8.59°: turning point, period</td><td>9.761°, 44.5 ms</td><td class=r>9.758°, 44.6 ms</td></tr>
+<tr><td>Average precession at 100 rev/s, (3.1)</td><td>3.74 rad/s</td><td class=r>3.78 rad/s</td></tr>
+<tr><td>Jellett's <var>J</var> with sliding friction (<var>μ</var> = 0.20), no drag or spin friction, 3 s</td><td>constant</td><td class=r>change 3 × 10<sup>−10</sup></td></tr>
+</table></div>
+<p>The small differences come from the springy contact (the tip sinks 0.03 mm into the floor) and, for precession, from the finite spin in (8.2).</p>
+
+<h2 id="s14">14. Exercises</h2>
+<ol class="exer">
+<li>Using (3.1), find the spin rate at which the model dreidel precesses once per second. Is (3.1) trustworthy there?
+<details><summary>Answer</summary><var>Ω</var> = 2π rad/s requires <var>ω</var><sub>3</sub> = <var>mgs</var>/(<var>I</var><sub>3</sub><var>Ω</var>) = 1.55 × 10<sup>−3</sup>/(6.59 × 10<sup>−7</sup> × 6.28) = 374 rad/s = 59.6 rev/s. Here <var>Ω</var>/<var>ω</var><sub>3</sub> = 0.017, so the fast-top approximation is good.</details></li>
+<li>A dreidel twice as big in every dimension, made of the same wood, spins at the same rate. By what factor does its precession rate change? Its sleeping threshold?
+<details><summary>Answer</summary>Mass scales as <var>k</var><sup>3</sup>, lengths as <var>k</var>, moments of inertia as <var>k</var><sup>5</sup>. Then <var>Ω</var> ∝ <var>mgs</var>/<var>I</var><sub>3</sub> ∝ <var>k</var><sup>4</sup>/<var>k</var><sup>5</sup> = 1/<var>k</var>: it precesses at half the rate. <var>ω</var><sub>c</sub> ∝ √(<var>k</var><sup>5</sup> <var>k</var><sup>4</sup>)/<var>k</var><sup>5</sup> = <var>k</var><sup>−1/2</sup>: the threshold drops by 1/√2, so big tops are easier to keep up.</details></li>
+<li>Derive (7.3) from (6.4) and (7.1).
+<details><summary>Answer</summary>Divide <var>E</var>′ = ½<var>I</var><sub>1</sub><sup>O</sup><var><span class=dt>θ</span></var><sup>2</sup> + (<var>L<sub>z</sub></var> − <var>L</var><sub>3</sub><var>u</var>)<sup>2</sup>/(2<var>I</var><sub>1</sub><sup>O</sup>(1 − <var>u</var><sup>2</sup>)) + <var>mgsu</var> by <var>I</var><sub>1</sub><sup>O</sup>/2 to get <var>α</var> = <var><span class=dt>θ</span></var><sup>2</sup> + (<var>b</var> − <var>au</var>)<sup>2</sup>/(1 − <var>u</var><sup>2</sup>) + <var>βu</var>. Multiply by 1 − <var>u</var><sup>2</sup> and use <var><span class=dt>u</span></var><sup>2</sup> = sin<sup>2</sup><var>θ <span class=dt>θ</span></var><sup>2</sup> = (1 − <var>u</var><sup>2</sup>)<var><span class=dt>θ</span></var><sup>2</sup>.</details></li>
+<li>For a top in steady precession at fixed <var>θ</var> (no nutation), set <var>θ̈</var> = 0 in the Lagrange equation for <var>θ</var> from (6.1). Show that <var><span class=dt>φ</span></var> must satisfy <var>I</var><sub>1</sub><sup>O</sup> cos <var>θ <span class=dt>φ</span></var><sup>2</sup> − <var>L</var><sub>3</sub><var><span class=dt>φ</span></var> + <var>mgs</var> = 0, and that this has real solutions only if <var>L</var><sub>3</sub><sup>2</sup> ≥ 4<var>I</var><sub>1</sub><sup>O</sup><var>mgs</var> cos <var>θ</var>. Which root is the "slow" precession of section 3?
+<details><summary>Answer</summary>The <var>θ</var> equation is <var>I</var><sub>1</sub><sup>O</sup><var>θ̈</var> = <var>I</var><sub>1</sub><sup>O</sup><var><span class=dt>φ</span></var><sup>2</sup> sin <var>θ</var> cos <var>θ</var> − <var>L</var><sub>3</sub><var><span class=dt>φ</span></var> sin <var>θ</var> + <var>mgs</var> sin <var>θ</var>. Setting <var>θ̈</var> = 0 and dividing by sin <var>θ</var> gives the quadratic; its discriminant is <var>L</var><sub>3</sub><sup>2</sup> − 4<var>I</var><sub>1</sub><sup>O</sup><var>mgs</var> cos <var>θ</var>. For large <var>L</var><sub>3</sub> the roots are <var><span class=dt>φ</span></var> ≈ <var>mgs</var>/<var>L</var><sub>3</sub> (slow, equation 3.1) and <var><span class=dt>φ</span></var> ≈ <var>L</var><sub>3</sub>/(<var>I</var><sub>1</sub><sup>O</sup> cos <var>θ</var>) (fast). For <var>θ</var> → 0 the condition becomes the sleeping criterion (9.2).</details></li>
+<li>On a frictionless floor, the tip of a precessing dreidel moves around a circle. If G stays on the vertical line through the origin and the tilt is a steady 10.0°, what is the radius of the tip's circle for the model dreidel (<var>s</var> = 1.75 cm, <var>r</var> = 2.0 mm)?
+<details><summary>Answer</summary>The ball's center is <var>s</var> sin <var>θ</var> = 1.75 × 0.174 = 0.304 cm from the vertical through G, and the contact point lies directly below the ball's center. Radius 0.304 cm.</details></li>
+<li>Show that for a sharp tip (<var>r</var> = 0), sliding friction cannot change <var>L</var><sub>3</sub>, however hard it rubs. Why, then, does a sharp-tipped top not rise?
+<details><summary>Answer</summary>With <var>r</var> = 0 the contact point is on the axis, <var class=vec>r</var><sub>P</sub> − <var class=vec>r</var><sub>G</sub> = −<var>s</var><var>ê</var><sub>3</sub>, so the torque of any force there, −<var>s</var><var>ê</var><sub>3</sub> × <var class=vec>F</var>, is perpendicular to <var>ê</var><sub>3</sub> and <var>τ</var><sub>3</sub> = 0. By (4.2), <var>ω</var><sub>3</sub> and so <var>L</var><sub>3</sub> stay constant. This is also Jellett's integral with <var>r</var> = 0: <var>J</var> = −<var>sL</var><sub>3</sub>. In the energy argument (11.4) the spin energy is then fixed, so it cannot be traded for height, and dissipation can only lower the center of mass: the top falls.</details></li>
+<li>Use the simulation. Set the friction coefficient to 0 and turn off air drag. Start at 25 rev/s and 5.0°. Predict what happens using (9.2) and (10.2), then check. Now set <var>μ</var> = 0.30 and spin again.
+<details><summary>Answer</summary>25 rev/s is above the frictionless-floor threshold of 19.0 rev/s, so with no friction the dreidel stays up indefinitely, nodding between about 5° and 8° while the tip skates in circles. With <var>μ</var> = 0.30 the tip grips and rolls, so the dreidel behaves more like a top with its tip held, whose threshold is 36.9 rev/s. At 25 rev/s it is below that, and it falls within about a second even with no air drag.</details></li>
+</ol>
+
+<h2 id="s15">Further reading</h2>
+<p>H. Goldstein, C. Poole and J. Safko, <i>Classical Mechanics</i>, chapter on rigid-body motion (the heavy symmetric top with a fixed point). J. R. Taylor, <i>Classical Mechanics</i>, chapter on rotational motion of rigid bodies (Euler's equations and Euler angles). J. H. Jellett, <i>A Treatise on the Theory of Friction</i> (1872), where the integral of section 11 first appears.</p>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',PI=Math.PI,D2R=PI/180,TAU=2*PI;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function sig(v,n=3){if(!Number.isFinite(v))return'–';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+/* the model dreidel with r = 2.0 mm, tip held fixed */
+const M=9.01396e-3,s=0.0175142,I3=6.58557e-7,I1O=3.76425e-6,mgs=M*9.81*s;
+const FDEF={w:50,th:20,pd:0};let F={...FDEF};
+const SP={fW:{h:'Spin <var>ω</var><sub>3</sub>',u:'rev/s',min:5,max:80,step:1,fmt:v=>v.toFixed(0),k:'w'},
+ fT:{h:'Start tilt <var>θ</var><sub>0</sub>',u:'degrees',min:2,max:80,step:1,fmt:v=>v.toFixed(0),k:'th'},
+ fP:{h:'Start precession <var><span class=dt>φ</span></var><sub>0</sub>',u:'rad/s',min:-30,max:30,step:.5,fmt:v=>v.toFixed(1),k:'pd'}};
+const fs=[];
+for(const[id,c]of Object.entries(SP)){const b=$(id);b.innerHTML=`<div class="lab"><label for="${id}n">${c.h}</label><span style="color:var(--mut)">${c.u}</span></div><div class="step"><button type="button" aria-label="Decrease">◀</button><input type="number" id="${id}n" step="any"><button type="button" aria-label="Increase">▶</button></div><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.h.replace(/<[^>]+>/g,'')}">`;
+  const [dn,up]=b.querySelectorAll('button'),num=b.querySelector('input[type=number]'),r=b.querySelector('input[type=range]');
+  const set=v=>{if(Number.isFinite(v))F[c.k]=clamp(v,c.min,c.max);draw()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(+num.value);dn.onclick=()=>set((Math.round(F[c.k]/c.step)-1)*c.step);up.onclick=()=>set((Math.round(F[c.k]/c.step)+1)*c.step);
+  fs.push(()=>{r.value=F[c.k];num.value=c.fmt(F[c.k])})}
+$('figReset').onclick=()=>{F={...FDEF};draw()};$('figCusp').onclick=()=>{F.pd=0;draw()};
+function draw(){fs.forEach(f=>f());
+  const L3=I3*TAU*F.w,th0=F.th*D2R,Lz=I1O*F.pd*Math.sin(th0)**2+L3*Math.cos(th0);
+  const U=t=>(Lz-L3*Math.cos(t))**2/(2*I1O*Math.sin(t)**2)+mgs*Math.cos(t),E=U(th0);
+  /* turning points by scanning */
+  const N=1800;let umin=Infinity,tmin=0;const us=[];for(let i=1;i<N;i++){const t=i/N*PI,v=U(t);us.push([t,v]);if(v<umin){umin=v;tmin=t}}
+  let t1=th0,t2=th0;{let t=th0;while(t>1e-4&&U(t-1e-4)<=E)t-=1e-4;t1=t;t=th0;while(t<PI-1e-4&&U(t+1e-4)<=E)t+=1e-4;t2=t}
+  /* integrate theta'' = phidot^2 sin cos - L3 phidot sin / I1O + mgs sin / I1O */
+  const pdot=t=>(Lz-L3*Math.cos(t))/(I1O*Math.sin(t)**2);
+  const acc=t=>{const p=pdot(t);return p*p*Math.sin(t)*Math.cos(t)-L3*p*Math.sin(t)/I1O+mgs*Math.sin(t)/I1O};
+  let th=th0,v=0,ph=0;const dt=1e-5,path=[[th,ph]];let tt=0,peaks=[],pv=0;
+  while(tt<1.5){const k1v=acc(th),k1x=v,k2v=acc(th+.5*dt*k1x),k2x=v+.5*dt*k1v,k3v=acc(th+.5*dt*k2x),k3x=v+.5*dt*k2v,k4v=acc(th+dt*k3x),k4x=v+dt*k3v;
+    const p1=pdot(th);th+=dt/6*(k1x+2*k2x+2*k3x+k4x);v+=dt/6*(k1v+2*k2v+2*k3v+k4v);ph+=dt*(p1+pdot(th))/2;tt+=dt;
+    if(pv>0&&v<=0)peaks.push(tt);pv=v;
+    if(Math.round(tt/dt)%40===0)path.push([th,ph]);if(th<=1e-4||th>=PI-1e-4)break}
+  /* left: U_eff */
+  const svg=$('figU'),W=Math.max(260,svg.clientWidth||340),H=230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  const ml=56,mr=10,mt=10,mb=36,pw=W-ml-mr,ph2=H-mt-mb,tMax=Math.min(180,Math.max(30,Math.ceil((t2/D2R+15)/30)*30)),uTop=Math.max((E-umin)*2.2,mgs*.05);
+  const X=t=>ml+pw*(t/D2R)/tMax,Y=u=>mt+ph2*(1-clamp((u-umin)/uTop,0,1.02));
+  for(let d=0;d<=tMax;d+=30){el(svg,'line',{x1:X(d*D2R),x2:X(d*D2R),y1:mt,y2:mt+ph2,class:'g'});el(svg,'text',{x:X(d*D2R),y:mt+ph2+15,'text-anchor':'middle'},d+'°')}
+  const raw=uTop*1000/4,p10=10**Math.floor(Math.log10(raw)),ys=(raw/p10<1.5?1:raw/p10<3.5?2:raw/p10<7.5?5:10)*p10;for(let k=0;k*ys<=uTop*1000+1e-12;k++){const u=umin+k*ys/1000;el(svg,'line',{x1:ml,x2:ml+pw,y1:Y(u),y2:Y(u),class:'g'});el(svg,'text',{x:ml-5,y:Y(u)+4,'text-anchor':'end'},+(k*ys).toPrecision(3))}
+  el(svg,'line',{x1:ml,x2:ml+pw,y1:mt+ph2,y2:mt+ph2,class:'ax'});el(svg,'line',{x1:ml,x2:ml,y1:mt,y2:mt+ph2,class:'ax'});
+  el(svg,'text',{x:ml+pw/2,y:H-3,'text-anchor':'middle'},'tilt θ');el(svg,'text',{x:12,y:mt+ph2/2,'text-anchor':'middle',transform:`rotate(-90 12 ${mt+ph2/2})`},'U_eff − min (mJ)');
+  let d='';us.forEach(([t,u])=>{if(t/D2R>tMax)return;if(u-umin>uTop*1.02){d+=' ';return}d+=(d===''||d.endsWith(' ')?'M':'L')+X(t).toFixed(1)+','+Y(u).toFixed(1)});
+  el(svg,'path',{d:d.replace(/ /g,''),fill:'none',stroke:css('--ink'),'stroke-width':2});
+  el(svg,'line',{x1:X(t1),x2:X(t2),y1:Y(E),y2:Y(E),stroke:css('--w'),'stroke-width':2,'stroke-dasharray':'6 4'});
+  for(const t of[t1,t2])el(svg,'circle',{cx:X(t),cy:Y(E),r:4,fill:css('--w')});
+  /* right: axis path from above */
+  const sv=$('figL'),Wp=Math.min(340,Math.max(240,sv.clientWidth||300)),c=Wp/2,R=Wp/2-18,Tm=Math.min(180,Math.max(30,Math.ceil(t2/D2R/10)*10));sv.setAttribute('viewBox',`0 0 ${Wp} ${Wp}`);sv.style.maxWidth=Wp+'px';sv.style.margin='0 auto';sv.innerHTML='';
+  const step=Tm>90?30:Tm>40?20:10;for(let d2=step;d2<=Tm;d2+=step){el(sv,'circle',{cx:c,cy:c,r:R*d2/Tm,fill:'none',class:'g'});el(sv,'text',{x:c+3,y:c-R*d2/Tm-3},d2+'°')}
+  let pd='';path.forEach(([t,p],i)=>{const rr=R*(t/D2R)/Tm;pd+=(i?'L':'M')+(c+rr*Math.cos(p)).toFixed(1)+','+(c-rr*Math.sin(p)).toFixed(1)});
+  el(sv,'path',{d:pd,fill:'none',stroke:css('--tr'),'stroke-width':1.6,'stroke-linejoin':'round'});
+  const up=Lz/L3,u1=Math.cos(t2),u2=Math.cos(t1),kind=Math.abs(F.pd)<1e-9?'cusped':(up>u1+1e-6&&up<u2-1e-6)?'looped':'wavy';
+  const Tn=peaks.length>1?(peaks[peaks.length-1]-peaks[0])/(peaks.length-1):NaN,wc=2*Math.sqrt(I1O*mgs)/I3/TAU;
+  $('figOut').innerHTML=`Tilt swings between <b>${sig(t1/D2R)}°</b> and <b>${sig(t2/D2R)}°</b>; nutation period ${Number.isFinite(Tn)?sig(Tn*1000)+' ms':'longer than 1.5 s'}; path ${kind}. Fast-top estimates (8.2): Δ<var>θ</var> ≈ ${sig(2*I1O*mgs*Math.sin(th0)/L3**2/D2R)}°, period ≈ ${sig(TAU*I1O/L3*1000)} ms. Sleeping threshold with the tip held: ${sig(wc)} rev/s.`}
+addEventListener('resize',draw);
+/* theme (shared 'theme' key) */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+function load(){try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label();draw()}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();draw()};
+mq.addEventListener('change',()=>{label();draw()});addEventListener('pageshow',load);load();
+</script>
+</main></body></html>

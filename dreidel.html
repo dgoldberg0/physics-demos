@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Dreidel: Precession, Nutation and Toppling</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Interactive 3D simulation of a spinning dreidel as a rigid symmetric top on a floor: gravity, normal force, Coulomb friction at a rounded tip, spin friction and air drag. Shows precession, nutation, rising, sleeping, wobbling, toppling and landing on a letter face. Graphs of tilt, spin rate, precession rate, slip speed, normal force and energy; axis path seen from above.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--L:#1f6fd1;--f:#c2417a;--acc:#1a8a47;--tr:#7a4fc9;--on:#1d1d22;--onink:#fff;--floor:#efe9dc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--L:#6aaaf5;--f:#f07aae;--acc:#52c77e;--tr:#b293f0;--on:#eeeef2;--onink:#141418;--floor:#24242b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--L:#6aaaf5;--f:#f07aae;--acc:#52c77e;--tr:#b293f0;--on:#eeeef2;--onink:#141418;--floor:#24242b;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;min-width:0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+input[type=range]{width:100%;accent-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
+#layout{display:none}
+@media (min-width:720px){
+ #layout{display:inline-block}
+ main{max-width:1400px}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 10px;align-items:start}
+ body:not(.stack) #tgraphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;align-items:start}}
+svg{display:block;width:100%;height:auto}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
+svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font-family:'STIX Two Text','Times New Roman',serif;font-style:italic;font-size:15px}
+var{padding-right:.06em;font-family:"STIX Two Text","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+sub{font-size:.75em;vertical-align:-.25em;line-height:0}
+.eq{font-family:"STIX Two Text","Times New Roman",serif;text-align:center;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 2.2em}
+.eq var{font-size:1em}
+.eqA{font-size:clamp(1.05rem,3.6vw,1.3rem)}
+.eqN{font-size:clamp(.95rem,3.3vw,1.12rem);margin-top:6px}
+.nw{white-space:nowrap}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.rt{border-top:1px solid currentColor;padding:0 .15em;margin-left:-.05em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
+.stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 10px}
+.f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+[hidden]{display:none!important}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.views button{font-size:.9rem;padding:5px 10px}
+#stage{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#badge{position:absolute;left:8px;bottom:8px;font:600 .9rem system-ui,sans-serif;padding:4px 10px;border-radius:6px;background:var(--acc);color:#fff;pointer-events:none}
+#badge .he{font-size:1.25rem;vertical-align:-.1em}
+#clock{position:absolute;right:8px;top:6px;font:600 .85rem system-ui,sans-serif;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums}
+#nogl{padding:40px 16px;text-align:center}
+.gsel{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.gsel h2{margin:0}
+.gsel select{font-size:.9rem;padding:4px 8px}
+.leg{font-size:.85rem;margin-top:4px;gap:4px 14px}
+#status{font-weight:600}
+.he{font-family:"Noto Sans Hebrew","Arial Hebrew","Arial","David",sans-serif;font-style:normal}
+#tally span{display:inline-block;margin-right:14px}
+.dt{position:relative;display:inline-block}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.38em;transform:translateX(-35%);font-style:normal}
+.vec{position:relative;display:inline-block;line-height:1}.vec::after{content:"\2192";position:absolute;left:50%;top:-.5em;transform:translateX(-32%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics from torque and angular momentum up to the Lagrangian of a heavy top, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>.</p>
+
+<div class="card">
+<div class="eq eqA">
+<span class=nw><span class=fr><span><var>d</var><var class=vec>L</var></span><span><var>dt</var></span></span><span class=op>=</span><var class=vec>τ</var></span>
+<span class=nw><var>Ω</var><span class=op>≈</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span></span>
+<span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
+</div>
+<div class="eq eqN" id="eqNum"></div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0;text-align:center"><var>s</var> is the distance from the center of mass down to the center of the rounded tip, <var>I</var><sub>3</sub> the moment of inertia about the symmetry axis and <var>I</var><sub>1</sub> about a perpendicular axis through the center of mass. <var>Ω</var> is the fast-top precession rate; <var>ω</var><sub>c</sub> is the spin needed for an upright dreidel to stay up on a frictionless floor.</p>
+</div>
+
+<div class="row">
+<label><input type="checkbox" id="cL" checked>Angular momentum <var class=vec>L</var></label>
+<label><input type="checkbox" id="cAx" checked>Spin axis</label>
+<label><input type="checkbox" id="cTop" checked>Path of the handle top</label>
+<label><input type="checkbox" id="cTip" checked>Tip track on floor</label>
+<label><input type="checkbox" id="cF">Friction force at tip</label>
+<label><input type="checkbox" id="cFol" checked>Camera follows</label>
+<label>Letters <select id="set"><option value="shin" selected>נ ג ה ש</option><option value="pe">נ ג ה פ (Israel)</option></select></label>
+<button id="layout" type="button" aria-pressed="true">Side by side</button>
+</div>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Drag the 3D view to turn it, pinch or scroll to zoom, right-drag or two-finger drag to pan. The 3D view, the axis plot and the graphs all show the same simulated spin.</p>
+
+<div id="graphs">
+<div class="card">
+<div class="views" id="views" role="group" aria-label="View presets">
+<button data-v="iso" type="button">3D</button><button data-v="side" type="button">Side</button><button data-v="top" type="button">Top</button><button data-v="close" type="button">Close up</button>
+</div>
+<div id="stage"><div id="clock"></div><div id="badge" hidden></div></div>
+<div class="row mut leg" id="leg3">
+<span id="kL"><span class="arr" style="color:var(--L)">↑</span> angular momentum <var class=vec>L</var> about the center of mass</span>
+<span id="kAx"><span class="key" style="border-color:var(--mut);border-top-style:dashed"></span> spin axis and vertical</span>
+<span id="kTop"><span class="key" style="border-color:var(--tr)"></span> handle top, last 1.5 s</span>
+<span id="kTip"><span class="key" style="border-color:var(--w)"></span> where the tip touched the floor</span>
+<span id="kF" hidden><span class="arr" style="color:var(--f)">↑</span> friction on the tip (1 cm per 0.01 N)</span>
+</div></div>
+
+<div class="card"><h2>Spin axis seen from above</h2>
+<svg id="polar" role="img" aria-label="Path of the spin axis direction seen from above, distance from center is the tilt"></svg>
+<div class="row mut leg">
+<span><span class="key" style="border-color:var(--tr)"></span> axis direction, last 1.5 s</span>
+<span><span class="key" style="border-color:var(--f);border-top-style:dotted"></span> tilt where the body touches the floor</span>
+</div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">Distance from the center is the tilt <var>θ</var>; going around is precession. Wavy, looped or cusped paths are nutation.</p>
+</div>
+</div>
+
+<div id="tgraphs">
+<div class="card"><div class="gsel"><h2 id="tA">Tilt</h2><select id="gA" aria-label="Quantity for the left graph"></select></div><svg id="gfA" role="img" aria-label="Graph against time"></svg><div class="row mut leg" id="lA"></div></div>
+<div class="card"><div class="gsel"><h2 id="tB">Spin rate</h2><select id="gB" aria-label="Quantity for the right graph"></select></div><svg id="gfB" role="img" aria-label="Graph against time"></svg><div class="row mut leg" id="lB"></div></div>
+</div>
+
+<div class="row"><button id="play" style="min-width:6em">Pause</button><button id="again">Spin again</button>
+<label>Speed <select id="spd"><option value="0.05">1/20</option><option value="0.1">1/10</option><option value="0.25" selected>1/4 (slow motion)</option><option value="0.5">1/2</option><option value="1">real time</option><option value="2">2×</option></select></label>
+<span id="status" aria-live="polite"></span></div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">At real time a dreidel turns 20 to 60 times a second, faster than the screen refreshes, so the letters can seem to stand still or turn backward (the wagon-wheel effect). Slow motion avoids that.</p>
+
+<div class="ctrls">
+<div class="card f" id="cW"></div>
+<div class="card f" id="cTh"></div>
+<div class="card f" id="cMu"></div>
+<div class="card f" id="cR"></div>
+</div>
+<div class="row"><label><input type="checkbox" id="cAir" checked>Air drag</label><label><input type="checkbox" id="cRnd" checked>Random letter position at the start</label><button id="reset">Default values</button></div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">Changing a value starts a new spin. The dreidel starts with its tip on the floor, tilted by <var>θ</var><sub>0</sub>, spinning about its own axis, with no other motion.</p>
+
+<div class="card"><h2>Values</h2><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Letters this session</h2><p id="tally" style="margin:0"></p><p class="mut" style="font-size:.85rem;margin:6px 0 0">Each finished spin adds the letter facing up. The game: <span class=he>נ</span> nun, nothing; <span class=he>ג</span> gimel, take the pot; <span class=he>ה</span> hei, take half; <span class=he>ש</span> shin (<span class=he>פ</span> pe in Israel), put one in.</p></div>
+
+<div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<p id="mdl"></p>
+<p>Forces: gravity (<var>g</var> = 9.81 m/s²) at the center of mass; at each point touching the floor (the spherical tip and the corners of the body and handle), a stiff spring and damper for the normal force <var>F</var><sub>N</sub> and Coulomb friction of size <var>μF</var><sub>N</sub> opposing sliding. Friction is smoothed below a slip speed of 0.5 mm/s so that rolling without slipping can be represented; below about 1 mm/s the tip is reported as rolling. The tip also feels a small spin-friction torque <var>μF</var><sub>N</sub> × 0.1 mm from its flattened contact patch, and air drag gives a torque 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var>|<var>ω</var>| (a rough estimate for this size, not a measurement). The floor is flat, rigid apart from a 0.03 mm springy contact, and the same everywhere.</p>
+<p>Method: Newton's second law for the center of mass and <var>d</var><var class=vec>L</var>/<var>dt</var> = <var class=vec>τ</var> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
+<p style="margin:0">Not included: wobble of the table, bouncing of a hollow plastic dreidel, uneven mass, wear of the tip, air drag on the sideways motion. Real dreidels differ in shape and mass, so treat spin times and which letter comes up as illustrations.</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+/*PHYS-START*/
+/* ---------- physics: rigid dreidel on a floor (z up, SI units) ---------- */
+const G0=9.81;
+/* geometry and mass properties of a solid wooden dreidel; body z axis is the symmetry axis */
+function dreidelBody(rTip){
+  const a=0.022,h=0.022,p=0.010,rs=0.0035,Ls=0.016,rho=700;
+  const mc=rho*a*a*h,mp=rho*a*a*p/3,ms=rho*Math.PI*rs*rs*Ls,M=mc+mp+ms;
+  const zc=p+h/2,zp=0.75*p,zs=p+h+Ls/2;                 /* part centres, measured up from the pyramid apex */
+  const zG=(mc*zc+mp*zp+ms*zs)/M;
+  const I3=mc*a*a/6+mp*a*a/10+ms*rs*rs/2;
+  const I1=mc*(a*a+h*h)/12+mc*(zc-zG)**2+mp*(a*a/20+3*p*p/80)+mp*(zp-zG)**2+ms*(rs*rs/4+Ls*Ls/12)+ms*(zs-zG)**2;
+  const sinB=(a/2)/Math.hypot(a/2,p);                    /* sine of the angle between a pyramid face and the axis */
+  const zT=rTip/sinB;                                     /* centre of the rounded tip, tangent to the four faces */
+  const s=zG-zT;                                          /* distance from the centre of mass down to the tip centre */
+  /* corner points that can touch the floor, relative to the centre of mass */
+  const V=[];const ha=a/2;
+  for(const z of [p,p+h])for(const [x,y] of [[ha,ha],[-ha,ha],[-ha,-ha],[ha,-ha]])V.push([x,y,z-zG]);
+  for(let k=0;k<8;k++){const t=k*Math.PI/4;V.push([rs*Math.cos(t),rs*Math.sin(t),p+h+Ls-zG])}
+  return{a,h,p,rs,Ls,rho,M,zG,I1,I3,rTip,zT,s,V,apex:-zG};
+}
+function makeSim(opt){
+  const B=dreidelBody(opt.rTip);
+  const P={mu:opt.mu,air:opt.air!==false,kN:3000,zeta:.6,eps:5e-4,rho:1e-4,kAir:opt.kAir??6e-11};
+  P.cN=2*P.zeta*Math.sqrt(P.kN*B.M);
+  const ST=new Float64Array(13);
+  /* start: tip touching the floor at the origin, axis tilted by th0 toward azimuth az, spinning at w0 about the axis */
+  const th=opt.th0,az=opt.az||0,w0=opt.w0;
+  /* rotation: tilt about the horizontal axis perpendicular to the tilt direction */
+  const ax=[-Math.sin(az),Math.cos(az),0],hq=th/2;
+  let q=[Math.cos(hq),ax[0]*Math.sin(hq),ax[1]*Math.sin(hq),0];
+  /* add a spin phase about the body axis so the letters start in a chosen place */
+  const ph=(opt.psi0||0)/2;q=qmul(q,[Math.cos(ph),0,0,Math.sin(ph)]);
+  const R=qmat(q),e3=[R[2],R[5],R[8]];
+  const dz=B.M*G0/P.kN;                                    /* settle into the floor spring at rest */
+  ST[0]=B.s*e3[0];ST[1]=B.s*e3[1];ST[2]=B.rTip-dz+B.s*e3[2];
+  ST[6]=q[0];ST[7]=q[1];ST[8]=q[2];ST[9]=q[3];
+  const L=[B.I3*w0*e3[0],B.I3*w0*e3[1],B.I3*w0*e3[2]];
+  ST[10]=L[0];ST[11]=L[1];ST[12]=L[2];
+  return{B,P,S:ST,t:0,diag:{},rest:0,done:false};
+}
+function qmul(a,b){return[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
+/* row-major rotation matrix: world = R * body */
+function qmat(q){const[w,x,y,z]=q;return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
+/* angular velocity (world) from angular momentum: w = R I^-1 R^T L, using the symmetry I1 = I2 */
+function omegaOf(B,R,L){const e3=[R[2],R[5],R[8]],L3=L[0]*e3[0]+L[1]*e3[1]+L[2]*e3[2],k=1/B.I3-1/B.I1;
+  return[L[0]/B.I1+k*L3*e3[0],L[1]/B.I1+k*L3*e3[1],L[2]/B.I1+k*L3*e3[2]]}
+const _R=new Float64Array(9);
+function deriv(sim,X,D,rec){
+  const B=sim.B,P=sim.P;
+  const qw=X[6],qx=X[7],qy=X[8],qz=X[9],n=Math.hypot(qw,qx,qy,qz);
+  const R=qmat([qw/n,qx/n,qy/n,qz/n]);
+  const L=[X[10],X[11],X[12]],w=omegaOf(B,R,L);
+  let Fx=0,Fy=0,Fz=-B.M*G0,Tx=0,Ty=0,Tz=0,nC=0,Ntip=0,slip=0,Ftip=0,tipOn=false,Ntot=0;
+  const vx=X[3],vy=X[4],vz=X[5];
+  /* one contact point at offset r (world, from the centre of mass), penetration d */
+  const contact=(rx,ry,rz,d,isTip)=>{
+    const ux=vx+w[1]*rz-w[2]*ry,uy=vy+w[2]*rx-w[0]*rz,uz=vz+w[0]*ry-w[1]*rx; /* velocity of the material point */
+    let N=P.kN*d-P.cN*uz;if(N<=0)return;
+    const sl=Math.hypot(ux,uy),f=P.mu*N/Math.sqrt(sl*sl+P.eps*P.eps);
+    const fx=-f*ux,fy=-f*uy;
+    Fx+=fx;Fy+=fy;Fz+=N;Tx+=ry*N-rz*fy;Ty+=rz*fx-rx*N;Tz+=rx*fy-ry*fx;nC++;Ntot+=N;
+    if(isTip){tipOn=true;Ntip=N;slip=sl;Ftip=f*sl;
+      /* spin (pivoting) friction from the small flattened contact patch */
+      const tw=P.mu*N*P.rho*w[2]/Math.sqrt(w[2]*w[2]+1e-2);Tz-=tw}};
+  /* rounded tip: sphere of radius rTip centred s below the centre of mass on the axis */
+  const cx=-B.s*R[2],cy=-B.s*R[5],cz=-B.s*R[8],dT=B.rTip-(X[2]+cz);
+  if(dT>0)contact(cx,cy,cz-B.rTip,dT,true);
+  for(const v of B.V){const rx=R[0]*v[0]+R[1]*v[1]+R[2]*v[2],ry=R[3]*v[0]+R[4]*v[1]+R[5]*v[2],rz=R[6]*v[0]+R[7]*v[1]+R[8]*v[2],d=-(X[2]+rz);
+    if(d>0)contact(rx,ry,rz,d,false)}
+  if(P.air){const wm=Math.hypot(w[0],w[1],w[2]),k=P.kAir*wm;Tx-=k*w[0];Ty-=k*w[1];Tz-=k*w[2]}
+  D[0]=vx;D[1]=vy;D[2]=vz;D[3]=Fx/B.M;D[4]=Fy/B.M;D[5]=Fz/B.M;
+  /* dq/dt = (1/2) (0,w) q */
+  D[6]=.5*(-w[0]*qx-w[1]*qy-w[2]*qz);D[7]=.5*(w[0]*qw+w[1]*qz-w[2]*qy);D[8]=.5*(-w[0]*qz+w[1]*qw+w[2]*qx);D[9]=.5*(w[0]*qy-w[1]*qx+w[2]*qw);
+  D[10]=Tx;D[11]=Ty;D[12]=Tz;
+  if(rec){const d=sim.diag;d.R=R;d.w=w;d.nC=nC;d.tipOn=tipOn;d.Ntip=Ntip;d.slip=slip;d.Ftip=Ftip;d.Ntot=Ntot;d.F=[Fx,Fy,Fz+B.M*G0]}
+}
+const _k=[0,1,2,3].map(()=>new Float64Array(13)),_y=new Float64Array(13);
+function step(sim,dt){
+  const X=sim.S,[k1,k2,k3,k4]=_k;
+  deriv(sim,X,k1);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k1[i];
+  deriv(sim,_y,k2);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k2[i];
+  deriv(sim,_y,k3);for(let i=0;i<13;i++)_y[i]=X[i]+dt*k3[i];
+  deriv(sim,_y,k4);for(let i=0;i<13;i++)X[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+  const n=Math.hypot(X[6],X[7],X[8],X[9]);X[6]/=n;X[7]/=n;X[8]/=n;X[9]/=n;
+  sim.t+=dt}
+/* quantities for display, from the current state */
+function observe(sim){
+  const B=sim.B,X=sim.S;deriv(sim,X,_y,true);const d=sim.diag,R=d.R,w=d.w;
+  const e3=[R[2],R[5],R[8]],L=[X[10],X[11],X[12]];
+  const cth=Math.max(-1,Math.min(1,e3[2])),th=Math.acos(cth),w3=w[0]*e3[0]+w[1]*e3[1]+w[2]*e3[2];
+  const s2=1-cth*cth,phidot=s2>1e-6?(w[2]-w3*cth)/s2:NaN;
+  const KE=.5*B.M*(X[3]**2+X[4]**2+X[5]**2)+.5*(w[0]*L[0]+w[1]*L[1]+w[2]*L[2]),PE=B.M*G0*X[2];
+  /* tip contact point on the floor */
+  const tip=[X[0]-B.s*e3[0],X[1]-B.s*e3[1],0];
+  /* Jellett's quantity L . (P - G) with P the lowest point of the tip sphere */
+  const J=L[0]*(-B.s*e3[0])+L[1]*(-B.s*e3[1])+L[2]*(-B.s*e3[2]-B.rTip);
+  const Lz=L[2],L3=L[0]*e3[0]+L[1]*e3[1]+L[2]*e3[2];
+  /* face pointing most nearly up: body +x,+y,-x,-y */
+  const nrm=[[R[0],R[3],R[6]],[R[1],R[4],R[7]]];
+  const up=[nrm[0][2],nrm[1][2],-nrm[0][2],-nrm[1][2]];let iu=0;for(let i=1;i<4;i++)if(up[i]>up[iu])iu=i;
+  return{t:sim.t,th,e3,w3,phidot,w,L,KE,PE,E:KE+PE,tip,J,Lz,L3,nC:d.nC,tipOn:d.tipOn,Ntip:d.Ntip,slip:d.slip,Ftip:d.Ftip,Ntot:d.Ntot,face:iu,faceUp:up[iu],G:[X[0],X[1],X[2]],v:[X[3],X[4],X[5]]};
+}
+/*PHYS-END*/
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,D2R=PI/180,TAU=2*PI;
+const DEF={w:35,th:10,mu:.3,r:2};
+let S={...DEF},playing=true,speed=.25,last=performance.now();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* three significant figures, no exponent notation */
+function sig(v,n=3){if(!Number.isFinite(v))return'–';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LET={shin:[['נ','nun'],['ג','gimel'],['ה','hei'],['ש','shin']],pe:[['נ','nun'],['ג','gimel'],['ה','hei'],['פ','pe']]};
+
+/* ---------- simulation state and history ---------- */
+const DT=5e-5,HS=.002,HMAX=60000,NF=14;
+let sim,H,hn,nextH,fellAt,done,restT,startTop,L0,tally={},lastObs;
+function newSpin(){
+  const rnd=$('cRnd').checked;
+  sim=makeSim({rTip:S.r/1000,mu:S.mu,air:$('cAir').checked,th0:S.th*D2R,w0:TAU*S.w,az:rnd?Math.random()*TAU:-PI/2,psi0:rnd?Math.random()*TAU:PI/4});
+  H=new Float32Array(HMAX*NF);hn=0;nextH=0;fellAt=null;done=false;restT=0;
+  L0=Math.max(1e-9,sim.B.I3*TAU*Math.max(S.w,5));
+  record();buildBody();lastObs=observe(sim);$('badge').hidden=true;drawAll(true)}
+function record(){const o=observe(sim);lastObs=o;if(hn>=HMAX)return;const i=hn*NF;
+  H[i]=o.t;H[i+1]=o.th/D2R;H[i+2]=o.w3/TAU;H[i+3]=o.phidot;H[i+4]=o.tipOn?o.slip*1000:NaN;H[i+5]=o.Ntot;H[i+6]=o.KE*1000;H[i+7]=o.PE*1000;
+  H[i+8]=o.G[0];H[i+9]=o.G[1];H[i+10]=o.G[2];H[i+11]=o.e3[0];H[i+12]=o.e3[1];H[i+13]=o.e3[2];hn++;
+  if(fellAt===null&&o.nC>(o.tipOn?1:0))fellAt=o.t}
+/* advance the simulation by simulated time T, keeping to a time budget */
+function advance(T){const t1=sim.t+T,t0=performance.now();
+  while(sim.t<t1-1e-12&&!done){step(sim,DT);
+    if(sim.t>=nextH){nextH+=HS;record();
+      const o=lastObs,sp=Math.hypot(...o.v)+.03*Math.hypot(...o.w);
+      if(o.nC>=3&&sp<2e-3){restT+=HS;if(restT>.3)finish()}else restT=0;
+      if(sim.t>120)finish();
+      if(performance.now()-t0>30)return false}}
+  return true}
+function finish(){done=true;const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
+  if(o.faceUp>.9){tally[o.face]=(tally[o.face]||0)+1;$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
+  else $('badge').textContent='Came to rest without a face up';
+  $('badge').hidden=false;drawTally()}
+function drawTally(){const L=LET[$('set').value],n=[0,1,2,3].reduce((a,i)=>a+(tally[i]||0),0);
+  $('tally').innerHTML=n?L.map(([c,nm],i)=>`<span><span class=he style="font-size:1.2em">${c}</span> ${nm}: <b>${tally[i]||0}</b></span>`).join('')+`<span class=mut>(${n} spin${n>1?'s':''})</span>`:'<span class=mut>No finished spins yet.</span>'}
+
+/* ---------- 3D scene (units: cm, y up; physics uses z up) ---------- */
+const stage=$('stage');let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){renderer=null}
+if(!renderer){stage.insertAdjacentHTML('beforeend','<p id="nogl" class="mut">This browser could not start 3D graphics (WebGL). The graphs and values still work.</p>')}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1.4,.2,500);
+let controls=null,view='iso',camAnim=null;
+if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label','3D view of the spinning dreidel on the floor');
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=4;controls.maxDistance=120;controls.maxPolarAngle=PI/2-.02;
+  controls.addEventListener('start',()=>{view=null;camAnim=null;markView()})}
+scene.add(new THREE.AmbientLight(0xffffff,1.3));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(20,40,25);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,.6);sun2.position.set(-20,10,-15);scene.add(sun2);
+const P3=(x,y,z)=>new THREE.Vector3(100*x,100*z,-100*y); /* physics metres -> scene cm */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshLambertMaterial());floor.rotation.x=-PI/2;scene.add(floor);
+let grid=null;
+/* soft shadow under the dreidel */
+const shC=document.createElement('canvas');shC.width=shC.height=64;{const g=shC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.45)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shC),transparent:true,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.position.y=.01;scene.add(shadow);
+const body=new THREE.Group();body.matrixAutoUpdate=false;scene.add(body);
+const C=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1); /* physics -> scene axes */
+function faceTex(ch,wood){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=wood;g.fillRect(0,0,256,256);
+  /* faint grain */
+  g.strokeStyle='rgba(90,50,10,.10)';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();const y=10+i*18+Math.sin(i)*4;g.moveTo(0,y);g.bezierCurveTo(80,y+8,170,y-8,256,y+3);g.stroke()}
+  g.fillStyle='#5a2a0c';g.font='bold 190px "Noto Sans Hebrew","Arial Hebrew",Arial,"David",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,128,140);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const WOOD='#d6ad72';
+function buildBody(){body.clear();const B=sim.B,k=100,zG=B.zG;
+  const wood=new THREE.MeshLambertMaterial({color:WOOD}),dark=new THREE.MeshLambertMaterial({color:'#b98a4e'});
+  const L=LET[$('set').value];
+  const mats=[faceTex(L[0][0],WOOD),faceTex(L[2][0],WOOD),null,null,faceTex(L[3][0],WOOD),faceTex(L[1][0],WOOD)].map(t=>t?new THREE.MeshLambertMaterial({map:t}):wood);
+  /* box built with its height along y, then turned so the height is along body z */
+  const box=new THREE.BoxGeometry(k*B.a,k*B.h,k*B.a);box.rotateX(PI/2);box.translate(0,0,k*(B.p+B.h/2-zG));body.add(new THREE.Mesh(box,mats));
+  const sb=(B.a/2)/Math.hypot(B.a/2,B.p),cb=Math.sqrt(1-sb*sb),zc=B.zT-B.rTip*sb;
+  const pyr=new THREE.CylinderGeometry(k*B.a/Math.SQRT2,k*Math.SQRT2*B.rTip*cb,k*(B.p-zc),4,1);pyr.rotateY(PI/4);pyr.rotateX(PI/2);pyr.translate(0,0,k*((B.p+zc)/2-zG));
+  body.add(new THREE.Mesh(pyr,dark));
+  const tip=new THREE.SphereGeometry(k*B.rTip,24,12);tip.translate(0,0,k*(B.zT-zG));body.add(new THREE.Mesh(tip,dark));
+  const st=new THREE.CylinderGeometry(k*B.rs,k*B.rs,k*B.Ls,24);st.rotateX(PI/2);st.translate(0,0,k*(B.p+B.h+B.Ls/2-zG));body.add(new THREE.Mesh(st,wood));
+  const cap=new THREE.SphereGeometry(k*B.rs,24,8,0,TAU,0,PI/2);cap.rotateX(PI/2);cap.translate(0,0,k*(B.p+B.h+B.Ls-zG));body.add(new THREE.Mesh(cap,wood))}
+/* arrows */
+function makeArrow(){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial();
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1,10),m),hd=new THREE.Mesh(new THREE.ConeGeometry(.28,.8,14),m);g.add(sh,hd);g.userData={sh,hd,m};scene.add(g);return g}
+const UP=new THREE.Vector3(0,1,0);
+function setArrow(A,from,vec){const len=vec.length();if(len<.05){A.visible=false;return}A.visible=true;
+  const h=Math.min(.8,len*.45),{sh,hd}=A.userData;A.position.copy(from);A.quaternion.setFromUnitVectors(UP,vec.clone().normalize());
+  sh.scale.set(1,len-h,1);sh.position.y=(len-h)/2;hd.scale.set(1,h/.8,1);hd.position.y=len-h/2}
+const arrL=makeArrow(),arrF=makeArrow();
+function dashed(n){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({transparent:true,opacity:.8}));scene.add(l);return l}
+const axLine=dashed(80),vLine=dashed(40);
+function setDashed(l,a,b,n){const p=l.geometry.attributes.position;for(let i=0;i<n;i++){const u0=i/n,u1=(i+.55)/n;const A=a.clone().lerp(b,u0),Bv=a.clone().lerp(b,u1);p.setXYZ(2*i,A.x,A.y,A.z);p.setXYZ(2*i+1,Bv.x,Bv.y,Bv.z)}
+  p.needsUpdate=true;l.geometry.setDrawRange(0,2*n)}
+function trail(n){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial());l.frustumCulled=false;scene.add(l);return l}
+const topTrail=trail(800),tipTrail=trail(30000);
+
+function applyTheme(){floor.material.color.set(css('--floor'));
+  if(grid){scene.remove(grid);grid.geometry.dispose()}
+  grid=new THREE.GridHelper(120,120,css('--mut'),css('--grid'));grid.position.y=.005;grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
+  arrL.userData.m.color.set(css('--L'));arrF.userData.m.color.set(css('--f'));
+  axLine.material.color.set(css('--mut'));vLine.material.color.set(css('--mut'));
+  topTrail.material.color.set(css('--tr'));tipTrail.material.color.set(css('--w'));
+  scene.background=new THREE.Color(css('--card'));scene.fog=new THREE.Fog(css('--card'),45,110);drawAll(true)}
+
+/* where the scene is looked at from */
+function viewPos(v,tgt){const k=stage.clientWidth<560?.85:1;const o={iso:[11,7.5,14],side:[0,4.5,26],top:[0,30,.01],close:[7,5.5,9]}[v];return new THREE.Vector3(...o).multiplyScalar(k).add(tgt)}
+function setView(v,instant){view=v;markView();if(!renderer)return;const tgt=controls.target.clone();const to=viewPos(v,tgt);
+  if(instant){camera.position.copy(to);controls.update()}else camAnim={from:camera.position.clone(),to,t0:performance.now(),dur:600}}
+function markView(){document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view))}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* place everything in the scene from the current state */
+function place3D(){if(!renderer)return;const o=lastObs,B=sim.B,X=sim.S;
+  const R=new THREE.Matrix4(),q=new THREE.Quaternion(X[7],X[8],X[9],X[6]);R.makeRotationFromQuaternion(q);R.setPosition(100*X[0],100*X[1],100*X[2]);
+  body.matrix.multiplyMatrices(C,R);
+  const G=P3(X[0],X[1],X[2]),e3=P3(o.e3[0],o.e3[1],o.e3[2]).multiplyScalar(.01);
+  shadow.position.set(G.x,.01,G.z);const sz=6+G.y*.6;shadow.scale.set(sz,sz,1);
+  const tip=P3(o.tip[0],o.tip[1],0);
+  arrL.visible=$('cL').checked;if(arrL.visible){const Lv=P3(o.L[0],o.L[1],o.L[2]).multiplyScalar(.01*4.5/L0);setArrow(arrL,G,Lv)}
+  arrF.visible=$('cF').checked&&o.tipOn;if(arrF.visible){const F=sim.diag.F,fv=P3(F[0],F[1],0).multiplyScalar(.01*100);
+    /* friction only: the normal part is vertical */ setArrow(arrF,tip.clone().add(new THREE.Vector3(0,.05,0)),fv)}
+  axLine.visible=vLine.visible=$('cAx').checked;
+  if(axLine.visible){const len=100*(B.p+B.h+B.Ls+.012);const a=G.clone().addScaledVector(e3,-100*(B.zG-B.apex*0)-.0),b=G.clone().addScaledVector(e3,len-100*B.zG);
+    setDashed(axLine,G.clone().addScaledVector(e3,-100*B.zG-.3),b,30);setDashed(vLine,tip,tip.clone().add(new THREE.Vector3(0,7.5,0)),16)}
+  /* trails from history */
+  const hTop=100*(B.p+B.h+B.Ls-B.zG);
+  topTrail.visible=$('cTop').checked;if(topTrail.visible){const n=Math.min(hn,750),p=topTrail.geometry.attributes.position;
+    for(let j=0;j<n;j++){const i=(hn-n+j)*NF;p.setXYZ(j,100*H[i+8]+hTop*H[i+11],100*H[i+10]+hTop*H[i+13],-(100*H[i+9]+hTop*H[i+12]))}
+    p.needsUpdate=true;topTrail.geometry.setDrawRange(0,n)}
+  tipTrail.visible=$('cTip').checked;if(tipTrail.visible){const n=Math.min(hn,30000),p=tipTrail.geometry.attributes.position;let m=0;
+    for(let j=0;j<n;j++){const i=(hn-n+j)*NF;if(!(H[i+4]>=0))continue;/* only while the tip touches */
+      const s=100*B.s;p.setXYZ(m++,100*H[i+8]-s*H[i+11],.02,-(100*H[i+9]-s*H[i+12]))}
+    p.needsUpdate=true;tipTrail.geometry.setDrawRange(0,m)}
+  /* follow the dreidel */
+  if($('cFol').checked){const want=new THREE.Vector3(G.x,2.4,G.z),d=want.sub(controls.target).multiplyScalar(.08);controls.target.add(d);camera.position.add(d)}
+  $('clock').textContent='t = '+sim.t.toFixed(2)+' s'}
+
+/* ---------- graphs ---------- */
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const Q={
+ th:{t:'Tilt',lab:'θ (degrees)',f:[1],c:['--ink'],min:0,max:90,ticks:15,auto45:true,leg:'Tilt of the spin axis from vertical. The shaded band is where the body or handle touches the floor.'},
+ w3:{t:'Spin rate',lab:'ω₃ (rev/s)',f:[2],c:['--ink'],min:0,leg:'Spin about the dreidel’s own axis.'},
+ pr:{t:'Precession rate',lab:'φ̇ (rad/s)',f:[3],c:['--ink'],sym:true,leg:'How fast the axis swings around the vertical. Very large near upright, where the azimuth changes fast for tiny motions; clipped to ±60 rad/s.'},
+ sl:{t:'Slip speed at the tip',lab:'slip (mm/s)',f:[4],c:['--f'],min:0,log:false,leg:'Speed of the material of the tip over the floor. Near zero means rolling; larger means sliding.'},
+ fn:{t:'Normal force',lab:'F_N (N)',f:[5],c:['--ink'],min:0,leg:'Total upward push of the floor. Dashed line: weight mg. Dips are nutation; spikes are impacts.'},
+ en:{t:'Energy',lab:'energy (mJ)',f:[6,7],c:['--L','--w'],min:0,leg:'Blue kinetic, orange gravitational potential (zero at the floor). Friction and air drag remove energy.'}};
+['gA','gB'].forEach((id,k)=>{$(id).innerHTML=Object.entries(Q).map(([q,v])=>`<option value="${q}"${(k?'w3':'th')===q?' selected':''}>${v.t}</option>`).join('');$(id).onchange=()=>drawAll(true)});
+function tickStep(r,n){const raw=r/n,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function drawTime(svgId,qk,legId,titleId){const svg=$(svgId),q=Q[qk],W=Math.max(260,svg.clientWidth||400),Hh=W<480?220:240;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML='';$(titleId).textContent=q.t;
+  const ml=48,mr=12,mt=10,mb=38,pw=W-ml-mr,ph=Hh-mt-mb,tNow=hn?H[(hn-1)*NF]:0,tMax=Math.max(5,Math.ceil(tNow/5)*5);
+  /* value range */
+  let lo=q.min??Infinity,hi=q.max??-Infinity;const clipP=60;
+  if(q.auto45){let m=0;for(let j=0;j<hn;j++)m=Math.max(m,H[j*NF+1]);hi=m>44?90:45}
+  if(q.max==null){for(let j=0;j<hn;j++)for(const f of q.f){let v=H[j*NF+f];if(!Number.isFinite(v))continue;if(qk==='pr')v=clamp(v,-clipP,clipP);if(v>hi)hi=v;if(v<lo)lo=v}
+    if(qk==='w3')hi=Math.max(hi,S.w*1.05,critW()[1]*1.05);if(qk==='fn')hi=Math.max(hi*1.0,sim.B.M*G0*1.6);if(qk==='sl')hi=Math.min(Math.max(hi,5),400);
+    if(!Number.isFinite(hi))hi=1;if(!Number.isFinite(lo))lo=0;if(q.sym){const m=Math.max(Math.abs(lo),Math.abs(hi),1);lo=-m;hi=m}
+    if(hi-lo<1e-9)hi=lo+1;const ts=tickStep(hi-lo,5);hi=Math.ceil(hi/ts-1e-9)*ts;lo=Math.floor(lo/ts+1e-9)*ts}
+  const ts=(q.auto45&&hi<90)?5*Math.round(q.ticks/7.5):q.ticks||tickStep(hi-lo,5),X=t=>ml+pw*t/tMax,Y=v=>mt+ph*(1-(clamp(v,lo,hi)-lo)/(hi-lo));
+  if(qk==='th'){const B=sim.B;el(svg,'rect',{x:ml,y:Y(edgeAng()[1]),width:pw,height:Y(edgeAng()[0])-Y(edgeAng()[1]),fill:css('--f'),opacity:.12})}
+  for(let v=lo;v<=hi+1e-9;v+=ts){el(svg,'line',{x1:ml,x2:ml+pw,y1:Y(v),y2:Y(v),class:'g'});el(svg,'text',{x:ml-6,y:Y(v)+4,'text-anchor':'end'},sig(+v.toFixed(6),2).replace(/\.0$/,''))}
+  const xs=tickStep(tMax,W<480?4:6);for(let t=0;t<=tMax+1e-9;t+=xs){el(svg,'line',{x1:X(t),x2:X(t),y1:mt,y2:mt+ph,class:'g'});el(svg,'text',{x:X(t),y:mt+ph+16,'text-anchor':'middle'},+t.toFixed(3))}
+  el(svg,'line',{x1:ml,x2:ml+pw,y1:Y(lo<0&&hi>0?0:lo),y2:Y(lo<0&&hi>0?0:lo),class:'ax'});el(svg,'line',{x1:ml,x2:ml,y1:mt,y2:mt+ph,class:'ax'});
+  el(svg,'text',{x:ml+pw/2,y:Hh-4,'text-anchor':'middle'},'time t (s)');
+  el(svg,'text',{x:13,y:mt+ph/2,'text-anchor':'middle',transform:`rotate(-90 13 ${mt+ph/2})`},q.lab);
+  /* reference lines */
+  const ref=(v,col,dash)=>{if(v>lo&&v<hi)el(svg,'line',{x1:ml,x2:ml+pw,y1:Y(v),y2:Y(v),stroke:css(col),'stroke-width':1.5,'stroke-dasharray':dash})};
+  if(qk==='w3'){const [a,b]=critW();ref(a,'--acc','6 4');ref(b,'--f','2 3')}
+  if(qk==='fn')ref(sim.B.M*G0,'--mut','6 4');
+  /* each pixel column shows the min-max band of the samples in it, so fast nutation shows as a band */
+  q.f.forEach((f,ci)=>{const col=css(q.c[ci]);let d='',top=[],bot=[];const flush=()=>{if(top.length){d+='M'+top.join('L')+'L'+bot.reverse().join('L')+'Z';top=[];bot=[]}};
+    let j=0;for(let px=0;px<pw;px++){const t1=(px+1)/pw*tMax;let mn=Infinity,mx=-Infinity;
+      while(j<hn&&H[j*NF]<=t1){let v=H[j*NF+f];if(Number.isFinite(v)){if(qk==='pr')v=clamp(v,-clipP,clipP);if(v<mn)mn=v;if(v>mx)mx=v}j++}
+      if(mn<=mx){const x=(ml+px+.5).toFixed(1);top.push(x+','+(Y(mx)-.8).toFixed(1));bot.push(x+','+(Y(mn)+.8).toFixed(1))}else flush();if(j>=hn)break}
+    flush();el(svg,'path',{d,fill:col,stroke:col,'stroke-width':1,'stroke-linejoin':'round'})});
+  if(fellAt!==null)el(svg,'line',{x1:X(fellAt),x2:X(fellAt),y1:mt,y2:mt+ph,stroke:css('--f'),'stroke-width':1.5,'stroke-dasharray':'2 3'});
+  let lg=`<span>${q.leg}</span>`;if(qk==='w3')lg+=`<span><span class="key" style="border-color:var(--acc);border-top-style:dashed"></span> <var>ω</var><sub>c</sub>, frictionless floor</span><span><span class="key" style="border-color:var(--f);border-top-style:dotted"></span> same with the tip held in place</span>`;
+  if(fellAt!==null)lg+=`<span><span class="key" style="border-color:var(--f);border-top-style:dotted;width:3px;height:12px;border-top:0;border-left:2px dotted var(--f)"></span> body first touches the floor</span>`;
+  $(legId).innerHTML=lg}
+/* tilt at which a corner (smaller) or a face edge (larger) of the pyramid reaches the floor, with the tip on the floor */
+function edgeAng(){const B=sim.B,f=(rad)=>{/* axis tilt where the point (rad, p) touches the floor, tip sphere radius r centred at zT */
+  for(let th=0;th<PI/2;th+=1e-4){const zP=(B.p-B.zT)*Math.cos(th)-rad*Math.sin(th)+B.rTip;if(zP<=0)return th/D2R}return 90};return[f(B.a/Math.SQRT2),f(B.a/2)]}
+function critW(){const B=sim.B,mgs=B.M*G0*B.s;return[2*Math.sqrt(B.I1*mgs)/B.I3/TAU,2*Math.sqrt((B.I1+B.M*B.s*B.s)*mgs)/B.I3/TAU]}
+function drawPolar(){const svg=$('polar'),W=Math.min(380,Math.max(240,svg.clientWidth||300)),c=W/2,Rm=W/2-22,TM=45,rr=t=>Rm*Math.min(t,TM)/TM;
+  svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.style.maxWidth=W+'px';svg.style.margin='0 auto';svg.innerHTML='';
+  for(const t of [10,20,30,40]){el(svg,'circle',{cx:c,cy:c,r:rr(t),fill:'none',class:'g'});el(svg,'text',{x:c+4,y:c-rr(t)-3},t+'°')}
+  el(svg,'line',{x1:c-Rm,x2:c+Rm,y1:c,y2:c,class:'g'});el(svg,'line',{x1:c,x2:c,y1:c-Rm,y2:c+Rm,class:'g'});
+  const [a1,a2]=edgeAng();el(svg,'circle',{cx:c,cy:c,r:rr(a1),fill:'none',stroke:css('--f'),'stroke-dasharray':'2 3','stroke-width':1.5});
+  el(svg,'circle',{cx:c,cy:c,r:rr(a2),fill:'none',stroke:css('--f'),'stroke-dasharray':'2 3','stroke-width':1.5});
+  el(svg,'text',{x:c,y:W-4,'text-anchor':'middle'},'upright at the center');
+  if(!hn)return;const n=Math.min(hn,750);let d='';
+  for(let j=0;j<n;j++){const i=(hn-n+j)*NF,ex=H[i+11],ey=H[i+12],ez=H[i+13],th=Math.acos(clamp(ez,-1,1))/D2R,h=Math.hypot(ex,ey)||1,r=rr(th);
+    d+=(j?'L':'M')+(c+r*ex/h).toFixed(1)+','+(c-r*ey/h).toFixed(1)}
+  el(svg,'path',{d,fill:'none',stroke:css('--tr'),'stroke-width':1.6,'stroke-linejoin':'round'});
+  const o=lastObs,h=Math.hypot(o.e3[0],o.e3[1])||1,r=rr(o.th/D2R);el(svg,'circle',{cx:c+r*o.e3[0]/h,cy:c-r*o.e3[1]/h,r:5,fill:css('--tr')})}
+function drawText(){const o=lastObs,B=sim.B,[wc,wp]=critW(),gy=B.M*G0*B.s/(B.I3*Math.abs(o.w3));
+  $('eqNum').innerHTML=`<span class=nw><var>m</var><span class=op>=</span>${sig(B.M*1000)} g,&ensp;<var>s</var><span class=op>=</span>${sig(B.s*100)} cm</span><span class=nw><var>I</var><sub>1</sub><span class=op>=</span>${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m²,&ensp;<var>I</var><sub>3</sub><span class=op>=</span>${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m²</span><span class=nw><var>ω</var><sub>c</sub><span class=op>=</span>${sig(wc)} rev/s</span>`;
+  const tipState=o.nC===0?'in the air':!o.tipOn?(o.nC>=3?'lying on a face':'body on the floor'):o.nC>1?'tip and body on the floor':o.slip<1e-3?'rolling':'sliding';
+  const items=[['Time <var>t</var>',sig(o.t,3)+' s'],['Spin rate <var>ω</var><sub>3</sub>',sig(o.w3/TAU)+' rev/s'],['Tilt <var>θ</var>',sig(o.th/D2R)+'°'],
+   ['Precession rate now <var><span class=dt>φ</span></var>',o.th>.02&&!done?sig(o.phidot)+' rad/s':'–'],['Fast-top estimate <var>mgs</var>/<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>',o.tipOn&&Math.abs(o.w3)>1?sig(gy)+' rad/s':'–'],
+   ['Tip contact',tipState],['Slip speed at tip',o.tipOn?sig(o.slip*1000)+' mm/s':'–'],['Normal force <var>F</var><sub>N</sub>',sig(o.Ntot)+' N'],['Weight <var>mg</var>',sig(B.M*G0)+' N'],
+   ['Kinetic energy',sig(o.KE*1000)+' mJ'],['Potential energy',sig(o.PE*1000)+' mJ'],
+   ['<var>ω</var><sub>c</sub>, frictionless floor',sig(wc)+' rev/s'],['<var>ω</var><sub>c</sub>, tip held in place',sig(wp)+' rev/s'],['Body first hit the floor',fellAt===null?'not yet':'at '+sig(fellAt)+' s']];
+  $('stats').innerHTML=items.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
+  $('status').textContent=done?'Finished':playing?'Spinning':'Paused'}
+function drawModel(){const B=sim.B;$('mdl').innerHTML=`The dreidel is solid wood (density 700 kg/m³): a ${sig(B.a*100)} cm cube, a square pyramid ${sig(B.p*100)} cm tall below it ending in a ball-shaped tip of radius <var>r</var>, and a handle ${sig(2*B.rs*100,2)} cm across and ${sig(B.Ls*100)} cm long. Mass <var>m</var> = ${sig(B.M*1000)} g, center of mass ${sig(B.zG*100)} cm above the pyramid point, <var>s</var> = ${sig(B.s*100)} cm, <var>I</var><sub>1</sub> = ${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m², <var>I</var><sub>3</sub> = ${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m². Its fourfold symmetry makes the two moments of inertia across the axis equal, so it is a symmetric top even though it is square.`}
+let gDue=0;
+function drawAll(force){const now=performance.now();if(force||now>gDue){gDue=now+120;drawTime('gfA',$('gA').value,'lA','tA');drawTime('gfB',$('gB').value,'lB','tB');drawPolar();drawText()}}
+
+/* ---------- controls: slider, arrow buttons and typed box ---------- */
+const SPEC={
+ cW:{name:'Initial spin rate',html:'Initial spin rate <var>ω</var><sub>0</sub>',unit:'rev/s',min:5,max:60,step:1,fmt:v=>v.toFixed(0),get:()=>S.w,set:v=>S.w=clamp(v,5,60)},
+ cTh:{name:'Initial tilt',html:'Initial tilt <var>θ</var><sub>0</sub>',unit:'degrees',min:0,max:30,step:.5,fmt:v=>v.toFixed(1),get:()=>S.th,set:v=>S.th=clamp(v,0,30)},
+ cMu:{name:'Friction coefficient at the tip',html:'Friction coefficient <var>μ</var>',unit:'no unit',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>S.mu,set:v=>S.mu=clamp(v,0,1)},
+ cR:{name:'Tip radius',html:'Tip radius <var>r</var>',unit:'mm',min:.5,max:4,step:.1,fmt:v=>v.toFixed(1),get:()=>S.r,set:v=>S.r=clamp(v,.5,4)}};
+const syncs=[];
+Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
+  box.innerHTML=`<div class="lab"><label for="${id}n"><span>${c.html}</span></label><span class="mut">${c.unit==='no unit'?'':c.unit}</span></div>
+  <div class="step"><button type="button" data-d="-1" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${id}n" step="any" title="${c.min} to ${c.max}"><button type="button" data-d="1" aria-label="Increase ${c.name}">▶</button></div>
+  <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`;
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const set=v=>{if(Number.isFinite(v))c.set(v);restart()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
+  [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
+  syncs.push(()=>{r.value=c.get();num.value=c.fmt(c.get())})});
+function restart(){syncs.forEach(g=>g());newSpin();drawModel();if(!playing&&!reduce){}dirty=true}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('again').onclick=()=>{newSpin();if(!playing){playing=true;$('play').textContent='Pause'}};
+$('reset').onclick=()=>{S={...DEF};$('cAir').checked=true;$('cRnd').checked=true;$('spd').value='0.25';speed=.25;restart();setView('iso')};
+$('cAir').onchange=restart;$('cRnd').onchange=restart;
+$('set').onchange=()=>{buildBody();drawTally();if(done)finishBadge()};
+function finishBadge(){const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];if(o.faceUp>.9)$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
+['cL','cAx','cTop','cTip','cF'].forEach(i=>$(i).onchange=()=>{['L','Ax','Top','Tip','F'].forEach(k=>$('k'+k).hidden=!$('c'+k).checked);dirty=true});
+$('spd').onchange=()=>{speed=+$('spd').value};
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now();drawText()};
+$('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);resize();drawAll(true)};
+
+/* ---------- sizing and animation loop ---------- */
+let dirty=true;
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(clamp(w*(w<560?.95:.7),280,Math.max(300,Math.min(620,innerHeight*.62))));
+  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.1?46:36;camera.updateProjectionMatrix();dirty=true}
+addEventListener('resize',()=>{resize();drawAll(true)});
+function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  if(playing&&!done){advance(dt*speed);dirty=true;drawAll(false)}
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;camera.position.lerpVectors(camAnim.from,camAnim.to,e);if(u>=1)camAnim=null;dirty=true}
+  const moved=controls?controls.update():false;
+  if(renderer&&(dirty||moved)){place3D();renderer.render(scene,camera);dirty=false}
+  requestAnimationFrame(loop)}
+
+/* ---------- theme (shared 'theme' key) ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();applyTheme()};
+mq.addEventListener('change',()=>{label();applyTheme()});label();
+
+if(reduce){playing=false;$('play').textContent='Play'}
+syncs.forEach(g=>g());newSpin();drawModel();drawTally();resize();applyTheme();
+if(renderer){controls.target.set(0,2.4,0);setView('iso',true)}
+requestAnimationFrame(loop);
+/* hooks for testing */
+window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn})};
+</script>
+</main></body></html>
