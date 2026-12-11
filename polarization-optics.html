@@ -209,10 +209,12 @@ function srcJones(){const t=SRC.type;
   if(t==='rcp')return ellJ(0,PI/4);if(t==='lcp')return ellJ(0,-PI/4);
   return ellJ(SRC.ang*D2R,(SRC.hand==='R'?1:-1)*Math.atan(SRC.ratio))}
 /* unpolarized light drawn as a state that wanders over all polarizations along the wave train (u in cycles) */
-function wander(u){const a=Math.sin(1.31*u+.4)+.7*Math.sin(.83*u+2.1)+.5*Math.sin(2.07*u+4.4),
-  b=Math.sin(1.13*u+1.9)+.7*Math.sin(.71*u+5.2)+.5*Math.sin(1.87*u+.9),
-  c=Math.sin(.97*u+3.3)+.7*Math.sin(1.53*u+.2)+.5*Math.sin(.61*u+2.6);
-  const n=Math.hypot(a,b,c)||1;return ellJ(.5*Math.atan2(b,a),.5*Math.asin(clamp(c/n,-1,1)))}
+function wander(u){
+  /* Built straight from four smooth signals (real and imaginary parts of Ex and Ey). Going through the
+     orientation angle instead would make the field jump to -E whenever that angle wraps around. */
+  const f=(a,b,c,d,e,g)=>Math.sin(a*u+b)+.7*Math.sin(c*u+d)+.5*Math.sin(e*u+g);
+  const xr=f(1.31,.4,.83,2.1,2.07,4.4),xi=f(1.13,1.9,.71,5.2,1.87,.9),yr=f(.97,3.3,1.53,.2,.61,2.6),yi=f(1.21,5.0,.67,1.4,1.73,3.7);
+  const n=Math.hypot(xr,xi,yr,yi)||1;return[C(xr/n,xi/n),C(yr/n,yi/n)]}
 const stokes=r=>{const S0=r[0].re+r[3].re;return{S0,S1:r[0].re-r[3].re,S2:2*r[1].re,S3:2*r[1].im}};
 /* stages: 0 = source, k = after element k */
 let ST=[];
