@@ -166,7 +166,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:norm
 <p>A plane wave of one wavelength travels along <var>z</var>. The elements are ideal and very thin: a polarizer passes all of the field along its transmission axis and none across it, waveplates and rotators absorb nothing, and there are no reflections at the surfaces. Waveplates are treated as true zero-order plates with exactly the stated retardance. Wavelength and spacing in the picture are not to scale.</p>
 <p>Fully polarized light is tracked with Jones vectors and matrices. Intensities are worked out with the coherency matrix, which is equivalent to Stokes parameters and Mueller matrices, so unpolarized light is handled exactly: it is an equal mix of all polarizations, and any ideal polarizer passes half of it.</p>
 <p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. Once a polarizer has made the light fully polarized, it is drawn as a steady wave with the average intensity (<var>I</var><sub>0</sub>/2 after the first polarizer). Check "Show fluctuations of real unpolarized light" to keep the random wandering through every element instead: after a polarizer the field then stays along the axis but its size and timing keep changing, as real thermal light does. Neither picture is complete; this model keeps the total field size fixed, while real thermal light fluctuates in size too.</p>
-<p>Thick elements are drawn wider so the field can be seen changing inside them; their real thicknesses (micrometers for a quartz waveplate, centimeters for a sugar solution) are not to scale, and the wavelength inside the material is not drawn shorter. A birefringent plate's retardance is <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub>, so it depends on wavelength; the quarter- and half-wave plates are ideal at every wavelength. Absorption follows the Beer–Lambert law: intensity is multiplied by 10<sup>−OD</sup>, with optical density OD proportional to thickness. A real dichroic polarizer (like polarizing film) absorbs strongly across its axis and a little along it, so it partly polarizes unpolarized light and leaks when crossed. The default optical densities are illustrative, not a particular product. Material values: quartz |Δ<var>n</var>| ≈ 0.0091 and calcite ≈ 0.172 (from <var>n</var><sub>o</sub> and <var>n</var><sub>e</sub> listed by HyperPhysics); quartz rotates about 21.7°/mm at 589 nm (sign depends on the crystal's handedness); sucrose has specific rotation +66.4° mL/(g dm) at 589 nm, so 0.20 g/mL gives about 0.133°/mm. Rotation of these materials also depends on wavelength, which is not modeled.</p>
+<p>Thick elements are drawn as slabs so the field can be seen changing inside them. A slab gets wider as you make it thicker, but on a logarithmic scale (about one more width unit for every factor of 10), because real thicknesses run from micrometers for a quartz waveplate to tens of centimeters for a sugar tube; and the wavelength inside the material is not drawn shorter. A birefringent plate's retardance is <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub>, so it depends on wavelength; the quarter- and half-wave plates are ideal at every wavelength. Absorption follows the Beer–Lambert law: intensity is multiplied by 10<sup>−OD</sup>, with optical density OD proportional to thickness. A real dichroic polarizer (like polarizing film) absorbs strongly across its axis and a little along it, so it partly polarizes unpolarized light and leaks when crossed. The default optical densities are illustrative, not a particular product. Material values: quartz |Δ<var>n</var>| ≈ 0.0091 and calcite ≈ 0.172 (from <var>n</var><sub>o</sub> and <var>n</var><sub>e</sub> listed by HyperPhysics); quartz rotates about 21.7°/mm at 589 nm (sign depends on the crystal's handedness); sucrose has specific rotation +66.4° mL/(g dm) at 589 nm, so 0.20 g/mL gives about 0.133°/mm. Rotation of these materials also depends on wavelength, which is not modeled.</p>
 <p style="margin:0">Handedness: this page calls light right circular when the field turns clockwise as seen looking toward the source, the usual convention in optics textbooks. Some books and engineering fields use the opposite convention, so check which one your book uses. A thin rotator turns linear polarization counterclockwise (as seen looking toward the source) for a positive rotation angle, matching the angle convention used for the other elements. Optically active materials follow the chemistry convention instead: a positive (dextrorotatory) rotatory power turns the polarization clockwise as seen looking toward the source.</p></div>
 
 <script type="module">
@@ -370,7 +370,7 @@ scene.add(new THREE.AmbientLight(0xffffff,1.6));
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,8,6);scene.add(sun);
 const sun2=new THREE.DirectionalLight(0xffffff,.8);sun2.position.set(-5,-3,-4);scene.add(sun2);
 /* three.js axes: beam along +X; physical x is three.js -Z and physical y is +Y, so looking back along the beam shows x to the right and y up */
-const TL=12,X0=-TL/2,LAM=1,KW=2*PI/LAM,AS=1.15,RD=1.4,UP=new THREE.Vector3(0,1,0);
+let TL=12,X0=-TL/2;const LAM=1,KW=2*PI/LAM,AS=1.15,RD=1.4,UP=new THREE.Vector3(0,1,0);
 const physTo3=(ex,ey,v)=>v.set(0,ey,-ex);
 const beamMat=new THREE.MeshLambertMaterial();
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,TL+.6,10).rotateZ(-PI/2),beamMat);scene.add(beam);
@@ -401,9 +401,15 @@ for(let s=0;s<=2*MAXN;s++){const o={};for(const c of['e','x','y']){const geo=new
 
 /* element positions along the beam */
 /* element i occupies [EA[i], EB[i]] along the beam; thin elements have EA = EB */
-const WT=1.3;let EA=[],EB=[];
-function layout(){const w=CHAIN.map(e=>TYPES[e.t].thick?WT:0),gap=(TL-w.reduce((a,b)=>a+b,0))/(CHAIN.length+1);
+/* Drawn width of a thick element grows with its thickness on a logarithmic scale (1 unit at its default
+   thickness, about 0.9 more for every factor of 10), so micrometer plates and 20 cm sugar tubes both fit. */
+const TH_REF={bir:16.2,act:2,nd:1,dich:1};
+const widthOf=e=>TYPES[e.t].thick?clamp(1+.9*Math.log10(Math.max(e.th,1e-9)/TH_REF[e.t]),.1,3):0;
+let EA=[],EB=[];
+function layout(){const w=CHAIN.map(widthOf),sw=w.reduce((a,b)=>a+b,0);
+  TL=Math.max(12,sw+.9*(CHAIN.length+1));X0=-TL/2;const gap=(TL-sw)/(CHAIN.length+1);
   EA=[];EB=[];let x=X0;w.forEach((wi,i)=>{x+=gap;EA.push(x);x+=wi;EB.push(x)})}
+const layoutKey=()=>CHAIN.map(e=>widthOf(e).toFixed(3)+(e.t==='nd'?':'+(e.od*e.th).toFixed(2):'')).join(',');let lastKey='';
 const elX=i=>(EA[i]+EB[i])/2;
 /* k: elements fully passed at x; inside: index of the thick element containing x, with fraction f */
 function locate(x){let k=0;for(let i=0;i<CHAIN.length;i++){if(x>=EB[i]&&(EB[i]>EA[i]||x>=EA[i])){k=i+1;continue}
@@ -411,7 +417,8 @@ function locate(x){let k=0;for(let i=0;i<CHAIN.length;i++){if(x>=EB[i]&&(EB[i]>E
 let elGroup=new THREE.Group();scene.add(elGroup);
 const LB={};
 function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.innerHTML=html;$('labels').appendChild(d);LB[id]={d,p:new THREE.Vector3(),on:true};return LB[id]}
-function rebuildScene(){layout();if(!renderer)return;
+function rebuildScene(){layout();lastKey=layoutKey();if(!renderer)return;
+  beam.scale.x=(TL+.6)/12.6;beamHead.position.x=TL/2+.45;lamp.position.x=X0-.3;triad.position.x=X0-.3;
   scene.remove(elGroup);elGroup.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});elGroup=new THREE.Group();scene.add(elGroup);
   for(const k in LB){LB[k].d.remove();delete LB[k]}
   const ls=lbl('src','source');ls.p.set(X0-.3,.55,0);ls.pTop=new THREE.Vector3(X0-.3,0,-.6);
@@ -545,7 +552,10 @@ function infoOf(e){
   if(e.t==='nd'){const od=e.od*e.th;return`Total optical density OD = ${sig(od)}, so it passes 10<sup>−OD</sup> = ${sig(10**-od)} of the intensity, whatever the polarization.`}
   if(e.t==='dich'){const a=10**(-e.odA*e.th),x=10**(-e.odX*e.th);return`Passes ${sig(a)} of light polarized along the axis and ${sig(x)} across it (extinction ratio ${sig(a/x)}).`}
   return''}
-function update(){compute();drawText();document.querySelectorAll('.ro').forEach(p=>{const e=CHAIN[+p.dataset.i];if(e)p.innerHTML=infoOf(e)});dirty=true}
+function update(){compute();
+  /* a thickness change moves the element faces: redraw the scene and refit a preset view */
+  if(layoutKey()!==lastKey){const oldTL=TL;rebuildScene();buildPanels();if(view&&TL!==oldTL&&!camAnim)setView(view,true)}
+  drawText();document.querySelectorAll('.ro').forEach(p=>{const e=CHAIN[+p.dataset.i];if(e)p.innerHTML=infoOf(e)});dirty=true}
 
 /* ---------- controls ---------- */
 $('reset').onclick=()=>{SRC={...DEF_SRC};CHAIN=DEF_CHAIN.map(e=>({...newEl(e.t),a:e.a}));syncSrc();rebuildChain();setView('iso')};
