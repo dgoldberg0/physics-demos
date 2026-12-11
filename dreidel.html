@@ -74,8 +74,9 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 #status{font-weight:600}
 .he{font-family:"Noto Sans Hebrew","Arial Hebrew","Arial","David",sans-serif;font-style:normal}
 #tally span{display:inline-block;margin-right:14px}
-.dt{position:relative;display:inline-block}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.38em;transform:translateX(-35%);font-style:normal}
+.dt{position:relative;display:inline-block;line-height:1}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.42em;transform:translateX(-30%);font-style:normal;line-height:1}
 .vec{position:relative;display:inline-block;line-height:1}.vec::after{content:"\2192";position:absolute;left:50%;top:-.5em;transform:translateX(-32%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
+.dt.lo::after,.ddt.lo::after{top:-.28em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics from torque and angular momentum up to the Lagrangian of a heavy top, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>.</p>
@@ -458,7 +459,7 @@ function drawText(){const o=lastObs,B=sim.B,[wc,wp]=critW(),gy=B.M*G0*B.s/(B.I3*
   $('eqNum').innerHTML=`<span class=nw><var>m</var><span class=op>=</span>${sig(B.M*1000)} g,&ensp;<var>s</var><span class=op>=</span>${sig(B.s*100)} cm</span><span class=nw><var>I</var><sub>1</sub><span class=op>=</span>${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m²,&ensp;<var>I</var><sub>3</sub><span class=op>=</span>${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m²</span><span class=nw><var>ω</var><sub>c</sub><span class=op>=</span>${sig(wc)} rev/s</span>`;
   const tipState=o.nC===0?'in the air':!o.tipOn?(o.nC>=3?'lying on a face':'body on the floor'):o.nC>1?'tip and body on the floor':o.slip<1e-3?'rolling':'sliding';
   const items=[['Time <var>t</var>',sig(o.t,3)+' s'],['Spin rate <var>ω</var><sub>3</sub>',sig(o.w3/TAU)+' rev/s'],['Tilt <var>θ</var>',sig(o.th/D2R)+'°'],
-   ['Precession rate now <var><span class=dt>φ</span></var>',o.th>.02&&!done?sig(o.phidot)+' rad/s':'–'],['Fast-top estimate <var>mgs</var>/<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>',o.tipOn&&Math.abs(o.w3)>1?sig(gy)+' rad/s':'–'],
+   ['Precession rate now <var><span class="dt lo">φ</span></var>',o.th>.02&&!done?sig(o.phidot)+' rad/s':'–'],['Fast-top estimate <var>mgs</var>/<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>',o.tipOn&&Math.abs(o.w3)>1?sig(gy)+' rad/s':'–'],
    ['Tip contact',tipState],['Slip speed at tip',o.tipOn?sig(o.slip*1000)+' mm/s':'–'],['Normal force <var>F</var><sub>N</sub>',sig(o.Ntot)+' N'],['Weight <var>mg</var>',sig(B.M*G0)+' N'],
    ['Kinetic energy',sig(o.KE*1000)+' mJ'],['Potential energy',sig(o.PE*1000)+' mJ'],
    ['<var>ω</var><sub>c</sub>, frictionless floor',sig(wc)+' rev/s'],['<var>ω</var><sub>c</sub>, tip held in place',sig(wp)+' rev/s'],['Body first hit the floor',fellAt===null?'not yet':'at '+sig(fellAt)+' s']];
