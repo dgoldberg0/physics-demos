@@ -75,7 +75,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .he{font-family:"Noto Sans Hebrew","Arial Hebrew","Arial","David",sans-serif;font-style:normal}
 #tally span{display:inline-block;margin-right:14px}
 .dt{position:relative;display:inline-block}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.38em;transform:translateX(-35%);font-style:normal}
-.vec{position:relative;display:inline-block}.vec::after{content:"\2192";position:absolute;left:50%;top:-.6em;transform:translateX(-42%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
+.vec{position:relative;display:inline-block;line-height:1}.vec::after{content:"\2192";position:absolute;left:50%;top:-.5em;transform:translateX(-32%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics from torque and angular momentum up to the Lagrangian of a heavy top, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>.</p>
@@ -84,7 +84,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="eq eqA">
 <span class=nw><span class=fr><span><var>d</var><var class=vec>L</var></span><span><var>dt</var></span></span><span class=op>=</span><var class=vec>τ</var></span>
 <span class=nw><var>Ω</var><span class=op>≈</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span></span>
-<span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
+<span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
 </div>
 <div class="eq eqN" id="eqNum"></div>
 <p class="mut" style="font-size:.85rem;margin:6px 0 0;text-align:center"><var>s</var> is the distance from the center of mass down to the center of the rounded tip, <var>I</var><sub>3</sub> the moment of inertia about the symmetry axis and <var>I</var><sub>1</sub> about a perpendicular axis through the center of mass. <var>Ω</var> is the fast-top precession rate; <var>ω</var><sub>c</sub> is the spin needed for an upright dreidel to stay up on a frictionless floor.</p>
