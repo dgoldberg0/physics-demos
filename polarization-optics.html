@@ -542,7 +542,7 @@ function drawPanels(){PN.forEach(p=>{let d='';
 /* ---------- text and values ---------- */
 const clean=(v)=>v<1e-9*SRC.I0?0:v;
 function drawText(){const O=c=>`<span class=op>${c}</span>`;
-  $('eqNum').innerHTML=ST.map((s,k)=>`<span class=nw>${k?O('→'):''}${k?`<span class=num>${k}</span>`:'<var>I</var><sub>0</sub>'+O('=')}${sig(clean(s.St.S0))}${k?'':' W/m²'}</span>`).join('')+(ST.length>1?' <span class=nw>W/m²</span>':'');
+  $('eqNum').innerHTML=ST.map((s,k)=>`<span class=nw>${k?O('→'):''}${k?`<span class=num>${k}</span>`:'<var>I</var><sub>0</sub>'+O('=')}${sig(clean(s.St.S0))} W/m²</span>`).join('');
   ST.forEach((s,k)=>{const p=PN[k],I=clean(s.St.S0);if(!p)return;p.iv.textContent=`I = ${sig(I)} W/m²`;p.bar.style.width=(100*I/SRC.I0).toFixed(1)+'%';p.st.textContent=describe(s.St).txt+(k===0&&SRC.type==='unpol'?' (drawn as a wandering state)':'')});
   $('vals').innerHTML=ST.map((s,k)=>{const I=clean(s.St.S0),D=describe(s.St),n=I>0?I:1;
     const t=k?s.e.t:'',hd={rot:()=>'<var>ρ</var> = '+deg(s.e.a),act:()=>sig(s.e.th)+' mm',nd:()=>sig(s.e.th)+' mm',pol:()=>'axis at '+deg(s.e.a),dich:()=>'axis at '+deg(s.e.a)+', '+sig(s.e.th)+' mm',
