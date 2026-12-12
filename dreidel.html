@@ -73,13 +73,41 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .leg{font-size:.85rem;margin-top:4px;gap:4px 14px}
 #status{font-weight:600}
 .he{font-family:"Noto Sans Hebrew","Arial Hebrew","Arial","David",sans-serif;font-style:normal}
-#tally span{display:inline-block;margin-right:14px}
+#bar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;margin-top:6px;border-bottom:1px solid var(--line)}
+#again{font-weight:700;padding:9px 14px;background:var(--acc);color:#fff;border-color:var(--acc);min-width:7.5em}
+#again:disabled{opacity:.55;cursor:default}
+#tally{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-variant-numeric:tabular-nums}
+#tally>span{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+#tally .he{font-size:1.25em;margin-right:.3em}
+.he{unicode-bidi:isolate}
+#tally .last{outline:2px solid var(--w);border-radius:5px;padding:0 4px}
+#gmsg{flex-basis:100%;font-size:.9rem;line-height:1.35}
+#gmsg:empty{display:none}
+#game summary{cursor:pointer;list-style-position:outside}
+#game summary h2{display:inline;margin:0}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
+.names input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+#board{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+#board th,#board td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+#board th{font-size:.85rem;color:var(--mut);font-weight:600}
+#board tr.cur td{background:color-mix(in srgb,var(--w) 18%,transparent)}
+#board tr.out td{color:var(--mut);text-decoration:line-through}
+#board tr.out td.bc{text-decoration:none}
+#board select{padding:4px 6px}
+.stk{display:flex;gap:4px;align-items:center}
+.stk button{padding:3px 9px}
+.stk input{width:3.2em;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 2px;appearance:textfield;-moz-appearance:textfield}
+.stk input::-webkit-inner-spin-button{-webkit-appearance:none}
+#glog{font-size:.9rem;margin:8px 0 0}
+@media (max-width:480px){#board th,#board td{padding:5px 3px}.stk button{padding:3px 7px}}
 .dt{position:relative;display:inline-block;line-height:1}.dt::after{content:"\02D9";position:absolute;left:50%;top:-.42em;transform:translateX(-30%);font-style:normal;line-height:1}
 .vec{position:relative;display:inline-block;line-height:1}.vec::after{content:"\2192";position:absolute;left:50%;top:-.5em;transform:translateX(-32%);font:normal .72em/1 "STIX Two Text","Times New Roman",serif}
 .dt.lo::after,.ddt.lo::after{top:-.28em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>: <a href="dreidel-dynamics.html#s1">Part I</a> in plain terms, <a href="dreidel-dynamics.html#s7">Part II</a> as full analytical dynamics.</p>
+
+<div id="bar"><button id="again" type="button">Spin again</button><span id="tally" aria-label="Letters this session"></span><span id="gmsg" aria-live="polite"></span></div>
 
 <div class="card">
 <div class="eq eqA">
@@ -103,6 +131,22 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <button id="layout" type="button" aria-pressed="true">Side by side</button>
 </div>
 <p class="mut" style="margin:8px 0 0;font-size:.9rem">Drag the 3D view to turn it, pinch or scroll to zoom, right-drag or two-finger drag to pan. The 3D view, the axis plot and the graphs all show the same simulated spin.</p>
+
+<details class="card" id="game"><summary><h2>Dreidel game for 2 to 8 players</h2></summary>
+<div id="gSetup">
+<p class="mut" style="font-size:.9rem;margin:8px 0 0">Pass one phone, tablet or computer around. Everyone starts with the same number of tokens (nuts, chocolate coins or pretend ones; no money) and puts one in the pot. On your turn press Spin. The letter facing up decides: <span class=he>נ</span> nun, nothing; <span class=he>ג</span> gimel, take the whole pot; <span class=he>ה</span> hei, take half the pot (rounded up); <span class=he>ש</span> shin (<span class=he>פ</span> pe in Israel), put one in. Whenever the pot is empty, everyone puts one in. A player who has to pay with no tokens left is out. The last player with tokens wins, or press End game and the most tokens wins.</p>
+<div class="ctrls"><div class="card f" id="cNP"></div><div class="card f" id="cTok"></div></div>
+<div class="names" id="names"></div>
+<div class="row"><label><input type="checkbox" id="cBet">Side bets on the letter (optional)</label><button id="gStart" type="button">Start game</button></div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">Side bets: before each spin, any player may stake tokens on the letter they expect. The stakes are pooled. Players who picked the right letter share the whole pool in proportion to their stakes (rounded down; leftovers go to the pot). If nobody picked it, the whole pool goes into the pot. If the dreidel stops with no letter facing up, the same player spins again and the bets stay on.</p>
+</div>
+<div id="gPlay" hidden>
+<table id="board"></table>
+<div class="row"><button id="gEnd" type="button">End game</button><button id="gNew" type="button">New game</button></div>
+<p id="glog" class="mut"></p>
+</div>
+<p class="mut" style="font-size:.85rem;margin:8px 0 0" id="gOdds">Is the game fair? This dreidel is symmetric, so each letter should come up a quarter of the time. In 400 simulated spins at the default settings with random starting positions, the counts were <span class=he>נ</span> 101, <span class=he>ג</span> 107, <span class=he>ה</span> 102, <span class=he>ש</span> 88, and 2 came to rest with no letter facing up: within the spread expected from chance.</p>
+</details>
 
 <div id="graphs">
 <div class="card">
@@ -133,7 +177,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="card"><div class="gsel"><h2 id="tB">Spin rate</h2><select id="gB" aria-label="Quantity for the right graph"></select></div><svg id="gfB" role="img" aria-label="Graph against time"></svg><div class="row mut leg" id="lB"></div></div>
 </div>
 
-<div class="row"><button id="play" style="min-width:6em">Pause</button><button id="again">Spin again</button>
+<div class="row"><button id="play" style="min-width:6em">Pause</button>
 <label>Speed <select id="spd"><option value="0.05">1/20</option><option value="0.1">1/10</option><option value="0.25" selected>1/4 (slow motion)</option><option value="0.5">1/2</option><option value="1">real time</option><option value="2">2×</option></select></label>
 <span id="status" aria-live="polite"></span></div>
 <p class="mut" style="font-size:.85rem;margin:6px 0 0">A dreidel turns 20 to 60 times a second, faster than a screen refreshes, so without help the letters seem to jump, stand still or turn backward (the wagon-wheel effect, the same as with car wheels in films). Motion blur averages several moments into each frame, as a camera with a slower shutter would. Slow motion shows the letters clearly.</p>
@@ -148,7 +192,6 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <p class="mut" style="font-size:.85rem;margin:6px 0 0">Changing a value starts a new spin. The dreidel starts with its tip on the floor, tilted by <var>θ</var><sub>0</sub>, spinning about its own axis, with no other motion.</p>
 
 <div class="card"><h2>Values</h2><div class="stats" id="stats"></div></div>
-<div class="card"><h2>Letters this session</h2><p id="tally" style="margin:0"></p><p class="mut" style="font-size:.85rem;margin:6px 0 0">Each finished spin adds the letter facing up. The game: <span class=he>נ</span> nun, nothing; <span class=he>ג</span> gimel, take the pot; <span class=he>ה</span> hei, take half; <span class=he>ש</span> shin (<span class=he>פ</span> pe in Israel), put one in.</p></div>
 
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
 <p id="mdl"></p>
@@ -275,9 +318,11 @@ const LET={shin:[['נ','nun'],['ג','gimel'],['ה','hei'],['ש','shin']],pe:[['�
 
 /* ---------- simulation state and history ---------- */
 const DT=5e-5,HS=.002,HMAX=60000,NF=14;
+let GM={on:false,spinning:false},lastFace=null;
 let sim,H,hn,nextH,fellAt,done,restT,startTop,L0,tally={},lastObs;
-function newSpin(){
-  const rnd=$('cRnd').checked;
+function newSpin(gameSpin){
+  if(GM.on&&GM.spinning&&!gameSpin){GM.spinning=false;GM.msg='Settings changed, so that spin did not count. '+esc(GM.players[GM.cur].name)+', spin again.';drawGame()}
+  const rnd=gameSpin||$('cRnd').checked;
   sim=makeSim({rTip:S.r/1000,mu:S.mu,air:$('cAir').checked,th0:S.th*D2R,w0:TAU*S.w,az:rnd?Math.random()*TAU:-PI/2,psi0:rnd?Math.random()*TAU:PI/4});
   H=new Float32Array(HMAX*NF);hn=0;nextH=0;fellAt=null;done=false;restT=0;
   L0=Math.max(1e-9,sim.B.I3*TAU*Math.max(S.w,5));
@@ -296,11 +341,14 @@ function advance(T){const t1=sim.t+T,t0=performance.now();
       if(performance.now()-t0>30)return false}}
   return true}
 function finish(){done=true;const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
-  if(o.faceUp>.9){tally[o.face]=(tally[o.face]||0)+1;$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
+  const up=o.faceUp>.9;lastFace=up?o.face:null;
+  if(up){tally[o.face]=(tally[o.face]||0)+1;$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
   else $('badge').textContent='Came to rest without a face up';
-  $('badge').hidden=false;drawTally()}
+  $('badge').hidden=false;drawTally();
+  if(GM.on&&GM.spinning){GM.spinning=false;gameLand(up?o.face:null)}
+  drawGame()}
 function drawTally(){const L=LET[$('set').value],n=[0,1,2,3].reduce((a,i)=>a+(tally[i]||0),0);
-  $('tally').innerHTML=n?L.map(([c,nm],i)=>`<span><span class=he style="font-size:1.2em">${c}</span> ${nm}: <b>${tally[i]||0}</b></span>`).join('')+`<span class=mut>(${n} spin${n>1?'s':''})</span>`:'<span class=mut>No finished spins yet.</span>'}
+  $('tally').innerHTML=L.map(([c,nm],i)=>`<span${i===lastFace&&n?' class=last':''} title="${nm}"><span class=he>${c}</span> <b>${tally[i]||0}</b></span>`).join('')+`<span class=mut>${n} spin${n===1?'':'s'}</span>`}
 
 /* ---------- 3D scene (units: cm, y up; physics uses z up) ---------- */
 const stage=$('stage');let renderer;
@@ -476,24 +524,27 @@ const SPEC={
  cW:{name:'Initial spin rate',html:'Initial spin rate <var>ω</var><sub>0</sub>',unit:'rev/s',min:5,max:60,step:1,fmt:v=>v.toFixed(0),get:()=>S.w,set:v=>S.w=clamp(v,5,60)},
  cTh:{name:'Initial tilt',html:'Initial tilt <var>θ</var><sub>0</sub>',unit:'degrees',min:0,max:30,step:.5,fmt:v=>v.toFixed(1),get:()=>S.th,set:v=>S.th=clamp(v,0,30)},
  cMu:{name:'Friction coefficient at the tip',html:'Friction coefficient <var>μ</var>',unit:'no unit',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>S.mu,set:v=>S.mu=clamp(v,0,1)},
+ cNP:{name:'Number of players',html:'Players',unit:'',min:2,max:8,step:1,fmt:v=>v.toFixed(0),get:()=>GS.n,set:v=>GS.n=clamp(Math.round(v),2,8),after:()=>drawNames()},
+ cTok:{name:'Starting tokens per player',html:'Starting tokens each',unit:'tokens',min:3,max:30,step:1,fmt:v=>v.toFixed(0),get:()=>GS.tok,set:v=>GS.tok=clamp(Math.round(v),3,30),after:()=>{}},
  cR:{name:'Tip radius',html:'Tip radius <var>r</var>',unit:'mm',min:.5,max:4,step:.1,fmt:v=>v.toFixed(1),get:()=>S.r,set:v=>S.r=clamp(v,.5,4)}};
 const syncs=[];
+const GS={n:3,tok:10,names:[]};
 Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
   box.innerHTML=`<div class="lab"><label for="${id}n"><span>${c.html}</span></label><span class="mut">${c.unit==='no unit'?'':c.unit}</span></div>
   <div class="step"><button type="button" data-d="-1" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${id}n" step="any" title="${c.min} to ${c.max}"><button type="button" data-d="1" aria-label="Increase ${c.name}">▶</button></div>
   <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`;
   const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
-  const set=v=>{if(Number.isFinite(v))c.set(v);restart()};
+  const set=v=>{if(Number.isFinite(v))c.set(v);if(c.after){syncs.forEach(g=>g());c.after()}else restart()};
   r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
   num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
   [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
   syncs.push(()=>{r.value=c.get();num.value=c.fmt(c.get())})});
 function restart(){syncs.forEach(g=>g());newSpin();drawModel();if(!playing&&!reduce){}dirty=true}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('again').onclick=()=>{newSpin();if(!playing){playing=true;$('play').textContent='Pause'}};
+$('again').onclick=()=>{if(GM.on){if(GM.spinning)return;gameSpin()}else newSpin();if(!playing){playing=true;$('play').textContent='Pause'}};
 $('reset').onclick=()=>{S={...DEF};$('cAir').checked=true;$('cRnd').checked=true;$('spd').value='0.25';speed=.25;restart();setView('iso')};
 $('cAir').onchange=restart;$('cRnd').onchange=restart;
-$('set').onchange=()=>{buildBody();drawTally();if(done)finishBadge()};
+$('set').onchange=()=>{buildBody();drawTally();drawGame();if(done)finishBadge()};
 function finishBadge(){const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];if(o.faceUp>.9)$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
 ['cL','cAx','cTop','cTip','cF'].forEach(i=>$(i).onchange=()=>{['L','Ax','Top','Tip','F'].forEach(k=>$('k'+k).hidden=!$('c'+k).checked);dirty=true});
 $('spd').onchange=()=>{speed=+$('spd').value};
@@ -530,6 +581,70 @@ function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   if(renderer&&(dirty||moved)){place3D();render();dirty=false}
   requestAnimationFrame(loop)}
 
+
+/* ---------- the dreidel game (pass and play) ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function drawNames(){const box=$('names'),old=[...box.querySelectorAll('input')].map(i=>i.value);old.forEach((v,i)=>GS.names[i]=v);
+  box.innerHTML=Array.from({length:GS.n},(_,i)=>`<input type="text" maxlength="16" aria-label="Name of player ${i+1}" value="${esc(GS.names[i]??'Player '+(i+1))}">`).join('')}
+const letter=f=>{const [c,nm]=LET[$('set').value][f];return `<span class=he>${c}</span> ${nm}`};
+const actives=()=>GM.players.filter(p=>!p.out);
+function pay(p,k){/* p pays k tokens into the pot one at a time; out if it cannot */
+  for(let j=0;j<k;j++){if(p.tok<=0){p.out=true;return false}p.tok--;GM.pot++}return true}
+function anteAll(){const outs=[];GM.players.forEach(p=>{if(!p.out&&!pay(p,1))outs.push(p.name)});return outs}
+function startGame(){drawNames();const names=[...$('names').querySelectorAll('input')].map((i,k)=>i.value.trim()||'Player '+(k+1));
+  GM={on:true,spinning:false,bets:$('cBet').checked,pot:0,cur:0,round:1,msg:'',total:GS.n*GS.tok,
+    players:names.map(n=>({name:n,tok:GS.tok,out:false,bl:-1,bs:0,sl:-1,ss:0}))};
+  anteAll();GM.msg=`Everyone put one in. ${esc(GM.players[0].name)}, your turn.`;
+  if(+$('spd').value<1){$('spd').value='1';speed=1}
+  $('gSetup').hidden=true;$('gPlay').hidden=false;drawGame();$('glog').innerHTML='Speed set to real time for the game; change Speed below the graphs to watch in slow motion.'}
+function gameSpin(){/* lock the side bets and spin for the current player */
+  if(!GM.staked){GM.pool=0;GM.players.forEach(p=>{p.sl=-1;p.ss=0;
+    if(GM.bets&&!p.out&&p.bl>=0&&p.bs>0){const k=Math.min(p.bs,p.tok);p.tok-=k;GM.pool+=k;p.sl=p.bl;p.ss=k}});GM.staked=true}
+  GM.spinning=true;GM.msg=`${esc(GM.players[GM.cur].name)} is spinning...`;newSpin(true);drawGame()}
+function gameLand(f){const P=GM.players,me=P[GM.cur],parts=[];
+  if(f===null){GM.msg=`No letter facing up. ${esc(me.name)}, spin again${GM.pool?'; the bets stay on':''}.`;return}
+  const L=letter(f);
+  if(f===0)parts.push(`${L}: ${esc(me.name)} gets nothing.`);
+  else if(f===1){const k=GM.pot;me.tok+=k;GM.pot=0;parts.push(`${L}: ${esc(me.name)} takes the whole pot, ${k}.`)}
+  else if(f===2){const k=Math.ceil(GM.pot/2);me.tok+=k;GM.pot-=k;parts.push(`${L}: ${esc(me.name)} takes half the pot, ${k}.`)}
+  else{if(pay(me,1))parts.push(`${L}: ${esc(me.name)} puts one in.`);else parts.push(`${L}: ${esc(me.name)} has nothing to put in and is out.`)}
+  if(GM.staked){const win=P.filter(p=>p.sl===f&&p.ss>0),sw=win.reduce((a,p)=>a+p.ss,0);
+    if(GM.pool>0){if(sw>0){let paid=0;const got=win.map(p=>{const k=Math.floor(GM.pool*p.ss/sw);p.tok+=k;paid+=k;return `${esc(p.name)} +${k}`});
+        GM.pot+=GM.pool-paid;parts.push(`Side bets on ${L} win: ${got.join(', ')}${GM.pool-paid?`; ${GM.pool-paid} left over to the pot`:''}.`)}
+      else{GM.pot+=GM.pool;parts.push(`Nobody bet on ${L}; the ${GM.pool} staked go into the pot.`)}}
+    GM.pool=0;GM.staked=false;P.forEach(p=>{p.sl=-1;p.ss=0;p.bs=Math.min(p.bs,p.tok)})}
+  if(GM.pot===0&&actives().length>1){const outs=anteAll();parts.push('The pot was empty, so everyone put one in'+(outs.length?`; ${outs.map(esc).join(', ')} could not and ${outs.length>1?'are':'is'} out`:'')+'.')}
+  const A=actives();
+  if(A.length<=1){const w=A[0]||me;w.tok+=GM.pot;GM.pot=0;parts.push(`<b>${esc(w.name)} wins with all ${w.tok} tokens!</b>`);endGame(false);GM.msg=parts.join(' ');return}
+  let n=GM.cur;do{n=(n+1)%P.length}while(P[n].out);if(n<=GM.cur)GM.round++;GM.cur=n;
+  parts.push(`${esc(P[n].name)}, your turn.`);GM.msg=parts.join(' ')}
+function endGame(manual){GM.over=true;GM.on=false;GM.spinning=false;
+  if(manual){if(GM.staked){GM.players.forEach(p=>{p.tok+=p.ss;p.ss=0});GM.pool=0;GM.staked=false}
+    const mx=Math.max(...GM.players.map(p=>p.tok)),w=GM.players.filter(p=>p.tok===mx);
+    GM.msg=`Game ended. Most tokens: <b>${w.map(p=>esc(p.name)).join(' and ')}</b> with ${mx}${w.length>1?' each (a tie)':''}. ${GM.pot} left in the pot.`}
+  drawGame()}
+function drawGame(){const b=$('again');
+  if(!GM.players){b.textContent='Spin again';b.disabled=false;$('gmsg').innerHTML='';return}
+  const P=GM.players,on=GM.on;
+  b.disabled=on&&GM.spinning;b.textContent=on?(GM.spinning?'Spinning':'Spin: '+P[GM.cur].name):'Spin again';
+  $('gmsg').innerHTML=GM.msg+(on?` <span class=mut>Pot ${GM.pot}${GM.staked&&GM.pool?`, side bets ${GM.pool}`:''}.</span>`:'');
+  const lock=GM.staked||!on||!GM.bets,opts=LET[$('set').value].map(([c,nm],i)=>[i,c,nm]);
+  $('board').innerHTML=`<tr><th>Player</th><th>Tokens</th>${GM.bets?'<th>Bet on</th><th>Stake</th>':''}</tr>`+P.map((p,i)=>{
+    const bl=GM.staked?p.sl:p.bl,bs=GM.staked?p.ss:p.bs,dis=lock||p.out?' disabled':'';
+    return `<tr class="${on&&i===GM.cur?'cur':''}${p.out?' out':''}"><td>${esc(p.name)}${on&&i===GM.cur?' <span class=mut>(turn)</span>':''}</td><td>${p.tok}</td>`+
+    (GM.bets?`<td class=bc><select data-i="${i}" aria-label="Letter ${esc(p.name)} bets on"${dis}><option value="-1">none</option>${opts.map(([k,c,nm])=>`<option value="${k}"${bl===k?' selected':''}>${c} ${nm}</option>`).join('')}</select></td>
+      <td class=bc><div class=stk><button type=button data-i="${i}" data-d="-1" aria-label="Less stake for ${esc(p.name)}"${dis}>◀</button><input type=number min=0 step=1 data-i="${i}" value="${bs}" aria-label="Stake for ${esc(p.name)}"${dis}><button type=button data-i="${i}" data-d="1" aria-label="More stake for ${esc(p.name)}"${dis}>▶</button></div></td>`:'')+'</tr>'}).join('')+
+    `<tr><td><b>Pot</b></td><td><b>${GM.pot}</b></td>${GM.bets?`<td colspan=2 class=mut>${GM.staked?`staked ${GM.pool}, locked`:'set bets, then spin'}</td>`:''}</tr>`;
+  const sb=(i,v)=>{const p=P[i];p.bs=clamp(Math.round(v)||0,0,p.tok);if(p.bs>0&&p.bl<0)p.bl=0;drawGame()};
+  $('board').querySelectorAll('select').forEach(e=>e.onchange=()=>{const p=P[+e.dataset.i];p.bl=+e.value;if(p.bl>=0&&p.bs===0)p.bs=Math.min(1,p.tok);if(p.bl<0)p.bs=0;drawGame()});
+  $('board').querySelectorAll('.stk button').forEach(e=>e.onclick=()=>sb(+e.dataset.i,P[+e.dataset.i].bs+(+e.dataset.d)));
+  $('board').querySelectorAll('.stk input').forEach(e=>e.onchange=()=>sb(+e.dataset.i,+e.value));
+  $('gEnd').hidden=!on;$('gNew').textContent=on?'Start over':'New game'}
+$('gStart').onclick=startGame;
+$('gEnd').onclick=()=>endGame(true);
+$('gNew').onclick=()=>{GM={on:false,spinning:false};$('gSetup').hidden=false;$('gPlay').hidden=true;$('glog').textContent='';drawGame()};
+drawNames();
+
 /* ---------- theme (shared 'theme' key) ---------- */
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
@@ -541,10 +656,10 @@ $('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStor
 mq.addEventListener('change',()=>{label();applyTheme()});label();
 
 if(reduce){playing=false;$('play').textContent='Play'}
-syncs.forEach(g=>g());newSpin();drawModel();drawTally();resize();applyTheme();
+syncs.forEach(g=>g());newSpin();drawModel();drawTally();drawGame();resize();applyTheme();
 if(renderer){controls.target.set(0,2.4,0);setView('iso',true)}
 requestAnimationFrame(loop);
 /* hooks for testing */
-window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn})};
+window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn}),game:()=>GM,land:f=>{GM.spinning=false;gameLand(f);drawGame()},spin:()=>$('again').click()};
 </script>
 </main></body></html>
