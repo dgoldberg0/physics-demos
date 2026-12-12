@@ -79,16 +79,16 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .dt.lo::after,.ddt.lo::after{top:-.28em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
-<p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics from torque and angular momentum up to the Lagrangian of a heavy top, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>.</p>
+<p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>: <a href="dreidel-dynamics.html#s1">Part I</a> in plain terms, <a href="dreidel-dynamics.html#s7">Part II</a> as full analytical dynamics.</p>
 
 <div class="card">
 <div class="eq eqA">
 <span class=nw><span class=fr><span><var>d</var><var class=vec>L</var></span><span><var>dt</var></span></span><span class=op>=</span><var class=vec>τ</var></span>
-<span class=nw><var>Ω</var><span class=op>≈</span><span class=fr><span><var>mgs</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span></span>
-<span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><var>mgs</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
+<span class=nw><var>Ω</var><span class=op>≈</span><span class=fr><span><var>Mgl</var></span><span><var>I</var><sub>3</sub><var>ω</var><sub>3</sub></span></span></span>
+<span class=nw><var>ω</var><sub>3</sub><span class=op>&gt;</span><var>ω</var><sub>c</sub><span class=op>=</span><span class=fr><span>2√<span class=rt><var>I</var><sub>1</sub><var>Mgl</var></span></span><span><var>I</var><sub>3</sub></span></span></span>
 </div>
 <div class="eq eqN" id="eqNum"></div>
-<p class="mut" style="font-size:.85rem;margin:6px 0 0;text-align:center"><var>s</var> is the distance from the center of mass down to the center of the rounded tip, <var>I</var><sub>3</sub> the moment of inertia about the symmetry axis and <var>I</var><sub>1</sub> about a perpendicular axis through the center of mass. <var>Ω</var> is the fast-top precession rate; <var>ω</var><sub>c</sub> is the spin needed for an upright dreidel to stay up on a frictionless floor.</p>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0;text-align:center"><var>l</var> is the distance from the center of mass down to the center of the rounded tip, <var>I</var><sub>3</sub> the moment of inertia about the symmetry axis and <var>I</var><sub>1</sub> about a perpendicular axis through the center of mass. <var>Ω</var> is the fast-top precession rate; <var>ω</var><sub>c</sub> is the spin needed for an upright dreidel to stay up on a frictionless floor.</p>
 </div>
 
 <div class="row">
@@ -98,6 +98,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <label><input type="checkbox" id="cTip" checked>Tip track on floor</label>
 <label><input type="checkbox" id="cF">Friction force at tip</label>
 <label><input type="checkbox" id="cFol" checked>Camera follows</label>
+<label><input type="checkbox" id="cBlur" checked>Motion blur</label>
 <label>Letters <select id="set"><option value="shin" selected>נ ג ה ש</option><option value="pe">נ ג ה פ (Israel)</option></select></label>
 <button id="layout" type="button" aria-pressed="true">Side by side</button>
 </div>
@@ -123,7 +124,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <span><span class="key" style="border-color:var(--tr)"></span> axis direction, last 1.5 s</span>
 <span><span class="key" style="border-color:var(--f);border-top-style:dotted"></span> tilt where the body touches the floor</span>
 </div>
-<p class="mut" style="font-size:.85rem;margin:6px 0 0">Distance from the center is the tilt <var>θ</var>; going around is precession. Wavy, looped or cusped paths are nutation.</p>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">Distance from the center is the tilt <var>θ</var>; going around is precession. Wavy, looped or cusped paths are nutation. The scale reaches 45°, and switches to 90° once the dreidel leans past 45°; a dreidel lying on a face has its axis horizontal, <var>θ</var> = 90°.</p>
 </div>
 </div>
 
@@ -135,7 +136,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="row"><button id="play" style="min-width:6em">Pause</button><button id="again">Spin again</button>
 <label>Speed <select id="spd"><option value="0.05">1/20</option><option value="0.1">1/10</option><option value="0.25" selected>1/4 (slow motion)</option><option value="0.5">1/2</option><option value="1">real time</option><option value="2">2×</option></select></label>
 <span id="status" aria-live="polite"></span></div>
-<p class="mut" style="font-size:.85rem;margin:6px 0 0">At real time a dreidel turns 20 to 60 times a second, faster than the screen refreshes, so the letters can seem to stand still or turn backward (the wagon-wheel effect). Slow motion avoids that.</p>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">A dreidel turns 20 to 60 times a second, faster than a screen refreshes, so without help the letters seem to jump, stand still or turn backward (the wagon-wheel effect, the same as with car wheels in films). Motion blur averages several moments into each frame, as a camera with a slower shutter would. Slow motion shows the letters clearly.</p>
 
 <div class="ctrls">
 <div class="card f" id="cW"></div>
@@ -372,9 +373,10 @@ function markView(){document.querySelectorAll('#views button').forEach(b=>b.setA
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 
 /* place everything in the scene from the current state */
+function bodyPose(){const X=sim.S,R=new THREE.Matrix4(),q=new THREE.Quaternion(X[7],X[8],X[9],X[6]);R.makeRotationFromQuaternion(q);R.setPosition(100*X[0],100*X[1],100*X[2]);
+  return new THREE.Matrix4().multiplyMatrices(C,R)}
 function place3D(){if(!renderer)return;const o=lastObs,B=sim.B,X=sim.S;
-  const R=new THREE.Matrix4(),q=new THREE.Quaternion(X[7],X[8],X[9],X[6]);R.makeRotationFromQuaternion(q);R.setPosition(100*X[0],100*X[1],100*X[2]);
-  body.matrix.multiplyMatrices(C,R);
+  body.matrix.copy(bodyPose());
   const G=P3(X[0],X[1],X[2]),e3=P3(o.e3[0],o.e3[1],o.e3[2]).multiplyScalar(.01);
   shadow.position.set(G.x,.01,G.z);const sz=6+G.y*.6;shadow.scale.set(sz,sz,1);
   const tip=P3(o.tip[0],o.tip[1],0);
@@ -443,9 +445,9 @@ function drawTime(svgId,qk,legId,titleId){const svg=$(svgId),q=Q[qk],W=Math.max(
 function edgeAng(){const B=sim.B,f=(rad)=>{/* axis tilt where the point (rad, p) touches the floor, tip sphere radius r centred at zT */
   for(let th=0;th<PI/2;th+=1e-4){const zP=(B.p-B.zT)*Math.cos(th)-rad*Math.sin(th)+B.rTip;if(zP<=0)return th/D2R}return 90};return[f(B.a/Math.SQRT2),f(B.a/2)]}
 function critW(){const B=sim.B,mgs=B.M*G0*B.s;return[2*Math.sqrt(B.I1*mgs)/B.I3/TAU,2*Math.sqrt((B.I1+B.M*B.s*B.s)*mgs)/B.I3/TAU]}
-function drawPolar(){const svg=$('polar'),W=Math.min(380,Math.max(240,svg.clientWidth||300)),c=W/2,Rm=W/2-22,TM=45,rr=t=>Rm*Math.min(t,TM)/TM;
+function drawPolar(){const svg=$('polar'),W=Math.min(380,Math.max(240,svg.clientWidth||300)),c=W/2,Rm=W/2-22;let mx=0;for(let j=Math.max(0,hn-750);j<hn;j++)mx=Math.max(mx,H[j*NF+1]);const TM=mx>44?90:45,rr=t=>Rm*Math.min(t,TM)/TM;
   svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.style.maxWidth=W+'px';svg.style.margin='0 auto';svg.innerHTML='';
-  for(const t of [10,20,30,40]){el(svg,'circle',{cx:c,cy:c,r:rr(t),fill:'none',class:'g'});el(svg,'text',{x:c+4,y:c-rr(t)-3},t+'°')}
+  for(const t of (TM>45?[30,60,90]:[10,20,30,40])){el(svg,'circle',{cx:c,cy:c,r:rr(t),fill:'none',class:'g'});el(svg,'text',{x:c+4,y:c-rr(t)-3},t+'°')}
   el(svg,'line',{x1:c-Rm,x2:c+Rm,y1:c,y2:c,class:'g'});el(svg,'line',{x1:c,x2:c,y1:c-Rm,y2:c+Rm,class:'g'});
   const [a1,a2]=edgeAng();el(svg,'circle',{cx:c,cy:c,r:rr(a1),fill:'none',stroke:css('--f'),'stroke-dasharray':'2 3','stroke-width':1.5});
   el(svg,'circle',{cx:c,cy:c,r:rr(a2),fill:'none',stroke:css('--f'),'stroke-dasharray':'2 3','stroke-width':1.5});
@@ -456,16 +458,16 @@ function drawPolar(){const svg=$('polar'),W=Math.min(380,Math.max(240,svg.client
   el(svg,'path',{d,fill:'none',stroke:css('--tr'),'stroke-width':1.6,'stroke-linejoin':'round'});
   const o=lastObs,h=Math.hypot(o.e3[0],o.e3[1])||1,r=rr(o.th/D2R);el(svg,'circle',{cx:c+r*o.e3[0]/h,cy:c-r*o.e3[1]/h,r:5,fill:css('--tr')})}
 function drawText(){const o=lastObs,B=sim.B,[wc,wp]=critW(),gy=B.M*G0*B.s/(B.I3*Math.abs(o.w3));
-  $('eqNum').innerHTML=`<span class=nw><var>m</var><span class=op>=</span>${sig(B.M*1000)} g,&ensp;<var>s</var><span class=op>=</span>${sig(B.s*100)} cm</span><span class=nw><var>I</var><sub>1</sub><span class=op>=</span>${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m²,&ensp;<var>I</var><sub>3</sub><span class=op>=</span>${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m²</span><span class=nw><var>ω</var><sub>c</sub><span class=op>=</span>${sig(wc)} rev/s</span>`;
+  $('eqNum').innerHTML=`<span class=nw><var>M</var><span class=op>=</span>${sig(B.M*1000)} g,&ensp;<var>l</var><span class=op>=</span>${sig(B.s*100)} cm</span><span class=nw><var>I</var><sub>1</sub><span class=op>=</span>${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m²,&ensp;<var>I</var><sub>3</sub><span class=op>=</span>${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m²</span><span class=nw><var>ω</var><sub>c</sub><span class=op>=</span>${sig(wc)} rev/s</span>`;
   const tipState=o.nC===0?'in the air':!o.tipOn?(o.nC>=3?'lying on a face':'body on the floor'):o.nC>1?'tip and body on the floor':o.slip<1e-3?'rolling':'sliding';
   const items=[['Time <var>t</var>',sig(o.t,3)+' s'],['Spin rate <var>ω</var><sub>3</sub>',sig(o.w3/TAU)+' rev/s'],['Tilt <var>θ</var>',sig(o.th/D2R)+'°'],
-   ['Precession rate now <var><span class="dt lo">φ</span></var>',o.th>.02&&!done?sig(o.phidot)+' rad/s':'–'],['Fast-top estimate <var>mgs</var>/<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>',o.tipOn&&Math.abs(o.w3)>1?sig(gy)+' rad/s':'–'],
-   ['Tip contact',tipState],['Slip speed at tip',o.tipOn?sig(o.slip*1000)+' mm/s':'–'],['Normal force <var>F</var><sub>N</sub>',sig(o.Ntot)+' N'],['Weight <var>mg</var>',sig(B.M*G0)+' N'],
+   ['Precession rate now <var><span class="dt lo">φ</span></var>',o.th>.02&&!done?sig(o.phidot)+' rad/s':'–'],['Fast-top estimate <var>Mgl</var>/<var>I</var><sub>3</sub><var>ω</var><sub>3</sub>',o.tipOn&&Math.abs(o.w3)>1?sig(gy)+' rad/s':'–'],
+   ['Tip contact',tipState],['Slip speed at tip',o.tipOn?sig(o.slip*1000)+' mm/s':'–'],['Normal force <var>F</var><sub>N</sub>',sig(o.Ntot)+' N'],['Weight <var>Mg</var>',sig(B.M*G0)+' N'],
    ['Kinetic energy',sig(o.KE*1000)+' mJ'],['Potential energy',sig(o.PE*1000)+' mJ'],
    ['<var>ω</var><sub>c</sub>, frictionless floor',sig(wc)+' rev/s'],['<var>ω</var><sub>c</sub>, tip held in place',sig(wp)+' rev/s'],['Body first hit the floor',fellAt===null?'not yet':'at '+sig(fellAt)+' s']];
   $('stats').innerHTML=items.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
   $('status').textContent=done?'Finished':playing?'Spinning':'Paused'}
-function drawModel(){const B=sim.B;$('mdl').innerHTML=`The dreidel is solid wood (density 700 kg/m³): a ${sig(B.a*100)} cm cube, a square pyramid ${sig(B.p*100)} cm tall below it ending in a ball-shaped tip of radius <var>r</var>, and a handle ${sig(2*B.rs*100,2)} cm across and ${sig(B.Ls*100)} cm long. Mass <var>m</var> = ${sig(B.M*1000)} g, center of mass ${sig(B.zG*100)} cm above the pyramid point, <var>s</var> = ${sig(B.s*100)} cm, <var>I</var><sub>1</sub> = ${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m², <var>I</var><sub>3</sub> = ${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m². Its fourfold symmetry makes the two moments of inertia across the axis equal, so it is a symmetric top even though it is square.`}
+function drawModel(){const B=sim.B;$('mdl').innerHTML=`The dreidel is solid wood (density 700 kg/m³): a ${sig(B.a*100)} cm cube, a square pyramid ${sig(B.p*100)} cm tall below it ending in a ball-shaped tip of radius <var>r</var>, and a handle ${sig(2*B.rs*100,2)} cm across and ${sig(B.Ls*100)} cm long. Mass <var>M</var> = ${sig(B.M*1000)} g, center of mass ${sig(B.zG*100)} cm above the pyramid point, <var>l</var> = ${sig(B.s*100)} cm, <var>I</var><sub>1</sub> = ${sig(B.I1*1e7)} × 10<sup>−7</sup> kg·m², <var>I</var><sub>3</sub> = ${sig(B.I3*1e7)} × 10<sup>−7</sup> kg·m². Its fourfold symmetry makes the two moments of inertia across the axis equal, so it is a symmetric top even though it is square.`}
 let gDue=0;
 function drawAll(force){const now=performance.now();if(force||now>gDue){gDue=now+120;drawTime('gfA',$('gA').value,'lA','tA');drawTime('gfB',$('gB').value,'lB','tB');drawPolar();drawText()}}
 
@@ -499,15 +501,33 @@ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'P
 $('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);resize();drawAll(true)};
 
 /* ---------- sizing and animation loop ---------- */
-let dirty=true;
+/* Motion blur: a dreidel turns tens of times a second, so one picture per screen refresh
+   strobes (the wagon-wheel effect). When the body turns more than about 20 degrees between
+   frames, the frame is the average of several pictures taken at evenly spaced moments. */
+let dirty=true,poses=[];
+let rtOne=null,rtAcc=null,quadS=null,quadC=null,qAdd=null,qShow=null;
+if(renderer){const o={type:THREE.HalfFloatType};rtOne=new THREE.WebGLRenderTarget(4,4,{...o,samples:4});rtAcc=new THREE.WebGLRenderTarget(4,4,o);
+  quadS=new THREE.Scene();quadC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  qAdd=new THREE.MeshBasicMaterial({map:rtOne.texture,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false});
+  qShow=new THREE.MeshBasicMaterial({map:rtAcc.texture,depthTest:false,depthWrite:false});
+  quadS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),qAdd))}
+function render(){if(poses.length<2||!$('cBlur').checked){renderer.render(scene,camera);return}
+  const K=poses.length,keep=body.matrix.clone(),m=quadS.children[0];
+  renderer.setRenderTarget(rtAcc);renderer.setClearColor(0x000000,0);renderer.clear();
+  for(let k=0;k<K;k++){body.matrix.copy(poses[k]);renderer.setRenderTarget(rtOne);renderer.render(scene,camera);
+    m.material=qAdd;qAdd.opacity=1/K;renderer.setRenderTarget(rtAcc);renderer.autoClear=false;renderer.render(quadS,quadC);renderer.autoClear=true}
+  body.matrix.copy(keep);m.material=qShow;renderer.setRenderTarget(null);renderer.render(quadS,quadC)}
 function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(clamp(w*(w<560?.95:.7),280,Math.max(300,Math.min(620,innerHeight*.62))));
-  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.1?46:36;camera.updateProjectionMatrix();dirty=true}
+  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.1?46:36;camera.updateProjectionMatrix();
+  const pr=renderer.getPixelRatio();rtOne.setSize(w*pr,h*pr);rtAcc.setSize(w*pr,h*pr);dirty=true}
 addEventListener('resize',()=>{resize();drawAll(true)});
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(playing&&!done){advance(dt*speed);dirty=true;drawAll(false)}
+  if(playing&&!done){const T=dt*speed,ang=Math.hypot(...lastObs.w)*T,K=renderer&&$('cBlur').checked&&ang>.35?Math.min(16,Math.ceil(ang/.12)):1;
+    poses=[];for(let k=0;k<K&&!done;k++){advance(T/K);if(K>1&&renderer)poses.push(bodyPose())}
+    dirty=true;drawAll(false)}else if(!playing||done)poses=[];
   if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;camera.position.lerpVectors(camAnim.from,camAnim.to,e);if(u>=1)camAnim=null;dirty=true}
   const moved=controls?controls.update():false;
-  if(renderer&&(dirty||moved)){place3D();renderer.render(scene,camera);dirty=false}
+  if(renderer&&(dirty||moved)){place3D();render();dirty=false}
   requestAnimationFrame(loop)}
 
 /* ---------- theme (shared 'theme' key) ---------- */
