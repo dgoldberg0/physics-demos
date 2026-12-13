@@ -76,6 +76,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 #bar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;margin-top:6px;border-bottom:1px solid var(--line)}
 #again{font-weight:700;padding:9px 14px;background:var(--acc);color:#fff;border-color:var(--acc);min-width:7.5em}
 #again:disabled{opacity:.55;cursor:default}
+#slap{font-weight:700;padding:9px 14px;background:var(--f);color:#fff;border-color:var(--f)}
 #tally{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-variant-numeric:tabular-nums}
 #tally>span{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
 #tally .he{font-size:1.25em;margin-right:.3em}
@@ -107,7 +108,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap;align-items:flex-start"><h1 style="flex:1;min-width:0">Spinning dreidel: precession, nutation and toppling</h1><button id="theme" type="button"></button></div>
 <p class="mut" style="margin-top:4px">A wooden dreidel spins on a table. Gravity pulls down at the center of mass while the floor pushes up and rubs sideways at the rounded tip, so the spin axis precesses, nods (nutation), can stand up straight (sleep), and eventually wobbles, topples and lands with one letter facing up. The motion here comes from solving Newton's laws for a rigid body; nothing is scripted. For the physics, read <a href="dreidel-dynamics.html">The physics of a spinning dreidel</a>: <a href="dreidel-dynamics.html#s1">Part I</a> in plain terms, <a href="dreidel-dynamics.html#s7">Part II</a> as full analytical dynamics.</p>
 
-<div id="bar"><button id="again" type="button">Spin again</button><span id="tally" aria-label="Letters this session"></span><span id="gmsg" aria-live="polite"></span></div>
+<div id="bar"><button id="again" type="button">Spin again</button><button id="slap" type="button" hidden>Slap it down</button><span id="tally" aria-label="Letters this session"></span><span id="gmsg" aria-live="polite"></span></div>
 
 <div class="card">
 <div class="eq eqA">
@@ -134,7 +135,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 
 <details class="card" id="game"><summary><h2>Dreidel game for 2 to 8 players</h2></summary>
 <div id="gSetup">
-<p class="mut" style="font-size:.9rem;margin:8px 0 0">Pass one phone, tablet or computer around. Everyone starts with the same number of tokens (nuts, chocolate coins or pretend ones; no money) and puts one in the pot. On your turn press Spin. The letter facing up decides: <span class=he>נ</span> nun, nothing; <span class=he>ג</span> gimel, take the whole pot; <span class=he>ה</span> hei, take half the pot (rounded up); <span class=he>ש</span> shin (<span class=he>פ</span> pe in Israel), put one in. Whenever the pot is empty, everyone puts one in. A player who has to pay with no tokens left is out. The last player with tokens wins, or press End game and the most tokens wins.</p>
+<p class="mut" style="font-size:.9rem;margin:8px 0 0">Pass one phone, tablet or computer around. Everyone starts with the same number of tokens (nuts, chocolate coins or pretend ones; no money) and puts one in the pot. On your turn press Spin. While it spins you may press Slap it down to knock it over instead of waiting for it to fall. The letter facing up decides: <span class=he>נ</span> nun, nothing; <span class=he>ג</span> gimel, take the whole pot; <span class=he>ה</span> hei, take half the pot (rounded up); <span class=he>ש</span> shin (<span class=he>פ</span> pe in Israel), put one in. Whenever the pot is empty, everyone puts one in. A player who has to pay with no tokens left is out. The last player with tokens wins, or press End game and the most tokens wins.</p>
 <div class="ctrls"><div class="card f" id="cNP"></div><div class="card f" id="cTok"></div></div>
 <div class="names" id="names"></div>
 <div class="row"><label><input type="checkbox" id="cBet">Side bets on the letter (optional)</label><button id="gStart" type="button">Start game</button></div>
@@ -197,6 +198,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <p id="mdl"></p>
 <p>Forces: gravity (<var>g</var> = 9.81 m/s²) at the center of mass; at each point touching the floor (the spherical tip and the corners of the body and handle), a stiff spring and damper for the normal force <var>F</var><sub>N</sub> and Coulomb friction of size <var>μF</var><sub>N</sub> opposing sliding. Friction is smoothed below a slip speed of 0.5 mm/s so that rolling without slipping can be represented; below about 1 mm/s the tip is reported as rolling. The tip also feels a small spin-friction torque <var>μF</var><sub>N</sub> × 0.1 mm from its flattened contact patch, and air drag gives a torque 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var>|<var>ω</var>| (a rough estimate for this size, not a measurement). The floor is flat, rigid apart from a 0.03 mm springy contact, and the same everywhere.</p>
 <p>Method: Newton's second law for the center of mass and <var>d</var><var class=vec>L</var>/<var>dt</var> = <var class=vec>τ</var> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
+<p>Slap it down gives the side of the body a sudden push (an impulse of 3.5 to 4.5 × 10<sup>−3</sup> N·s) at a point on the axis 1.5 cm above the center of mass, aimed 45° below horizontal in a random direction. That changes the velocity of the center of mass by the impulse divided by <var>M</var> and the angular momentum by the lever arm crossed with the impulse; the dreidel then falls under the same physics as before.</p>
 <p style="margin:0">Not included: wobble of the table, bouncing of a hollow plastic dreidel, uneven mass, wear of the tip, air drag on the sideways motion. Real dreidels differ in shape and mass, so treat spin times and which letter comes up as illustrations.</p>
 </div>
 
@@ -324,9 +326,9 @@ function newSpin(gameSpin){
   if(GM.on&&GM.spinning&&!gameSpin){GM.spinning=false;GM.msg='Settings changed, so that spin did not count. '+esc(GM.players[GM.cur].name)+', spin again.';drawGame()}
   const rnd=gameSpin||$('cRnd').checked;
   sim=makeSim({rTip:S.r/1000,mu:S.mu,air:$('cAir').checked,th0:S.th*D2R,w0:TAU*S.w,az:rnd?Math.random()*TAU:-PI/2,psi0:rnd?Math.random()*TAU:PI/4});
-  H=new Float32Array(HMAX*NF);hn=0;nextH=0;fellAt=null;done=false;restT=0;
+  H=new Float32Array(HMAX*NF);hn=0;nextH=0;fellAt=null;done=false;restT=0;slapped=false;
   L0=Math.max(1e-9,sim.B.I3*TAU*Math.max(S.w,5));
-  record();buildBody();lastObs=observe(sim);$('badge').hidden=true;drawAll(true)}
+  record();buildBody();lastObs=observe(sim);$('badge').hidden=true;drawSlap();drawAll(true)}
 function record(){const o=observe(sim);lastObs=o;if(hn>=HMAX)return;const i=hn*NF;
   H[i]=o.t;H[i+1]=o.th/D2R;H[i+2]=o.w3/TAU;H[i+3]=o.phidot;H[i+4]=o.tipOn?o.slip*1000:NaN;H[i+5]=o.Ntot;H[i+6]=o.KE*1000;H[i+7]=o.PE*1000;
   H[i+8]=o.G[0];H[i+9]=o.G[1];H[i+10]=o.G[2];H[i+11]=o.e3[0];H[i+12]=o.e3[1];H[i+13]=o.e3[2];hn++;
@@ -340,7 +342,16 @@ function advance(T){const t1=sim.t+T,t0=performance.now();
       if(sim.t>120)finish();
       if(performance.now()-t0>30)return false}}
   return true}
-function finish(){done=true;const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
+/* slap: a sudden push (impulse) on the side of the body, 1.5 cm above G along the axis,
+   aimed 45 degrees downward in a random horizontal direction */
+let slapped=false;
+function slap(){if(done)return;const X=sim.S,o=observe(sim),e3=o.e3,d=.015,J=(3.5+Math.random())*1e-3/Math.SQRT2,az=Math.random()*TAU;
+  const r=[e3[0]*d,e3[1]*d,e3[2]*d],Jv=[J*Math.cos(az),J*Math.sin(az),-J];
+  for(let i=0;i<3;i++)X[3+i]+=Jv[i]/sim.B.M;
+  X[10]+=r[1]*Jv[2]-r[2]*Jv[1];X[11]+=r[2]*Jv[0]-r[0]*Jv[2];X[12]+=r[0]*Jv[1]-r[1]*Jv[0];
+  slapped=true;restT=0;lastObs=observe(sim);dirty=true;drawSlap()}
+function drawSlap(){$('slap').hidden=done||slapped}
+function finish(){done=true;drawSlap();const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
   const up=o.faceUp>.9;lastFace=up?o.face:null;
   if(up){tally[o.face]=(tally[o.face]||0)+1;$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
   else $('badge').textContent='Came to rest without a face up';
@@ -641,6 +652,7 @@ function drawGame(){const b=$('again');
   $('board').querySelectorAll('.stk input').forEach(e=>e.onchange=()=>sb(+e.dataset.i,+e.value));
   $('gEnd').hidden=!on;$('gNew').textContent=on?'Start over':'New game'}
 $('gStart').onclick=startGame;
+$('slap').onclick=()=>{if(done||slapped)return;slap();if(GM.on&&GM.spinning){GM.msg=`${esc(GM.players[GM.cur].name)} slapped it down!`;drawGame()}if(!playing){playing=true;$('play').textContent='Pause';last=performance.now()}};
 $('gEnd').onclick=()=>endGame(true);
 $('gNew').onclick=()=>{GM={on:false,spinning:false};$('gSetup').hidden=false;$('gPlay').hidden=true;$('glog').textContent='';drawGame()};
 drawNames();
@@ -660,6 +672,6 @@ syncs.forEach(g=>g());newSpin();drawModel();drawTally();drawGame();resize();appl
 if(renderer){controls.target.set(0,2.4,0);setView('iso',true)}
 requestAnimationFrame(loop);
 /* hooks for testing */
-window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn}),game:()=>GM,land:f=>{GM.spinning=false;gameLand(f);drawGame()},spin:()=>$('again').click()};
+window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn}),game:()=>GM,slap:()=>$('slap').click(),land:f=>{GM.spinning=false;gameLand(f);drawGame()},spin:()=>$('again').click()};
 </script>
 </main></body></html>
