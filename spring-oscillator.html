@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mass on a Spring: Damping and Resonance</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Interactive simulation of a mass on a spring: simple harmonic motion, damping in different fluids (vacuum, air, water, oil, honey) from undamped through critically damped to overdamped, linear or quadratic drag, and a sinusoidal driving force with a resonance curve. Graphs of position, velocity and acceleration versus time, energy, and phase space. Drag the mass to set the start and flick it to give it a push.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--a:#1f6fd1;--b:#c2417a;--acc:#1a8a47;--r:#c8331f;--p:#7a4cc2;--on:#1d1d22;--onink:#fff;--steel:#5a5f6b;--mass:#d98f00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--acc:#52c77e;--r:#f2765f;--p:#b48ef5;--on:#eeeef2;--onink:#141418;--steel:#a9aebb;--mass:#f2ac1e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--a:#6aaaf5;--b:#f07aae;--acc:#52c77e;--r:#f2765f;--p:#b48ef5;--on:#eeeef2;--onink:#141418;--steel:#a9aebb;--mass:#f2ac1e;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+/* graphs side by side when there is room (tablets and up), stacked on phones */
+#layout{display:none}
+@media (min-width:720px){
+ #layout{display:inline-block}
+ main{max-width:1400px}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s m" "c m" "e p" "r r";gap:0 10px;align-items:start}
+ body:not(.stack) .resIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+ .gS{grid-area:s}.gC{grid-area:c}.gM{grid-area:m}.gE{grid-area:e}.gP{grid-area:p}.gR{grid-area:r}}
+@media (hover:none){.keys{display:none}}
+svg{display:block;width:100%;height:auto}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
+svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font-family:'STIX Two Text','STIX Two Math','Times New Roman',serif;font-style:italic;font-size:15px}
+svg .msg{fill:var(--ink);font-size:14px}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
+sup{font-size:.72em;line-height:0}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;text-align:center;line-height:1.9}
+.eq var{font-size:1em}
+#eqSym{font-size:clamp(1.25rem,4.6vw,1.75rem)}
+#eqNum{font-size:clamp(.95rem,3.3vw,1.15rem);margin-top:4px}
+#eqSol{font-size:clamp(.95rem,3.3vw,1.15rem);margin-top:4px}
+.eq .u{font-size:.85em}
+.nw{white-space:nowrap}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;line-height:1.1;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.rt{border-top:1px solid currentColor;padding:0 .1em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
+.stats div>span.l{display:block;line-height:1.6}
+.stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 10px}
+.f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
+.f select{padding:4px 6px;min-width:0}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{padding:4px 10px;font-size:.92rem}
+.key{display:inline-block;width:20px;border-top:3px solid}
+.key.d{border-top-style:dashed}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+.leg{font-size:.9rem;margin-top:4px;gap:4px 14px}
+[hidden]{display:none!important}
+body:not(.calc) .calcOnly{display:none!important}
+body.calc .introOnly{display:none!important}
+#read{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;min-width:7em}
+#scene .massHit{cursor:grab;touch-action:none}
+#scene.dragging .massHit{cursor:grabbing}
+.note{font-size:.85rem;margin-top:6px}
+.notes li{margin-bottom:6px}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0"><h1>Mass on a spring: damping and resonance</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin-top:4px">A block hangs from a spring inside a tank of fluid. With no fluid it oscillates forever (simple harmonic motion). Thicker fluids damp the motion more, all the way past critical damping. Add a driving force to explore resonance. <b style="color:var(--ink)">Drag the block</b> to choose where it starts; flick it as you let go to give it a push.</p>
+
+<div class="row" style="margin-top:0"><span class="mut">Level of detail</span>
+<span class="seg" role="group" aria-label="Level of detail"><button type="button" id="lvI" aria-pressed="true">Intro (algebra)</button><button type="button" id="lvC" aria-pressed="false">Calculus</button></span></div>
+
+<div class="card">
+<div class="eq" id="eqSym"></div>
+<div class="eq" id="eqNum"></div>
+<div class="eq calcOnly" id="eqSol"></div>
+</div>
+
+<div class="row">
+<label><input type="checkbox" id="cX" checked>Position <var>x</var></label>
+<label><input type="checkbox" id="cV">Velocity <var>v</var></label>
+<label><input type="checkbox" id="cA">Acceleration <var>a</var></label>
+<label><input type="checkbox" id="cEnv">Exponential envelope</label>
+<label><input type="checkbox" id="cEn" checked>Energy</label>
+<label><input type="checkbox" id="cPh">Phase space</label>
+<label><input type="checkbox" id="cRes" checked>Resonance curve</label>
+<label><input type="checkbox" id="cCmp">Compare fluids</label>
+<label><input type="checkbox" id="cF" checked>Force arrows</label>
+<label><input type="checkbox" id="cFlick" checked>Flick to push</label>
+<button id="layout" type="button" aria-pressed="true">Graphs side by side</button>
+</div>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Positive <var>x</var> is <span id="upDir">up</span>, measured from the equilibrium position. With "Flick to push" on, the block leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses.</span></p>
+
+<div id="graphs">
+<div class="card gS"><h2 id="sceneTitle">The oscillator</h2>
+<svg id="scene" role="img" aria-label="Block on a spring in a tank of fluid. Drag the block to set its starting position."></svg>
+<div class="row mut leg" id="legF"><span><span class="arr" style="color:var(--a)">→</span> <span id="legSp">spring + gravity</span> (−<var>kx</var>)</span><span><span class="arr" style="color:var(--r)">→</span> fluid drag</span><span id="legDr"><span class="arr" style="color:var(--p)">→</span> driving force</span><span><span class="key" style="border-color:var(--w)"></span> starting position <var>x</var><sub>0</sub></span></div>
+<div class="mut note" id="legFs"></div>
+</div>
+
+<div class="row gC"><button id="play" style="min-width:6em">Play</button>
+<button id="t0">Restart</button><span id="read"></span>
+<label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option></select></label></div>
+
+<div class="card gM" id="motCard"><h2>Motion versus time</h2>
+<svg id="gx" role="img" aria-label="Position versus time"></svg>
+<div class="row mut leg" id="legEnv"><span><span class="key d" style="border-color:var(--mut)"></span> envelope ±<var>A</var>e<sup>−<var>γt</var></sup>, drawn ahead of time</span></div>
+<div class="mut note" id="envNote"></div>
+<svg id="gv" role="img" aria-label="Velocity versus time"></svg>
+<svg id="ga" role="img" aria-label="Acceleration versus time"></svg>
+<div class="mut note" id="motNote" hidden>Turn on a graph with the checkboxes above.</div>
+</div>
+
+<div class="card gE" id="enCard"><h2>Energy versus time</h2>
+<svg id="ge" role="img" aria-label="Energy versus time"></svg>
+<div class="row mut leg"><span><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></span><span><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></span><span><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></span><span><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</span><span id="legW"><span class="key d" style="border-color:var(--p)"></span> work done by the drive</span></div>
+<div class="mut note"><var>U</var> = ½<var>kx</var>² combines spring and gravitational potential energy, measured from equilibrium.</div>
+</div>
+
+<div class="card gP" id="phCard"><h2>Phase space: <var>v</var> versus <var>x</var></h2>
+<svg id="gp" role="img" aria-label="Velocity versus position"></svg>
+<div class="mut note">The trail shows the last 10.0 s. Undamped motion traces a closed ellipse; damping makes it spiral in toward the origin.</div>
+</div>
+
+<div class="card gR" id="resCard"><h2>Resonance: steady-state response versus drive frequency</h2>
+<div class="resIn"><svg id="gra" role="img" aria-label="Steady-state amplitude versus drive angular frequency"></svg>
+<svg id="grp" role="img" aria-label="Phase lag versus drive angular frequency"></svg></div>
+<div class="row mut leg"><span><span class="key" style="border-color:var(--w)"></span> this fluid</span><span><span class="dot" style="background:var(--w)"></span> current drive <var>ω</var></span><span><span class="dot" style="border:2px solid var(--ink);box-sizing:border-box"></span> amplitude the simulation shows now (last drive period)</span><span><span class="key d" style="border-color:var(--mut)"></span> <var>ω</var><sub>0</sub></span><span id="legCmp">thin lines: the fluid presets, in their tank colors</span></div>
+<div class="mut note" id="resNote"></div>
+</div>
+</div>
+
+<div class="ctrls">
+<div class="card f" id="cM"></div>
+<div class="card f" id="cK"></div>
+<div class="card f" id="cG"></div>
+<div class="card f" id="cX0"></div>
+<div class="card f" id="cV0"></div>
+<div class="card f" id="cB"></div>
+<div class="card f" id="cF0"></div>
+<div class="card f" id="cW"></div>
+</div>
+<div class="row"><button id="reset">Default values</button></div>
+<div class="card"><h2>Values</h2><div class="stats" id="stats"></div></div>
+
+<div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<ul class="notes" style="margin:0;padding-left:1.2em">
+<li>Ideal massless spring that obeys Hooke's law, <var>F</var> = −<var>kx</var>, at every stretch. The block is a point mass that stays fully under the fluid.</li>
+<li>Gravity only moves the equilibrium position down by <var>mg</var>/<var>k</var>; it does not change the period or the damping. Set <var>g</var> = 0 or choose "horizontal" for a spring on a frictionless surface.</li>
+<li>Linear drag, <var>F</var><sub>drag</sub> = −<var>bv</var>, is the textbook model and fits slow motion in a viscous fluid. Quadratic drag, <var>F</var><sub>drag</sub> = −<var>c</var><var>v</var>|<var>v</var>|, fits faster motion in thin fluids such as air and water.</li>
+<li>The fluid presets are illustrative values chosen to show each type of damping at the default mass and spring. They are not measured values for a real block. Buoyancy (another constant force, like gravity) and the extra fluid dragged along with the block are left out.</li>
+<li>The driving force <var>F</var><sub>0</sub> cos(<var>ωt</var>) pushes directly on the block.</li>
+<li>For quadratic drag the resonance curve is an approximation (one-frequency harmonic balance, which replaces <var>c</var><var>v</var>|<var>v</var>| by an equivalent <var>b</var> = 8<var>cωA</var>/(3π)). The simulation itself uses the full drag force.</li>
+<li>The motion is computed numerically (fourth-order Runge-Kutta with steps of 1 ms or less). Graph windows show <var>t</var> in pages of 10.0 s.</li>
+</ul>
+<div class="calcOnly" style="margin-top:10px"><h2 style="color:var(--ink)">Details for linear drag</h2>
+<ul class="notes" style="margin:0;padding-left:1.2em">
+<li>Divide by <var>m</var>: <span class=nw><var>x</var>″ + 2<var>γx</var>′ + <var>ω</var><sub>0</sub>²<var>x</var> = (<var>F</var><sub>0</sub>/<var>m</var>) cos <var>ωt</var></span>, with natural angular frequency <var>ω</var><sub>0</sub> = √<span class=rt><var>k</var>/<var>m</var></span>, damping rate <var>γ</var> = <var>b</var>/(2<var>m</var>) and damping ratio <var>ζ</var> = <var>γ</var>/<var>ω</var><sub>0</sub> = <var>b</var>/(2√<span class=rt><var>mk</var></span>). Some books write <var>β</var> for <var>γ</var>, or use <var>τ</var> = <var>m</var>/<var>b</var>.</li>
+<li>Underdamped (<var>ζ</var> &lt; 1): <var>x</var> = <var>A</var>e<sup>−<var>γt</var></sup> cos(<var>ω</var><sub>d</sub><var>t</var> + <var>φ</var>) with <var>ω</var><sub>d</sub> = √<span class=rt><var>ω</var><sub>0</sub>² − <var>γ</var>²</span>. The amplitude falls by a factor of e in a time 1/<var>γ</var>, and the energy in a time 1/(2<var>γ</var>).</li>
+<li>Critically damped (<var>ζ</var> = 1): <var>x</var> = (<var>C</var><sub>1</sub> + <var>C</var><sub>2</sub><var>t</var>)e<sup>−<var>γt</var></sup>. This returns to equilibrium fastest without oscillating; it crosses equilibrium at most once.</li>
+<li>Overdamped (<var>ζ</var> &gt; 1): <var>x</var> = <var>C</var><sub>1</sub>e<sup>−(<var>γ</var>−<var>β</var>)<var>t</var></sup> + <var>C</var><sub>2</sub>e<sup>−(<var>γ</var>+<var>β</var>)<var>t</var></sup> with <var>β</var> = √<span class=rt><var>γ</var>² − <var>ω</var><sub>0</sub>²</span>.</li>
+<li>Driven: after the start-up (transient) dies away, <var>x</var> = <var>A</var> cos(<var>ωt</var> − <var>δ</var>) with <span class=nw><var>A</var> = (<var>F</var><sub>0</sub>/<var>m</var>)/√<span class=rt>(<var>ω</var><sub>0</sub>² − <var>ω</var>²)² + (2<var>γω</var>)²</span></span> and tan <var>δ</var> = 2<var>γω</var>/(<var>ω</var><sub>0</sub>² − <var>ω</var>²). The amplitude peaks at <var>ω</var><sub>r</sub> = √<span class=rt><var>ω</var><sub>0</sub>² − 2<var>γ</var>²</span> when <var>ζ</var> &lt; 1/√2; the quality factor is <var>Q</var> = <var>ω</var><sub>0</sub>/(2<var>γ</var>).</li>
+</ul></div>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI;
+const TW=10,XLIM=.3,VLIM=3;
+/* illustrative fluids: b in kg/s (linear), c in kg/m (quadratic), tank tint and opacity */
+const FLUIDS=[
+ {name:'Vacuum',b:0,c:0,col:[128,128,128],al:0},
+ {name:'Air',b:.1,c:.2,col:[150,200,240],al:.16},
+ {name:'Water',b:.5,c:1,col:[40,130,230],al:.32},
+ {name:'Oil',b:2,c:4,col:[220,185,30],al:.45},
+ {name:'Honey',b:15,c:30,col:[205,120,15],al:.75}];
+const DEF={m:1,k:10,g:9.81,hor:false,x0:.2,v0:0,drag:'b',b:0,c:0,F0:0,w:Math.sqrt(10)};
+let S={...DEF},wMode='r',level='i',playing=false,last=0,dragging=null;
+let sim,hist,seg,wChange,sceneR,recDt,nextRec;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* three significant figures, no exponent notation */
+function sig(v,n=3){if(!Number.isFinite(v))return'∞';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+
+/*PHYS-START*/
+const w0=()=>Math.sqrt(S.k/S.m);
+const gam=()=>S.drag==='b'?S.b/(2*S.m):0;
+const zeta=()=>S.drag==='b'?S.b/(2*Math.sqrt(S.m*S.k)):NaN;
+const bCrit=()=>2*Math.sqrt(S.m*S.k);
+function force(t,x,v){const fd=S.drag==='b'?-S.b*v:-S.c*v*Math.abs(v);return{fs:-S.k*x,fd,fdr:S.F0*Math.cos(S.w*t)}}
+function deriv(t,y){const x=y[0],v=y[1],f=force(t,x,v),av=Math.abs(v);
+  return[v,(f.fs+f.fd+f.fdr)/S.m,S.drag==='b'?S.b*v*v:S.c*av*av*av,f.fdr*v]}
+/* y = [x, v, energy lost to drag, work done by drive]; one RK4 step of size h */
+function rk4(t,y,h){const k1=deriv(t,y),a=(k,s)=>y.map((q,i)=>q+s*k[i]);
+  const k2=deriv(t+h/2,a(k1,h/2)),k3=deriv(t+h/2,a(k2,h/2)),k4=deriv(t+h,a(k3,h));
+  return y.map((q,i)=>q+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+/* step size: at most 1 ms, 1/400 of the shortest period, and small enough for strong drag */
+function stepSize(v){const wm=Math.max(w0(),S.w),dr=S.drag==='b'?S.b:2*S.c*Math.max(Math.abs(v),VLIM);
+  return Math.min(1e-3,TAU/wm/400,dr>0?.3*S.m/dr:1)}
+/* steady-state amplitude and phase lag for drive frequency w */
+function steady(w,F0,drag,coef){const w0s=S.k/S.m,f=F0/S.m,D=w0s-w*w;
+  if(drag==='b'){const B=coef*w/S.m;return{A:f/Math.hypot(D,B),d:Math.atan2(B,D)}}
+  /* quadratic drag, harmonic balance: equivalent b = 8 c w A / (3 pi) */
+  const q=(8*coef*w*w/(3*PI*S.m))**2,D2=D*D;
+  const A2=q<1e-300?f*f/D2:2*f*f/(D2+Math.sqrt(D2*D2+4*q*f*f)),A=Math.sqrt(A2);
+  return{A,d:Math.atan2(8*coef*w*A/(3*PI)*w/S.m,D)}}
+/*PHYS-END*/
+
+function sample(){const{t,x,v,Wf,Wd}=sim,f=force(t,x,v),K=.5*S.m*v*v,U=.5*S.k*x*x;
+  return{t,x,v,a:(f.fs+f.fd+f.fdr)/S.m,K,U,E:K+U,Wf,Wd}}
+function restart(){sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
+  recDt=Math.min(.01,TAU/Math.max(w0(),S.w)/40);nextRec=recDt;sceneR=niceUp(Math.max(XLIM,Math.abs(S.x0))*1.15)}
+function advance(dt){let y=[sim.x,sim.v,sim.Wf,sim.Wd],t=sim.t;const end=t+dt;
+  while(t<end-1e-12){const h=Math.min(stepSize(y[1]),end-t);y=rk4(t,y,h);t+=h;
+    if(!Number.isFinite(y[0])){y=[0,0,y[2],y[3]]}
+    if(t>=nextRec-1e-12){sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};hist.push(sample());nextRec+=recDt;if(nextRec<t)nextRec=t+recDt}}
+  sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};
+  const p0=Math.floor(t/TW)*TW-TW;if(hist.length>4000&&hist[0].t<p0){let i=0;while(i<hist.length&&hist[i].t<p0)i++;hist=hist.slice(i)}
+  if(Math.abs(sim.x)>sceneR*.95)sceneR=niceUp(Math.abs(sim.x)*1.15)}
+/* any change of drag or drive: the envelope and the measured amplitude start again from now */
+const newSeg=()=>{seg={t:sim.t,x:sim.x,v:sim.v}};
+
+/* nice numbers for axis ranges */
+function niceUp(v){if(!(v>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;
+  for(const n of[1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(m<=n+1e-9)return n*e;return 10*e}
+function ticks(a,b,n){const span=b-a,raw=span/Math.max(1,n),e=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/e;
+  const st=(m<=1.4?1:m<=2.2?2:m<=3.5?2.5:m<=7?5:10)*e,out=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+st*1e-6;v+=st)out.push(Math.abs(v)<st*1e-6?0:v);
+  const dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9)+(Math.abs(st/e-2.5)<1e-9?1:0));return{out,dec}}
+const fmt=(v,d)=>v===0?'0':v.toFixed(d).replace('-','−');
+
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+let clipN=0;
+function frame(svg,o){
+  const W=Math.max(260,svg.clientWidth||600),H=o.H?o.H(W):clamp(Math.round(W*.42),190,300);
+  const l=58,r=14,tp=26,b=42,X=x=>l+(x-o.x0)/(o.x1-o.x0)*(W-l-r),Y=y=>tp+(o.y1-y)/(o.y1-o.y0)*(H-tp-b);
+  svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const id='clip'+(++clipN);el(el(svg,'defs',{}),'clipPath',{id}).appendChild(Object.assign(document.createElementNS(NS,'rect'),{}));
+  const cr=svg.querySelector('#'+id+' rect');cr.setAttribute('x',l);cr.setAttribute('y',tp);cr.setAttribute('width',W-l-r);cr.setAttribute('height',H-tp-b);
+  const xt=o.xt||ticks(o.x0,o.x1,Math.floor((W-l-r)/70)),yt=o.yt||ticks(o.y0,o.y1,Math.max(4,Math.floor((H-tp-b)/35)));
+  xt.out.forEach(x=>{el(svg,'line',{class:'g',x1:X(x),x2:X(x),y1:Y(o.y0),y2:Y(o.y1)});
+    el(svg,'text',{x:X(x),y:Y(o.y0)+18,'text-anchor':'middle'},o.xf?o.xf(x):fmt(x,xt.dec))});
+  yt.out.forEach(y=>{el(svg,'line',{class:y===0?'ax':'g',x1:X(o.x0),x2:X(o.x1),y1:Y(y),y2:Y(y)});
+    el(svg,'text',{x:X(o.x0)-6,y:Y(y)+4,'text-anchor':'end'},o.yf?o.yf(y):fmt(y,yt.dec))});
+  if(o.x0<0&&o.x1>0)el(svg,'line',{class:'ax',x1:X(0),x2:X(0),y1:Y(o.y0),y2:Y(o.y1)});
+  el(svg,'text',{x:(X(o.x0)+X(o.x1))/2,y:H-6,'text-anchor':'middle'}).innerHTML=o.xl;
+  el(svg,'text',{x:4,y:15}).innerHTML=o.yl;
+  const g=el(svg,'g',{'clip-path':`url(#${id})`});
+  return{X,Y,W,H,g,l,r,tp,b}}
+const IT=c=>`<tspan class="mi">${c}</tspan>`;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function path(pts){let d='';pts.forEach((p,i)=>{d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)});return d}
+
+/* ---------- the oscillator picture ---------- */
+function fluidTint(){const v=S.drag==='b'?S.b:S.c,key=S.drag;
+  if(v<=0)return null;const L=FLUIDS.map(f=>Math.log(f[key]||1e-9)),lv=Math.log(v);
+  let i=1;while(i<FLUIDS.length-1&&lv>L[i+1])i++;
+  let fA=FLUIDS[i],fB=FLUIDS[Math.min(i+1,FLUIDS.length-1)],s=i+1<FLUIDS.length?clamp((lv-L[i])/(L[i+1]-L[i]),0,1):1;
+  if(lv<L[1]){fA=FLUIDS[1];fB=FLUIDS[1];s=0}
+  if(i===FLUIDS.length-1){fA=fB=FLUIDS[i];s=0}
+  const c=fA.col.map((q,j)=>Math.round(q+(fB.col[j]-q)*s));let al=fA.al+(fB.al-fA.al)*s;
+  if(lv<L[1])al=fA.al*clamp(.4+.6*(lv-Math.log(.005))/(L[1]-Math.log(.005)),.4,1);
+  if(lv>L[FLUIDS.length-1])al=Math.min(.9,al+.05*(lv-L[FLUIDS.length-1]));
+  return`rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`}
+function fluidName(){const v=S.drag==='b'?S.b:S.c,f=FLUIDS.find(q=>Math.abs(q[S.drag]-v)<1e-9);return f?f.name:null}
+let geo=null;
+function drawScene(){
+  const svg=$('scene'),W=Math.max(260,svg.clientWidth||400),hor=S.hor,box=44,L0=50,R=sceneR,x=sim.x;
+  const steel=css('--steel'),mut=css('--mut'),ink=css('--ink');
+  let pxR,H,P,eq; /* P(along, across): along the spring axis from the anchor (px), across it */
+  if(!hor){pxR=Math.min(130,(W-40)/2.4);const top=26;eq=top+L0+pxR+box/2;H=Math.round(eq+pxR+box/2+24);const cx=W/2+20;P=(a,c)=>[cx+c,a]}
+  else{pxR=Math.min(130,(W-24-L0-box-18)/2);const left=22,cy=112;eq=left+L0+pxR+box/2;H=202;P=(a,c)=>[a,cy+c]}
+  const anc=hor?22:26,sgn=hor?1:-1,pos=xx=>eq+sgn*xx/R*pxR,mc=pos(x);
+  svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  /* tank or trough of fluid */
+  const tint=fluidTint(),fname=fluidName();
+  const tA0=anc+28,tA1=hor?W-8:H-8,tw=hor?72:86;
+  const corner=(a,c)=>P(a,c);
+  const t1=corner(tA0,-tw),t2=corner(tA1,hor?box/2:tw);
+  const rx=Math.min(t1[0],t2[0]),ry=Math.min(t1[1],t2[1]),rw=Math.abs(t2[0]-t1[0]),rh=Math.abs(t2[1]-t1[1]);
+  if(tint)el(svg,'rect',{x:rx,y:ry,width:rw,height:rh,fill:tint});
+  if(!hor){el(svg,'path',{d:`M${rx} ${ry-10}V${ry+rh}H${rx+rw}V${ry-10}`,fill:'none',stroke:mut,'stroke-width':2});
+    if(tint)el(svg,'line',{x1:rx,x2:rx+rw,y1:ry,y2:ry,stroke:tint.replace(/[\d.]+\)$/,'1)'),'stroke-width':2})}
+  else{el(svg,'path',{d:`M${rx} ${ry+rh}H${rx+rw}`,stroke:mut,'stroke-width':2.5});
+    for(let xx=rx;xx<rx+rw;xx+=12)el(svg,'line',{x1:xx,y1:ry+rh,x2:xx-7,y2:ry+rh+7,stroke:mut,'stroke-width':1});
+    if(tint)el(svg,'line',{x1:rx,x2:rx+rw,y1:ry,y2:ry,stroke:tint.replace(/[\d.]+\)$/,'1)'),'stroke-width':2})}
+  const lbl=fname||(tint?'Custom fluid':'Vacuum');
+  if(!hor)el(svg,'text',{x:rx+rw-6,y:ry+rh-8,'text-anchor':'end',style:'fill:var(--ink)'},lbl);
+  else el(svg,'text',{x:rx+rw-6,y:ry+16,'text-anchor':'end',style:'fill:var(--ink)'},lbl);
+  /* anchor: ceiling or wall with hatching */
+  const a1=P(anc,-48),a2=P(anc,48);el(svg,'line',{x1:a1[0],y1:a1[1],x2:a2[0],y2:a2[1],stroke:ink,'stroke-width':3});
+  for(let c=-48;c<=40;c+=10){const p=P(anc,c),q=P(anc-9,c+9);el(svg,'line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:mut,'stroke-width':1})}
+  /* ruler beside the tank: x from equilibrium */
+  const rc=hor?box/2+16:-tw-18,tk=ticks(-R,R,Math.max(2,Math.min(4,Math.floor(2*pxR/60))));
+  const r1=P(pos(-R),rc),r2=P(pos(R),rc);el(svg,'line',{x1:r1[0],y1:r1[1],x2:r2[0],y2:r2[1],class:'ax'});
+  tk.out.forEach(v=>{const p=P(pos(v),rc),q=P(pos(v),rc+6);el(svg,'line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'ax'});
+    const tp=hor?P(pos(v),rc+21):P(pos(v),rc-5);el(svg,'text',{x:tp[0],y:tp[1]+(hor?0:4),'text-anchor':hor?'middle':'end'},fmt(v,tk.dec))});
+  const lp=hor?P(pos(-R)-10,rc+5):P(pos(R)+20,rc-5);el(svg,'text',{x:lp[0],y:lp[1],'text-anchor':'end'}).innerHTML=IT('x')+' (m)';
+  /* equilibrium line */
+  const e1=P(eq,-tw+2),e2=P(eq,hor?box/2:tw-2);el(svg,'line',{x1:e1[0],y1:e1[1],x2:e2[0],y2:e2[1],stroke:mut,'stroke-width':1.2,'stroke-dasharray':'5 4'});
+  const el2=hor?P(eq,-tw-6):P(eq,tw-6);el(svg,'text',{x:el2[0],y:el2[1]+(hor?0:-5),'text-anchor':hor?'middle':'end',style:'fill:var(--ink)'},'equilibrium');
+  /* start position marker */
+  {const s1=P(pos(S.x0),-tw+2),s2=P(pos(S.x0),-tw+16);el(svg,'line',{x1:s1[0],y1:s1[1],x2:s2[0],y2:s2[1],stroke:css('--w'),'stroke-width':3})}
+  /* spring: straight leads and a zigzag */
+  const end=mc-sgn*box/2,len=end-anc,lead=Math.min(10,len*.15),nz=16,zw=14,pts=[P(anc,0),P(anc+lead,0)];
+  for(let i=1;i<nz;i++)pts.push(P(anc+lead+(len-2*lead)*i/nz,(i%2?1:-1)*zw));
+  pts.push(P(end-lead,0),P(end,0));
+  el(svg,'path',{d:path(pts),fill:'none',stroke:steel,'stroke-width':2.4,'stroke-linejoin':'round'});
+  /* the block */
+  const bc=P(mc,0);
+  el(svg,'rect',{x:bc[0]-box/2,y:bc[1]-box/2,width:box,height:box,rx:4,fill:css('--mass'),stroke:ink,'stroke-width':1.5});
+  el(svg,'text',{x:bc[0],y:bc[1]+5,'text-anchor':'middle',style:'fill:#1d1d22;font-weight:600'},'m');
+  /* force arrows, scaled so k R (largest spring force on screen) is about 0.9 R in length */
+  if($('cF').checked){const f=force(sim.t,sim.x,sim.v),Fs=niceUp(Math.max(S.k*R,S.F0,1e-9)),k=pxR*.9/Fs;
+    const arrow=(F,c,col)=>{const L=F*k*sgn;if(Math.abs(L)<3)return;const s=Math.sign(L),st=mc+s*box/2*0,e=mc+L;
+      const p=P(st,c),q=P(e-s*9,c),hd=P(e,c),w1=P(e-s*11,c-6),w2=P(e-s*11,c+6);
+      el(svg,'line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:col,'stroke-width':4,'stroke-linecap':'round'});
+      el(svg,'path',{d:`M${hd[0]} ${hd[1]}L${w1[0]} ${w1[1]}L${w2[0]} ${w2[1]}Z`,fill:col})};
+    const off=box/2+10,o=hor?[-off,-off-14,-off-28]:[-off,off,off+14];arrow(f.fs,o[0],css('--a'));arrow(f.fd,o[1],css('--r'));if(S.F0>0)arrow(f.fdr,o[2],css('--p'));
+    $('legFs').innerHTML=`Arrow scale: ${sig(Fs*.9)} N is ${sig(R*.9)} m on the ruler.`}
+  /* drag handle, larger than the block for fingers */
+  const hit=el(svg,'rect',{class:'massHit',x:bc[0]-box/2-14,y:bc[1]-box/2-14,width:box+28,height:box+28,fill:'transparent'});
+  hit.addEventListener('pointerdown',startDrag);
+  geo={eq,pxR,R,sgn,hor,svg,W,H}}
+
+/* ---------- graphs versus time ---------- */
+const tTicks=t0=>({out:[0,2,4,6,8,10].map(v=>v+t0),dec:0});
+function pageT0(){return Math.floor(sim.t/TW+1e-9)*TW}
+function pageData(t0){return hist.filter(s=>s.t>=t0-1e-9)}
+function envelope(){ /* linear drag, no drive, underdamped or undamped */
+  if(S.drag!=='b'||S.F0>0)return null;const g=gam(),w0v=w0();if(g>=w0v)return null;
+  const wd=Math.sqrt(w0v*w0v-g*g),A1=Math.hypot(seg.x,(seg.v+g*seg.x)/wd);return{t1:seg.t,A1,g}}
+function drawTimeGraph(id,key,lab,unit,col,floor){
+  const t0=pageT0(),d=pageData(t0),svg=$(id);
+  let m=floor;d.forEach(s=>m=Math.max(m,Math.abs(s[key])));
+  const env=key==='x'&&$('cEnv').checked?envelope():null;
+  if(env)m=Math.max(m,env.A1*Math.exp(-env.g*(Math.max(t0,env.t1)-env.t1)));
+  const ym=niceUp(m*1.05),F=frame(svg,{xt:tTicks(t0),x0:t0,x1:t0+TW,y0:-ym,y1:ym,xl:IT('t')+' (s)',yl:IT(lab)+' ('+unit+')',H:W=>clamp(Math.round(W*.36),170,250)});
+  if(env&&env.A1>0){const ts=Math.max(t0,env.t1),n=200,up=[],dn=[];
+    for(let i=0;i<=n;i++){const t=ts+(t0+TW-ts)*i/n,A=env.A1*Math.exp(-env.g*(t-env.t1));up.push([F.X(t),F.Y(A)]);dn.push([F.X(t),F.Y(-A)])}
+    [up,dn].forEach(p=>el(F.g,'path',{d:path(p),fill:'none',stroke:css('--mut'),'stroke-width':1.6,'stroke-dasharray':'6 5'}))}
+  el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[key])]).concat([[F.X(sim.t),F.Y(sample()[key])]])),fill:'none',stroke:col,'stroke-width':2.6,'stroke-linejoin':'round'});
+  el(F.g,'line',{x1:F.X(sim.t),x2:F.X(sim.t),y1:F.Y(ym),y2:F.Y(-ym),stroke:css('--mut'),'stroke-width':1,'stroke-dasharray':'3 3'});
+  el(F.g,'circle',{cx:F.X(sim.t),cy:F.Y(sample()[key]),r:5.5,fill:col})}
+function drawEnergy(){
+  const t0=pageT0(),d=pageData(t0),svg=$('ge'),drv=d.some(s=>Math.abs(s.Wd)>1e-12)||S.F0>0;
+  let hi=1e-6,lo=0;d.forEach(s=>{hi=Math.max(hi,s.E,s.Wf,drv?s.Wd:0);lo=Math.min(lo,drv?s.Wd:0)});
+  const y1=niceUp(hi*1.05),y0=lo<0?-niceUp(-lo*1.05):0;
+  const F=frame(svg,{xt:tTicks(t0),x0:t0,x1:t0+TW,y0,y1,xl:IT('t')+' (s)',yl:'Energy (J)'});
+  const line=(k,col,w,dash)=>el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[k])])),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'});
+  line('Wf',css('--r'),2.2,'7 4');if(drv)line('Wd',css('--p'),2.2,'7 4');
+  line('K',css('--a'),2.2);line('U',css('--acc'),2.2);line('E',css('--ink'),3);
+  $('legW').hidden=!drv}
+function drawPhase(){
+  const d=hist.filter(s=>s.t>=sim.t-TW-1e-9),svg=$('gp');let mx=.05,mv=.05;d.forEach(s=>{mx=Math.max(mx,Math.abs(s.x));mv=Math.max(mv,Math.abs(s.v))});
+  const X=niceUp(mx*1.05),V=niceUp(mv*1.05);
+  const F=frame(svg,{x0:-X,x1:X,y0:-V,y1:V,xl:IT('x')+' (m)',yl:IT('v')+' (m/s)',H:W=>clamp(Math.round(W*.62),220,360)});
+  el(F.g,'path',{d:path(d.map(s=>[F.X(s.x),F.Y(s.v)]).concat([[F.X(sim.x),F.Y(sim.v)]])),fill:'none',stroke:css('--b'),'stroke-width':2.2,'stroke-linejoin':'round'});
+  el(F.g,'circle',{cx:F.X(sim.x),cy:F.Y(sim.v),r:6,fill:css('--b')})}
+
+/* ---------- resonance curves ---------- */
+function measuredAmp(){if(!(S.w>0)||S.F0<=0)return null;const P=TAU/S.w;
+  if(sim.t-Math.max(seg.t,wChange)<P)return null;
+  let lo=Infinity,hi=-Infinity;hist.forEach(s=>{if(s.t>=sim.t-P-1e-9){lo=Math.min(lo,s.x);hi=Math.max(hi,s.x)}});
+  return Number.isFinite(lo)?(hi-lo)/2:null}
+function drawRes(){
+  const w0v=w0(),wmax=Math.max(3*w0v,S.w*1.1),F0=S.F0>0?S.F0:1,coef=S.drag==='b'?S.b:S.c,n=500;
+  const curve=(cf,key)=>{const out=[];for(let i=0;i<=n;i++){const w=wmax*i/n,r=steady(w,F0,S.drag,cf);out.push([w,key==='A'?r.A:r.d*180/PI])}return out};
+  const cur=curve(coef,'A'),stat=F0/S.k,cap=40*stat;let mx=stat;cur.forEach(p=>{if(Number.isFinite(p[1]))mx=Math.max(mx,Math.min(p[1],cap))});
+  const meas=measuredAmp(),now=steady(S.w,F0,S.drag,coef);
+  if(meas!=null)mx=Math.max(mx,Math.min(meas,cap*2));
+  const ym=niceUp(mx*1.08),cw=css('--w'),ink=css('--ink'),mut=css('--mut');
+  const H=W=>clamp(Math.round(W*.5),200,300);
+  const A=frame($('gra'),{x0:0,x1:wmax,y0:0,y1:ym,xl:'Drive '+IT('ω')+' (rad/s)',yl:'Amplitude '+IT('A')+' (m)',H});
+  const D=frame($('grp'),{x0:0,x1:wmax,y0:0,y1:180,yt:{out:[0,45,90,135,180],dec:0},yf:v=>v+'°',xl:'Drive '+IT('ω')+' (rad/s)',yl:'Phase lag '+IT('δ')+' of '+IT('x')+' behind the force',H});
+  [A,D].forEach(F=>el(F.g,'line',{x1:F.X(w0v),x2:F.X(w0v),y1:F.tp,y2:F.H-F.b,stroke:mut,'stroke-width':1.3,'stroke-dasharray':'5 4'}));
+  el($('gra'),'text',{x:A.X(w0v)+4,y:A.tp+14}).innerHTML=IT('ω')+'<tspan class="mi" style="font-size:11px" dy="3">0</tspan>';
+  const clipY=(F,y)=>F.Y(Math.min(y,F===A?ym*3:999));
+  if($('cCmp').checked)FLUIDS.forEach(f=>{const col=f.al>0?`rgb(${f.col})`:mut;
+    el(A.g,'path',{d:path(curve(f[S.drag],'A').map(p=>[A.X(p[0]),clipY(A,p[1])])),fill:'none',stroke:col,'stroke-width':1.4,opacity:.9});
+    el(D.g,'path',{d:path(curve(f[S.drag],'d').map(p=>[D.X(p[0]),D.Y(p[1])])),fill:'none',stroke:col,'stroke-width':1.4,opacity:.9})});
+  el(A.g,'path',{d:path(cur.map(p=>[A.X(p[0]),clipY(A,p[1])])),fill:'none',stroke:cw,'stroke-width':3,'stroke-linejoin':'round'});
+  el(D.g,'path',{d:path(curve(coef,'d').map(p=>[D.X(p[0]),D.Y(p[1])])),fill:'none',stroke:cw,'stroke-width':3,'stroke-linejoin':'round'});
+  if(S.F0>0){const ay=Math.min(now.A,ym*1.02);
+    el(A.g,'circle',{cx:A.X(S.w),cy:A.Y(ay),r:7,fill:cw,style:'stroke:var(--card);stroke-width:2'});
+    el(D.g,'circle',{cx:D.X(S.w),cy:D.Y(now.d*180/PI),r:7,fill:cw,style:'stroke:var(--card);stroke-width:2'});
+    if(meas!=null)el(A.g,'circle',{cx:A.X(S.w),cy:A.Y(Math.min(meas,ym*1.02)),r:9,fill:'none',stroke:ink,'stroke-width':2.2})}
+  $('legCmp').hidden=!$('cCmp').checked;
+  let note=S.F0>0?'':'The drive is off (<var>F</var><sub>0</sub> = 0), so these curves are drawn for <var>F</var><sub>0</sub> = 1.00 N. Raise <var>F</var><sub>0</sub> to drive the block. ';
+  if(coef===0)note+='With no damping the amplitude grows without limit at <var>ω</var> = <var>ω</var><sub>0</sub>; the curve runs off the top of the graph. ';
+  if(S.drag==='c')note+='Quadratic drag: the curve is an approximation, and it depends on <var>F</var><sub>0</sub>. ';
+  if(S.F0>0)note+='The ring is the half height (peak to peak) of the motion over the last drive period. After a change it climbs or falls toward the dot as the start-up motion dies away.';
+  $('resNote').innerHTML=note}
+
+/* ---------- equations and numbers ---------- */
+const O=c=>`<span class=op>${c}</span>`;
+const FR=(a,b)=>`<span class=fr><span>${a}</span><span>${b}</span></span>`;
+const V=s=>`<var>${s}</var>`,U=u=>`&nbsp;<span class=u>${u}</span>`;
+function regime(){const dr=S.F0>0?', driven':'';
+  if(S.drag==='c')return S.c>0?'Quadratic drag'+dr:'Undamped'+dr;
+  if(S.b===0)return(S.F0>0?'Undamped, driven':'Undamped (simple harmonic motion)');
+  const z=zeta();return(Math.abs(z-1)<.005?'Critically damped':z<1?'Underdamped':'Overdamped')+dr}
+function drawText(){
+  const calc=level==='c',quad=S.drag==='c',dragS=quad?`${O('−')}${V('c')}${V('v')}|${V('v')}|`:`${O('−')}${V('b')}${V('v')}`;
+  const ddx=FR(`d<sup>2</sup>${V('x')}`,`d${V('t')}<sup>2</sup>`),dx=FR(`d${V('x')}`,`d${V('t')}`);
+  const drvS=`${V('F')}<sub>0</sub>&thinsp;cos(${V('ω')}${V('t')})`;
+  if(!calc){
+    $('eqSym').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−${V('k')}${V('x')}${dragS}</span> <span class=nw>${O('+')}${drvS}</span>`;
+    const dn=quad?`${O('−')}(${sig(S.c)}${U('kg/m')})${V('v')}|${V('v')}|`:`${O('−')}(${sig(S.b)}${U('kg/s')})${V('v')}`;
+    $('eqNum').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−(${sig(S.k)}${U('N/m')})${V('x')}</span>&#8203;<span class=nw>${dn}</span>&#8203;<span class=nw>${O('+')}(${sig(S.F0)}${U('N')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`}
+  else{
+    const dq=quad?`${O('+')}${V('c')}${dx}|${dx}|`:`${O('+')}${V('b')}${dx}`;
+    $('eqSym').innerHTML=`<span class=nw>${V('m')}${ddx}${dq}</span> <span class=nw>${O('+')}${V('k')}${V('x')}${O('=')}${drvS}</span>`;
+    const cq=quad?`${O('+')}(${sig(S.c/S.m)}${U('m<sup>−1</sup>')})${dx}|${dx}|`:`${O('+')}(${sig(2*gam())}${U('s<sup>−1</sup>')})${dx}`;
+    $('eqNum').innerHTML=`<span class=nw>${ddx}${cq}</span>&#8203;<span class=nw>${O('+')}(${sig(S.k/S.m)}${U('s<sup>−2</sup>')})${V('x')}</span>&#8203;<span class=nw>${O('=')}(${sig(S.F0/S.m)}${U('m/s<sup>2</sup>')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`;
+    let sol='',z=zeta(),g='e<sup>−'+V('γ')+V('t')+'</sup>';
+    if(quad)sol='Quadratic drag: no closed-form solution; the amplitude shrinks roughly in proportion to time instead of exponentially.';
+    else if(S.b===0)sol=`Undamped: ${V('x')}${O('=')}${V('A')}&thinsp;cos(${V('ω')}<sub>0</sub>${V('t')}${O('+')}${V('φ')})`;
+    else if(Math.abs(z-1)<.005)sol=`Critically damped: ${V('x')}${O('=')}(${V('C')}<sub>1</sub>${O('+')}${V('C')}<sub>2</sub>${V('t')})${g}`;
+    else if(z<1)sol=`Underdamped: ${V('x')}${O('=')}${V('A')}${g}&thinsp;cos(${V('ω')}<sub>d</sub>${V('t')}${O('+')}${V('φ')})`;
+    else sol=`Overdamped: ${V('x')}${O('=')}${V('C')}<sub>1</sub>e<sup>−(${V('γ')}−${V('β')})${V('t')}</sup>${O('+')}${V('C')}<sub>2</sub>e<sup>−(${V('γ')}+${V('β')})${V('t')}</sup>`;
+    if(S.F0>0&&!quad)sol+=`<span class=nw>${O('+')}${V('A')}<sub>ss</sub>&thinsp;cos(${V('ω')}${V('t')}${O('−')}${V('δ')})</span>`;
+    $('eqSol').innerHTML=sol}
+  /* readouts */
+  const s=sample(),w0v=w0(),g=gam(),z=zeta(),ss=steady(S.w,S.F0,S.drag,quad?S.c:S.b),st=[];
+  const add=(a,b)=>st.push([a,b]);
+  add('Type of motion',regime());
+  add(`Period ${V('T')}${O('=')}2π√<span class=rt>${V('m')}/${V('k')}</span> (no damping)`,sig(TAU/w0v)+' s');
+  add(`Frequency ${V('f')}${O('=')}1/${V('T')}`,sig(w0v/TAU)+' Hz');
+  add(`Natural angular frequency ${V('ω')}<sub>0</sub>${O('=')}√<span class=rt>${V('k')}/${V('m')}</span>`,sig(w0v)+' rad/s');
+  if(!S.hor)add(`Equilibrium stretch ${V('mg')}/${V('k')}`,sig(S.m*S.g/S.k)+' m');
+  if(!quad){add(`Critical damping ${V('b')}<sub>c</sub>${O('=')}2√<span class=rt>${V('mk')}</span>`,sig(bCrit())+' kg/s');
+    add(`Damping ratio ${V('ζ')}${O('=')}${V('b')}/${V('b')}<sub>c</sub>`,sig(z))}
+  else add('Damping ratio','depends on speed');
+  if(calc&&!quad){add(`Damping rate ${V('γ')}${O('=')}${V('b')}/(2${V('m')})`,sig(g)+' s<sup>−1</sup>');
+    add(`Amplitude decay time 1/${V('γ')}`,g>0?sig(1/g)+' s':'∞');
+    add(`Damped ${V('ω')}<sub>d</sub>${O('=')}√<span class=rt>${V('ω')}<sub>0</sub>²${O('−')}${V('γ')}²</span>`,g<w0v?sig(Math.sqrt(w0v*w0v-g*g))+' rad/s':'none (no oscillation)');
+    add(`Quality factor ${V('Q')}${O('=')}${V('ω')}<sub>0</sub>/(2${V('γ')})`,g>0?sig(w0v/(2*g)):'∞');
+    add(`Resonance peak ${V('ω')}<sub>r</sub>${O('=')}√<span class=rt>${V('ω')}<sub>0</sub>²${O('−')}2${V('γ')}²</span>`,z<Math.SQRT1_2?sig(Math.sqrt(w0v*w0v-2*g*g))+' rad/s':'no peak')}
+  add(`Drive ${V('ω')} and ${V('f')}`,sig(S.w)+' rad/s, '+sig(S.w/TAU)+' Hz');
+  add(`Drive ratio ${V('ω')}/${V('ω')}<sub>0</sub>`,sig(S.w/w0v));
+  if(S.F0>0){add(`Steady amplitude ${V('A')}${quad?' (approx.)':''}`,sig(ss.A)+' m');
+    if(calc)add(`Phase lag ${V('δ')}`,sig(ss.d*180/PI)+'°')}
+  add(`Position ${V('x')}`,sig(s.x)+' m');add(`Velocity ${V('v')}`,sig(s.v)+' m/s');add(`Acceleration ${V('a')}`,sig(s.a)+' m/s²');
+  add(`Kinetic energy ${V('K')}${O('=')}½${V('mv')}²`,sig(s.K)+' J');add(`Potential energy ${V('U')}${O('=')}½${V('kx')}²`,sig(s.U)+' J');
+  add(`Total ${V('E')}${O('=')}${V('K')}${O('+')}${V('U')}`,sig(s.E)+' J');add('Energy lost to the fluid',sig(s.Wf)+' J');
+  if(S.F0>0||Math.abs(s.Wd)>1e-12)add('Work done by the drive',sig(s.Wd)+' J');
+  $('stats').innerHTML=st.map(([a,b])=>`<div><span class=l>${a}</span><b>${b}</b></div>`).join('');
+  $('read').innerHTML=V('t')+' = '+sim.t.toFixed(2)+' s';
+  $('legSp').textContent=S.hor||S.g===0?'spring':'spring + gravity';$('legDr').hidden=!(S.F0>0);
+  $('upDir').textContent=S.hor?'to the right':'up';
+  /* fluid chips and critical button state */
+  document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',fluidName()===b.textContent));
+  $('crit').hidden=quad;$('crit').setAttribute('aria-pressed',!quad&&Math.abs(S.b-bCrit())<1e-9);
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',!S.hor&&Math.abs(S.g-(+b.dataset.g))<1e-9));
+  $('wEq').setAttribute('aria-pressed',Math.abs(S.w-w0v)<1e-9);
+  $('envNote').innerHTML=$('cEnv').checked&&$('cX').checked&&!envelope()?'The envelope ±'+V('A')+'e<sup>−'+V('γ')+V('t')+'</sup> applies to linear drag below critical damping with the drive off.':'';
+  $('legEnv').hidden=!($('cEnv').checked&&$('cX').checked&&envelope());
+}
+function draw(){
+  drawScene();
+  const show=(id,on)=>{$(id).toggleAttribute('hidden',!on)};
+  show('gx',$('cX').checked);show('gv',$('cV').checked);show('ga',$('cA').checked);
+  const anyM=$('cX').checked||$('cV').checked||$('cA').checked;$('motNote').hidden=anyM;
+  if($('cX').checked)drawTimeGraph('gx','x','x','m',css('--a'),.05);
+  if($('cV').checked)drawTimeGraph('gv','v','v','m/s',css('--b'),.05);
+  if($('cA').checked)drawTimeGraph('ga','a','a','m/s²',css('--acc'),.05);
+  show('enCard',$('cEn').checked);if($('cEn').checked)drawEnergy();
+  show('phCard',$('cPh').checked);if($('cPh').checked)drawPhase();
+  show('resCard',$('cRes').checked);if($('cRes').checked)drawRes();
+  drawText()}
+
+/* ---------- controls: slider, arrow buttons and typed box ---------- */
+/* kind: 'restart' starts the run again from x0, v0; 'seg' keeps the motion going from where it is */
+function setDrag(v){S[S.drag]=clamp(v,0,S.drag==='b'?30:50)}
+const SPEC={
+ cM:{kind:'restart',modes:{m:{name:'Mass m',html:'Mass <var>m</var>',unit:'kg',min:.1,max:5,step:.01,get:()=>S.m,set:v=>S.m=clamp(v,.1,5)}}},
+ cK:{kind:'restart',modes:{k:{name:'Spring constant k',html:'Spring constant <var>k</var>',unit:'N/m',min:1,max:100,step:.1,get:()=>S.k,set:v=>S.k=clamp(v,1,100)}}},
+ cG:{kind:'restart',modes:{g:{name:'Gravity g',html:'Gravity <var>g</var>',unit:'m/s²',min:0,max:25,step:.01,get:()=>S.g,set:v=>{S.g=clamp(v,0,25);S.hor=false}}},
+   extra:`<div class="chips"><button type="button" data-g="9.81">Earth</button><button type="button" data-g="1.62">Moon</button><button type="button" data-g="0">None</button><button type="button" id="horB">Horizontal</button></div><div class="mut note" id="gNote"></div>`},
+ cX0:{kind:'restart',modes:{x0:{name:'Starting position x0',html:'Starting position <var>x</var><sub>0</sub>',unit:'m',min:-XLIM,max:XLIM,step:.01,get:()=>S.x0,set:v=>S.x0=clamp(v,-XLIM,XLIM)}}},
+ cV0:{kind:'restart',modes:{v0:{name:'Starting velocity v0',html:'Starting velocity <var>v</var><sub>0</sub>',unit:'m/s',min:-VLIM,max:VLIM,step:.01,get:()=>S.v0,set:v=>S.v0=clamp(v,-VLIM,VLIM)}}},
+ cB:{kind:'seg',modes:{b:{name:'Linear drag, b',unit:'kg/s',min:0,max:30,step:.01,get:()=>S.b,set:setDrag},
+   c:{name:'Quadratic drag, c',unit:'kg/m',min:0,max:50,step:.01,get:()=>S.c,set:setDrag}},mode:()=>S.drag,setMode:m=>{S.drag=m},
+   extra:`<div class="chips">${FLUIDS.map((f,i)=>`<button type="button" data-fl="${i}">${f.name}</button>`).join('')}<button type="button" id="crit">Critical</button></div>`},
+ cF0:{kind:'seg',modes:{F0:{name:'Drive amplitude F0',html:'Drive amplitude <var>F</var><sub>0</sub>',unit:'N',min:0,max:10,step:.1,get:()=>S.F0,set:v=>S.F0=clamp(v,0,10)}}},
+ cW:{kind:'drive',modes:{r:{name:'Drive ratio ω/ω₀',unit:'',min:0,max:3,step:.01,get:()=>S.w/w0(),set:v=>S.w=clamp(v,0,3)*w0()},
+   w:{name:'Drive ω',unit:'rad/s',min:0,max:100,step:.01,get:()=>S.w,set:v=>S.w=clamp(v,0,100)},
+   f:{name:'Drive f',unit:'Hz',min:0,max:16,step:.001,get:()=>S.w/TAU,set:v=>S.w=clamp(v,0,16)*TAU}},mode:()=>wMode,setMode:m=>wMode=m,
+   extra:`<div class="chips"><button type="button" id="wEq">Set <var>ω</var> = <var>ω</var><sub>0</sub></button></div>`}};
+function changed(kind){
+  if(kind==='restart'){restart()}
+  else{if(sim.t===0){seg={t:0,x:sim.x,v:sim.v};hist=[sample()]}else newSeg();if(kind==='drive')wChange=sim.t;
+    recDt=Math.min(.01,TAU/Math.max(w0(),S.w)/40)}
+  refresh()}
+const syncs=[];
+Object.entries(SPEC).forEach(([id,sp])=>{const box=$(id),keys=Object.keys(sp.modes),cur=()=>sp.modes[sp.mode?sp.mode():keys[0]];
+  const lab=keys.length>1?`<select id="${id}m" aria-label="Quantity to set">${keys.map(k=>`<option value="${k}">${sp.modes[k].name}</option>`).join('')}</select>`:`<label for="${id}n"><span>${sp.modes[keys[0]].html||sp.modes[keys[0]].name}</span></label>`;
+  box.innerHTML=`<div class="lab">${lab}<span class="mut" data-u></span></div>
+  <div class="step"><button type="button" data-d="-1">◀</button><input type="number" id="${id}n" step="any"><button type="button" data-d="1">▶</button></div>
+  <input type="range" aria-label="slider">${sp.extra||''}`;
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const set=v=>{if(Number.isFinite(v))cur().set(v);changed(sp.kind)};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(cur().get()+(e.key==='ArrowUp'?1:-1)*cur().step)}};
+  [dn,up].forEach(b=>b.onclick=()=>{const c=cur(),v=c.get(),d=+b.dataset.d;set(Math.round(v/c.step+1e-6*d)*c.step+d*c.step)});
+  if(keys.length>1)$(id+'m').onchange=e=>{const old=sp.mode();sp.setMode(e.target.value);if(id==='cB'&&old!==sp.mode())changed('seg');else refresh()};
+  syncs.push(()=>{const c=cur();box.querySelector('[data-u]').textContent=c.unit;
+    r.min=c.min;r.max=c.max;r.step=c.step;r.value=c.get();num.value=sig(c.get()).replace('−','-').replace('∞','');
+    num.title=`${c.min} to ${c.max} ${c.unit}`;dn.setAttribute('aria-label','Decrease '+c.name);up.setAttribute('aria-label','Increase '+c.name);
+    r.setAttribute('aria-label',c.name+' slider');if(keys.length>1)$(id+'m').value=sp.mode()})});
+function refresh(){syncs.forEach(g=>g());
+  $('gNote').innerHTML=S.hor?'Horizontal spring on a frictionless surface: gravity is at right angles to the motion and has no effect.':'Gravity shifts the equilibrium down by '+V('mg')+'/'+V('k')+' but does not change the motion about it.';
+  $('horB').setAttribute('aria-pressed',S.hor);draw()}
+document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{S[S.drag]=FLUIDS[+b.dataset.fl][S.drag];changed('seg')});
+$('crit').onclick=()=>{S.b=bCrit();changed('seg')};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=+b.dataset.g;S.hor=false;changed('restart')});
+$('horB').onclick=()=>{S.hor=!S.hor;changed('restart')};
+$('wEq').onclick=()=>{S.w=w0();changed('drive')};
+$('reset').onclick=()=>{S={...DEF};wMode='r';stop();restart();refresh()};
+['cX','cV','cA','cEnv','cEn','cPh','cRes','cCmp','cF'].forEach(i=>$(i).onchange=draw);
+function setLevel(l){level=l;document.body.classList.toggle('calc',l==='c');$('lvI').setAttribute('aria-pressed',l==='i');$('lvC').setAttribute('aria-pressed',l==='c');draw()}
+$('lvI').onclick=()=>setLevel('i');$('lvC').onclick=()=>setLevel('c');
+
+/* ---------- dragging and flicking the block ---------- */
+let trail=[];
+function ptrX(e){const r=geo.svg.getBoundingClientRect(),sx=geo.W/r.width,p=geo.hor?(e.clientX-r.left)*sx:(e.clientY-r.top)*sx;
+  return clamp(geo.sgn*(p-geo.eq)/geo.pxR*geo.R,-XLIM,XLIM)}
+function startDrag(e){e.preventDefault();stop();
+  const off=ptrX(e)-sim.x;dragging={off,id:e.pointerId};trail=[{t:performance.now(),x:sim.x}];$('scene').classList.add('dragging');
+  sim={t:0,x:sim.x,v:0,Wf:0,Wd:0};
+  const mv=ev=>{if(ev.pointerId!==dragging.id)return;const x=clamp(ptrX(ev)-dragging.off,-XLIM,XLIM);sim.x=x;sim.v=0;trail.push({t:performance.now(),x});if(trail.length>40)trail.shift();
+    S.x0=Math.round(x*1000)/1000;restartQuiet();syncs.forEach(g=>g());draw()};
+  const upf=ev=>{if(ev.pointerId!==dragging.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);removeEventListener('pointercancel',upf);
+    $('scene').classList.remove('dragging');dragging=null;
+    const tn=performance.now();let v=0;
+    if($('cFlick').checked&&ev.type==='pointerup'){let old=trail[0];for(const s of trail)if(s.t<=tn-80)old=s;const lastS=trail[trail.length-1];
+      if(tn-lastS.t<80&&tn-old.t>5){v=(lastS.x-old.x)/((tn-old.t)/1000);if(Math.abs(v)<.05)v=0}}
+    S.v0=Math.round(clamp(v,-VLIM,VLIM)*100)/100;restart();refresh();play()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',upf);addEventListener('pointercancel',upf)}
+function restartQuiet(){sim.t=0;sim.Wf=0;sim.Wd=0;hist=[sample()];seg={t:0,x:sim.x,v:0};wChange=0}
+
+/* ---------- time ---------- */
+function stop(){playing=false;$('play').textContent='Play'}
+function play(){if(playing)return;playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
+function tick(now){if(!playing)return;const dt=Math.min(.1,Math.max(0,(now-last)/1000))*+$('spd').value;last=now;if(dt>0)advance(dt);draw();requestAnimationFrame(tick)}
+$('play').onclick=()=>{playing?(stop(),draw()):play()};
+$('t0').onclick=()=>{restart();draw()};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();playing?(stop(),draw()):play()}});
+addEventListener('resize',()=>{if(!playing)draw()});
+/* the screen width picks the starting layout; the button overrides it for this visit */
+$('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);draw()};
+
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+function loadTheme(){try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label()}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();draw()};
+mq.addEventListener('change',()=>{label();draw()});
+addEventListener('pageshow',()=>{loadTheme();draw()});
+loadTheme();restart();refresh();
+</script>
+</main></body></html>
