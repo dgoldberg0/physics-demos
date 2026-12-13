@@ -199,7 +199,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <p id="mdl"></p>
 <p>Forces: gravity (<var>g</var> = 9.81 m/s²) at the center of mass; at each point touching the floor (the spherical tip and the corners of the body and handle), a stiff spring and damper for the normal force <var>F</var><sub>N</sub> and Coulomb friction of size <var>μF</var><sub>N</sub> opposing sliding. Friction is smoothed below a slip speed of 0.5 mm/s so that rolling without slipping can be represented; below about 1 mm/s the tip is reported as rolling. The tip also feels a small spin-friction torque <var>μF</var><sub>N</sub> × 0.1 mm from its flattened contact patch, and air drag gives a torque 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var>|<var>ω</var>| (a rough estimate for this size, not a measurement). The floor is flat, rigid apart from a 0.03 mm springy contact, and the same everywhere.</p>
 <p>Method: Newton's second law for the center of mass and <var>d</var><var class=vec>L</var>/<var>dt</var> = <var class=vec>τ</var> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
-<p>Slap it down sends in a hand from the side that comes down on top of the handle and gives it a sudden push (an impulse of size <var>J</var>, set by the slider, varied randomly by up to 10%), aimed steeply downward and partly forward in the direction the hand moves (horizontal part half the vertical part). That changes the velocity of the center of mass by the impulse divided by <var>M</var> and the angular momentum by the lever arm crossed with the impulse; the dreidel then falls under the same physics as before. After a slap the animation switches to real time (or faster, if chosen) until the dreidel comes to rest. A stronger slap knocks it down sooner but sends it sliding farther.</p>
+<p>Slap it down sends in a hand from the side, thumb up, that turns palm down and comes straight down on the dreidel at speed <var>v</var><sub>hand</sub>. The palm is modeled as a flat surface that pushes down, with friction, on any part of the dreidel above it, until it is pressing the dreidel flat on a face. Once down, the hand's grip stops any remaining sliding and turning within a few milliseconds (a simple stand-in for a firm grip). The letter on top is revealed when the hand lifts. After a slap the animation switches to real time (or faster, if chosen).</p>
 <p style="margin:0">Not included: wobble of the table, bouncing of a hollow plastic dreidel, uneven mass, wear of the tip, air drag on the sideways motion. Real dreidels differ in shape and mass, so treat spin times and which letter comes up as illustrations.</p>
 </div>
 
@@ -275,6 +275,17 @@ function deriv(sim,X,D,rec){
   if(dT>0)contact(cx,cy,cz-B.rTip,dT,true);
   for(const v of B.V){const rx=R[0]*v[0]+R[1]*v[1]+R[2]*v[2],ry=R[3]*v[0]+R[4]*v[1]+R[5]*v[2],rz=R[6]*v[0]+R[7]*v[1]+R[8]*v[2],d=-(X[2]+rz);
     if(d>0)contact(rx,ry,rz,d,false)}
+  /* a flat hand pressing down: a horizontal plane at height zh(t) that pushes down on any point above it,
+     with friction against the (horizontally still) hand */
+  const Hd=sim.hand;
+  if(Hd){const tt=sim._tt??sim.t,desc=Hd.z0-Hd.v*(tt-Hd.t0),held=desc<=Hd.zs,zh=held?Hd.zs+1.8e-4:desc,vh=held?0:-Hd.v,e2=held?4e-6:P.eps*P.eps;
+    const press=(rx,ry,rz,d)=>{const ux=vx+w[1]*rz-w[2]*ry,uy=vy+w[2]*rx-w[0]*rz,uz=vz+w[0]*ry-w[1]*rx;
+      let N=P.kN*d+P.cN*(uz-vh);if(N<=0)return;
+      const sl=Math.hypot(ux,uy),f=Hd.mu*N/Math.sqrt(sl*sl+e2),fx=-f*ux,fy=-f*uy;
+      Fx+=fx;Fy+=fy;Fz-=N;Tx+=ry*(-N)-rz*fy;Ty+=rz*fx-rx*(-N);Tz+=rx*fy-ry*fx};
+    const tz=X[2]-B.s*R[8]+B.rTip;if(tz>zh)press(-B.s*R[2],-B.s*R[5],-B.s*R[8]+B.rTip,tz-zh);
+    for(const v of B.V){const rx=R[0]*v[0]+R[1]*v[1]+R[2]*v[2],ry=R[3]*v[0]+R[4]*v[1]+R[5]*v[2],rz=R[6]*v[0]+R[7]*v[1]+R[8]*v[2],d=X[2]+rz-zh;
+      if(d>0)press(rx,ry,rz,d)}}
   if(P.air){const wm=Math.hypot(w[0],w[1],w[2]),k=P.kAir*wm;Tx-=k*w[0];Ty-=k*w[1];Tz-=k*w[2]}
   D[0]=vx;D[1]=vy;D[2]=vz;D[3]=Fx/B.M;D[4]=Fy/B.M;D[5]=Fz/B.M;
   /* dq/dt = (1/2) (0,w) q */
@@ -285,12 +296,20 @@ function deriv(sim,X,D,rec){
 const _k=[0,1,2,3].map(()=>new Float64Array(13)),_y=new Float64Array(13);
 function step(sim,dt){
   const X=sim.S,[k1,k2,k3,k4]=_k;
-  deriv(sim,X,k1);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k1[i];
-  deriv(sim,_y,k2);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k2[i];
+  sim._tt=sim.t;deriv(sim,X,k1);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k1[i];
+  sim._tt=sim.t+.5*dt;deriv(sim,_y,k2);for(let i=0;i<13;i++)_y[i]=X[i]+.5*dt*k2[i];
   deriv(sim,_y,k3);for(let i=0;i<13;i++)_y[i]=X[i]+dt*k3[i];
-  deriv(sim,_y,k4);for(let i=0;i<13;i++)X[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+  sim._tt=sim.t+dt;deriv(sim,_y,k4);sim._tt=null;for(let i=0;i<13;i++)X[i]+=dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
   const n=Math.hypot(X[6],X[7],X[8],X[9]);X[6]/=n;X[7]/=n;X[8]/=n;X[9]/=n;
+  /* once the hand has come down, its grip holds the dreidel still: the remaining sliding and turning
+     die away with a 5 ms time constant (an implicit, always-stable stand-in for very stiff hand friction) */
+  const Hd=sim.hand;if(Hd&&Hd.z0-Hd.v*(sim.t+dt-Hd.t0)<=Hd.zs){const k=Math.exp(-dt/.005);X[3]*=k;X[4]*=k;X[10]*=k;X[11]*=k;X[12]*=k}
   sim.t+=dt}
+/* height of the highest point of the body (for placing the hand) */
+function topZ(sim){const X=sim.S,B=sim.B,R=qmat([X[6],X[7],X[8],X[9]]);let m=X[2]-B.s*R[8]+B.rTip;
+  for(const v of B.V)m=Math.max(m,X[2]+R[6]*v[0]+R[7]*v[1]+R[8]*v[2]);return m}
+/* start pressing: the hand's palm starts at height z0 and comes down at speed v until it rests on a dreidel lying on a face */
+function pressDown(sim,v,mu){sim.hand={t0:sim.t,z0:topZ(sim)+.001,v,zs:sim.B.a-2e-4,mu:mu??.8}}
 /* quantities for display, from the current state */
 function observe(sim){
   const B=sim.B,X=sim.S;deriv(sim,X,_y,true);const d=sim.diag,R=d.R,w=d.w;
@@ -310,7 +329,7 @@ function observe(sim){
 }
 /*PHYS-END*/
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,D2R=PI/180,TAU=2*PI;
-const DEF={w:35,th:10,mu:.3,r:2,J:8};
+const DEF={w:35,th:10,mu:.3,r:2,V:1.5};
 let S={...DEF},playing=true,speed=.25,last=performance.now();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* three significant figures, no exponent notation */
@@ -344,15 +363,9 @@ function advance(T){const t1=sim.t+T,t0=performance.now();
       if(sim.t>120)finish();
       if(performance.now()-t0>30)return false}}
   return true}
-/* slap: a sudden push (impulse) of size J (within 10%) on the top of the handle, aimed downward and
-   forward (horizontal part half the vertical part) in the direction the hand moves */
+/* slap: a flat hand comes straight down on the dreidel at speed v and holds it against the floor (see pressDown) */
 let slapped=false;
-function slap(az){if(done)return;const X=sim.S,o=observe(sim),e3=o.e3,B=sim.B,d=B.p+B.h+B.Ls-B.zG,J=S.J*(.9+.2*Math.random())*1e-3,
-    jh=J*.5/Math.hypot(.5,1),jv=J/Math.hypot(.5,1);
-  const r=[e3[0]*d,e3[1]*d,e3[2]*d],Jv=[jh*Math.cos(az),jh*Math.sin(az),-jv];
-  for(let i=0;i<3;i++)X[3+i]+=Jv[i]/sim.B.M;
-  X[10]+=r[1]*Jv[2]-r[2]*Jv[1];X[11]+=r[2]*Jv[0]-r[0]*Jv[2];X[12]+=r[0]*Jv[1]-r[1]*Jv[0];
-  slapped=true;restT=0;lastObs=observe(sim);dirty=true;drawSlap()}
+function slap(){if(done)return;pressDown(sim,S.V);slapped=true;restT=0;dirty=true;drawSlap()}
 function drawSlap(){$('slap').hidden=done||slapped||!!swipe}
 function finish(){done=true;drawSlap();const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
   const up=o.faceUp>.9;lastFace=up?o.face:null;
@@ -551,7 +564,7 @@ const SPEC={
  cMu:{name:'Friction coefficient at the tip',html:'Friction coefficient <var>μ</var>',unit:'no unit',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>S.mu,set:v=>S.mu=clamp(v,0,1)},
  cNP:{name:'Number of players',html:'Players',unit:'',min:2,max:8,step:1,fmt:v=>v.toFixed(0),get:()=>GS.n,set:v=>GS.n=clamp(Math.round(v),2,8),after:()=>drawNames()},
  cTok:{name:'Starting tokens per player',html:'Starting tokens each',unit:'tokens',min:3,max:30,step:1,fmt:v=>v.toFixed(0),get:()=>GS.tok,set:v=>GS.tok=clamp(Math.round(v),3,30),after:()=>{}},
- cJ:{name:'Slap strength',html:'Slap impulse <var>J</var>',unit:'mN·s',min:2,max:20,step:.5,fmt:v=>v.toFixed(1),get:()=>S.J,set:v=>S.J=clamp(v,2,20),after:()=>{}},
+ cJ:{name:'Slap speed',html:'Slap speed <var>v</var><sub>hand</sub>',unit:'m/s',min:.3,max:3,step:.1,fmt:v=>v.toFixed(1),get:()=>S.V,set:v=>S.V=clamp(v,.3,3),after:()=>{}},
  cR:{name:'Tip radius',html:'Tip radius <var>r</var>',unit:'mm',min:.5,max:4,step:.1,fmt:v=>v.toFixed(1),get:()=>S.r,set:v=>S.r=clamp(v,.5,4)}};
 const syncs=[];
 const GS={n:3,tok:10,names:[]};
@@ -611,27 +624,30 @@ function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
 
 
 /* ---------- the swiping hand ---------- */
-const SW={in:260,follow:120,out:400};   /* ms: approach, follow-through, retreat */
+const SW={in:260,turn:150,lift:600,wait:500};   /* ms: approach, turn palm down, lift, pause before lifting */
+const Y=new THREE.Vector3(0,1,0);
 function startSwipe(){
-  if(!renderer||reduce){slap(Math.random()*TAU);return}
-  /* the hand comes in from the left of the screen, palm down, and slaps down on top of the handle */
+  if(!renderer||reduce){slap();return}
+  /* the hand comes in from the left of the screen with the thumb up, turns palm down over the dreidel and slaps down */
   const c=camera.position.clone().sub(controls.target);c.y=0;if(c.lengthSq()<1e-6)c.set(0,0,1);c.normalize();
-  const dir=new THREE.Vector3(c.z,0,-c.x),az=Math.atan2(-dir.z,dir.x);
-  const xl=new THREE.Vector3(0,-1,0),yl=new THREE.Vector3().crossVectors(dir,xl);
-  hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xl,yl,dir));
-  swipe={t0:performance.now(),az,dir,hit:false,c:new THREE.Vector3()};hand.visible=true;skin.opacity=1;drawSlap()}
-const easeOut=u=>1-(1-u)*(1-u);
-function placeHand(now){if(!swipe)return;const X=sim.S,o=lastObs,B=sim.B,t=SW.freeze??(now-swipe.t0),d=swipe.dir;
-  if(!swipe.hit){const h=B.p+B.h+B.Ls-B.zG;swipe.c.copy(P3(X[0]+h*o.e3[0],X[1]+h*o.e3[1],X[2]+h*o.e3[2]))}
-  /* the point of the palm that lands on the handle: palm surface, middle of the palm */
-  const off=new THREE.Vector3(.95,4.4,1.5).multiplyScalar(HSC).applyQuaternion(hand.quaternion);
-  let fwd=0,up=0;
-  if(t<SW.in){const u=t/SW.in;fwd=-20*(1-easeOut(Math.min(1,u/.6)));up=u<.5?4:4*(1-((u-.5)/.5)**2)}
-  else{if(!swipe.hit){swipe.hit=true;slap(swipe.az)}
-    if(t<SW.in+SW.follow){const u=(t-SW.in)/SW.follow;fwd=2*easeOut(u);up=-1.2*easeOut(u)}
-    else{const u=Math.min(1,(t-SW.in-SW.follow)/SW.out);fwd=2-8*u;up=-1.2+11*u*u;skin.opacity=1-u;
-      if(u>=1){swipe=null;hand.visible=false;drawSlap();return}}}
-  hand.position.copy(swipe.c).sub(off).addScaledVector(d,fwd);hand.position.y+=up;dirty=true}
+  const d=new THREE.Vector3(c.z,0,-c.x);
+  const qUp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(Y,d),Y.clone(),d));
+  const qDn=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Y.clone().negate(),new THREE.Vector3().crossVectors(Y,d),d));
+  swipe={t0:performance.now(),d,qUp,qDn,hit:false,P:new THREE.Vector3(),tDone:null};hand.visible=true;skin.opacity=1;drawSlap()}
+const easeOut=u=>1-(1-u)*(1-u),smooth=u=>u*u*(3-2*u);
+const PALM=new THREE.Vector3(0,4.4,1.5).multiplyScalar(HSC),PT=.95*HSC;   /* palm centre (local) and half thickness, scene cm */
+function placeHand(now){if(!swipe)return;const X=sim.S,t=SW.freeze??(now-swipe.t0);
+  const top=100*topZ(sim);let up=0,fwd=0,u=0,zPalm;
+  if(!swipe.hit){swipe.P.set(100*X[0],0,-100*X[1])}
+  if(t<SW.in){fwd=-20*(1-easeOut(t/SW.in));zPalm=top+2.5}
+  else if(t<SW.in+SW.turn){u=smooth((t-SW.in)/SW.turn);zPalm=top+2.5+(.1+PT-2.5)*u}
+  else{u=1;if(!swipe.hit){swipe.hit=true;slap()}
+    const Hd=sim.hand;zPalm=100*(Hd?Math.max(Hd.zs,Hd.z0-Hd.v*(sim.t-Hd.t0)):topZ(sim))+PT;
+    if(done){if(swipe.tDone===null)swipe.tDone=now;const w=(SW.freeze!=null?0:now-swipe.tDone)-SW.wait;
+      if(w>0){const v=Math.min(1,w/SW.lift);up=12*smooth(v);fwd=-6*v;skin.opacity=1-v*v;if(v>=1){swipe=null;hand.visible=false;drawSlap();return}}}}
+  hand.quaternion.copy(swipe.qUp).slerp(swipe.qDn,u);
+  const Pc=swipe.P.clone().addScaledVector(swipe.d,fwd);Pc.y=zPalm+up;
+  hand.position.copy(Pc).sub(PALM.clone().applyQuaternion(hand.quaternion));dirty=true}
 
 /* ---------- the dreidel game (pass and play) ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
