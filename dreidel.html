@@ -624,23 +624,26 @@ function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
 
 
 /* ---------- the swiping hand ---------- */
-const SW={in:260,turn:150,lift:600,wait:500};   /* ms: approach, turn palm down, lift, pause before lifting */
+const SW={in:220,turn:80,lift:600,wait:500};   /* ms: approach, turn palm down, lift, pause before lifting */
 const Y=new THREE.Vector3(0,1,0);
 function startSwipe(){
   if(!renderer||reduce){slap();return}
-  /* the hand comes in from the left of the screen with the thumb up, turns palm down over the dreidel and slaps down */
+  /* the hand swings in from the left of the screen like a slap, thumb up and palm leading, and at the last
+     moment turns palm down over the dreidel and comes down on it */
   const c=camera.position.clone().sub(controls.target);c.y=0;if(c.lengthSq()<1e-6)c.set(0,0,1);c.normalize();
   const d=new THREE.Vector3(c.z,0,-c.x);
-  const qUp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(Y,d),Y.clone(),d));
-  const qDn=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Y.clone().negate(),new THREE.Vector3().crossVectors(Y,d),d));
+  const f=new THREE.Vector3().crossVectors(d,Y);   /* finger direction, toward the camera */
+  const qUp=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d.clone(),Y.clone(),f));
+  const qDn=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Y.clone().negate(),d.clone(),f));
   swipe={t0:performance.now(),d,qUp,qDn,hit:false,P:new THREE.Vector3(),tDone:null};hand.visible=true;skin.opacity=1;drawSlap()}
 const easeOut=u=>1-(1-u)*(1-u),smooth=u=>u*u*(3-2*u);
 const PALM=new THREE.Vector3(0,4.4,1.5).multiplyScalar(HSC),PT=.95*HSC;   /* palm centre (local) and half thickness, scene cm */
 function placeHand(now){if(!swipe)return;const X=sim.S,t=SW.freeze??(now-swipe.t0);
   const top=100*topZ(sim);let up=0,fwd=0,u=0,zPalm;
   if(!swipe.hit){swipe.P.set(100*X[0],0,-100*X[1])}
-  if(t<SW.in){fwd=-20*(1-easeOut(t/SW.in));zPalm=top+2.5}
-  else if(t<SW.in+SW.turn){u=smooth((t-SW.in)/SW.turn);zPalm=top+2.5+(.1+PT-2.5)*u}
+  const side=-(PT+1.8);   /* palm surface just beside the handle */
+  if(t<SW.in){const v=t/SW.in;fwd=side-24*(1-v)*(1-.35*v);zPalm=top-.3}
+  else if(t<SW.in+SW.turn){u=smooth((t-SW.in)/SW.turn);fwd=side*(1-u);zPalm=top-.3+(.4+PT)*u+1.2*Math.sin(PI*u)}
   else{u=1;if(!swipe.hit){swipe.hit=true;slap()}
     const Hd=sim.hand;zPalm=100*(Hd?Math.max(Hd.zs,Hd.z0-Hd.v*(sim.t-Hd.t0)):topZ(sim))+PT;
     if(done){if(swipe.tDone===null)swipe.tDone=now;const w=(SW.freeze!=null?0:now-swipe.tDone)-SW.wait;
