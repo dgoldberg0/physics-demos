@@ -104,7 +104,7 @@ body.calc .introOnly{display:none!important}
 <label><input type="checkbox" id="cFlick" checked>Flick to push</label>
 <button id="layout" type="button" aria-pressed="true">Graphs side by side</button>
 </div>
-<p class="mut" style="margin:8px 0 0;font-size:.9rem">Positive <var>x</var> is <span id="upDir">up</span>, measured from the equilibrium position. With "Flick to push" on, the block leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses.</span></p>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Positive <var>x</var> is <span id="upDir">up</span>, measured from the equilibrium position. With "Flick to push" on, the block leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step 0.1 s.</span></p>
 
 <div id="graphs">
 <div class="card gS"><h2 id="sceneTitle">The oscillator</h2>
@@ -114,6 +114,7 @@ body.calc .introOnly{display:none!important}
 </div>
 
 <div class="row gC"><button id="play" style="min-width:6em">Play</button>
+<button id="back" aria-label="Step back 0.1 s">◀</button><button id="fwd" aria-label="Step forward 0.1 s">▶</button>
 <button id="t0">Restart</button><span id="read"></span>
 <label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option></select></label></div>
 
@@ -560,7 +561,15 @@ function tick(now){if(!playing)return;const dt=Math.min(.1,Math.max(0,(now-last)
 $('play').onclick=()=>{playing?(stop(),draw()):play()};
 $('t0').onclick=()=>{restart();draw()};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
-  if(e.code==='Space'){e.preventDefault();playing?(stop(),draw()):play()}});
+  if(e.code==='Space'){e.preventDefault();playing?(stop(),draw()):play()}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepT(e.key==='ArrowRight'?1:-1)}});
+/* step 0.1 s: forward runs the simulation on; back rewinds to the stored state and recomputes from there */
+function stepT(d){stop();const target=Math.max(0,Math.round((sim.t+d*.1)*10)/10);
+  if(target<sim.t-1e-9){let i=hist.length-1;while(i>0&&hist[i].t>target+1e-9)i--;const s=hist[i];
+    hist=hist.slice(0,i+1);sim={t:s.t,x:s.x,v:s.v,Wf:s.Wf,Wd:s.Wd};nextRec=s.t+recDt;
+    if(seg.t>s.t)seg={t:s.t,x:s.x,v:s.v};if(wChange>s.t)wChange=s.t}
+  if(target>sim.t+1e-9)advance(target-sim.t);draw()}
+$('back').onclick=()=>stepT(-1);$('fwd').onclick=()=>stepT(1);
 addEventListener('resize',()=>{if(!playing)draw()});
 /* the screen width picks the starting layout; the button overrides it for this visit */
 $('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);draw()};
