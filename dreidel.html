@@ -188,6 +188,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <div class="card f" id="cTh"></div>
 <div class="card f" id="cMu"></div>
 <div class="card f" id="cR"></div>
+<div class="card f" id="cJ"></div>
 </div>
 <div class="row"><label><input type="checkbox" id="cAir" checked>Air drag</label><label><input type="checkbox" id="cRnd" checked>Random letter position at the start</label><button id="reset">Default values</button></div>
 <p class="mut" style="font-size:.85rem;margin:6px 0 0">Changing a value starts a new spin. The dreidel starts with its tip on the floor, tilted by <var>θ</var><sub>0</sub>, spinning about its own axis, with no other motion.</p>
@@ -198,7 +199,7 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <p id="mdl"></p>
 <p>Forces: gravity (<var>g</var> = 9.81 m/s²) at the center of mass; at each point touching the floor (the spherical tip and the corners of the body and handle), a stiff spring and damper for the normal force <var>F</var><sub>N</sub> and Coulomb friction of size <var>μF</var><sub>N</sub> opposing sliding. Friction is smoothed below a slip speed of 0.5 mm/s so that rolling without slipping can be represented; below about 1 mm/s the tip is reported as rolling. The tip also feels a small spin-friction torque <var>μF</var><sub>N</sub> × 0.1 mm from its flattened contact patch, and air drag gives a torque 6 × 10<sup>−11</sup> N·m·s² × <var>ω</var>|<var>ω</var>| (a rough estimate for this size, not a measurement). The floor is flat, rigid apart from a 0.03 mm springy contact, and the same everywhere.</p>
 <p>Method: Newton's second law for the center of mass and <var>d</var><var class=vec>L</var>/<var>dt</var> = <var class=vec>τ</var> for rotation, with the orientation stored as a unit quaternion, solved by fourth-order Runge–Kutta with a 0.05 ms time step. With friction and air drag turned off, energy, <var>L<sub>z</sub></var> and <var>L</var><sub>3</sub> stay constant to better than 0.002% over 2 s, and the tilt range and nutation period match the exact heavy-top result to 0.1%.</p>
-<p>Slap it down gives the side of the body a sudden push (an impulse of 3.5 to 4.5 × 10<sup>−3</sup> N·s) at a point on the axis 1.5 cm above the center of mass, aimed 45° below horizontal in a random direction. That changes the velocity of the center of mass by the impulse divided by <var>M</var> and the angular momentum by the lever arm crossed with the impulse; the dreidel then falls under the same physics as before.</p>
+<p>Slap it down sends in a hand that gives the side of the body a sudden push (an impulse of size <var>J</var>, set by the slider, varied randomly by up to 10%) at a point on the axis 1.5 cm above the center of mass, aimed 45° below horizontal in a random direction. That changes the velocity of the center of mass by the impulse divided by <var>M</var> and the angular momentum by the lever arm crossed with the impulse; the dreidel then falls under the same physics as before. After a slap the animation switches to real time (or faster, if chosen) until the dreidel comes to rest. A stronger slap knocks it down sooner but sends it sliding farther.</p>
 <p style="margin:0">Not included: wobble of the table, bouncing of a hollow plastic dreidel, uneven mass, wear of the tip, air drag on the sideways motion. Real dreidels differ in shape and mass, so treat spin times and which letter comes up as illustrations.</p>
 </div>
 
@@ -309,7 +310,7 @@ function observe(sim){
 }
 /*PHYS-END*/
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,D2R=PI/180,TAU=2*PI;
-const DEF={w:35,th:10,mu:.3,r:2};
+const DEF={w:35,th:10,mu:.3,r:2,J:8};
 let S={...DEF},playing=true,speed=.25,last=performance.now();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* three significant figures, no exponent notation */
@@ -328,6 +329,7 @@ function newSpin(gameSpin){
   sim=makeSim({rTip:S.r/1000,mu:S.mu,air:$('cAir').checked,th0:S.th*D2R,w0:TAU*S.w,az:rnd?Math.random()*TAU:-PI/2,psi0:rnd?Math.random()*TAU:PI/4});
   H=new Float32Array(HMAX*NF);hn=0;nextH=0;fellAt=null;done=false;restT=0;slapped=false;
   L0=Math.max(1e-9,sim.B.I3*TAU*Math.max(S.w,5));
+  if(swipe){swipe=null;hand.visible=false}
   record();buildBody();lastObs=observe(sim);$('badge').hidden=true;drawSlap();drawAll(true)}
 function record(){const o=observe(sim);lastObs=o;if(hn>=HMAX)return;const i=hn*NF;
   H[i]=o.t;H[i+1]=o.th/D2R;H[i+2]=o.w3/TAU;H[i+3]=o.phidot;H[i+4]=o.tipOn?o.slip*1000:NaN;H[i+5]=o.Ntot;H[i+6]=o.KE*1000;H[i+7]=o.PE*1000;
@@ -342,15 +344,15 @@ function advance(T){const t1=sim.t+T,t0=performance.now();
       if(sim.t>120)finish();
       if(performance.now()-t0>30)return false}}
   return true}
-/* slap: a sudden push (impulse) on the side of the body, 1.5 cm above G along the axis,
+/* slap: a sudden push (impulse) of size J (within 10%) on the side of the body, 1.5 cm above G along the axis,
    aimed 45 degrees downward in a random horizontal direction */
 let slapped=false;
-function slap(){if(done)return;const X=sim.S,o=observe(sim),e3=o.e3,d=.015,J=(3.5+Math.random())*1e-3/Math.SQRT2,az=Math.random()*TAU;
+function slap(az){if(done)return;const X=sim.S,o=observe(sim),e3=o.e3,d=.015,J=S.J*(.9+.2*Math.random())*1e-3/Math.SQRT2;
   const r=[e3[0]*d,e3[1]*d,e3[2]*d],Jv=[J*Math.cos(az),J*Math.sin(az),-J];
   for(let i=0;i<3;i++)X[3+i]+=Jv[i]/sim.B.M;
   X[10]+=r[1]*Jv[2]-r[2]*Jv[1];X[11]+=r[2]*Jv[0]-r[0]*Jv[2];X[12]+=r[0]*Jv[1]-r[1]*Jv[0];
   slapped=true;restT=0;lastObs=observe(sim);dirty=true;drawSlap()}
-function drawSlap(){$('slap').hidden=done||slapped}
+function drawSlap(){$('slap').hidden=done||slapped||!!swipe}
 function finish(){done=true;drawSlap();const o=observe(sim),[ch,nm]=LET[$('set').value][o.face];
   const up=o.faceUp>.9;lastFace=up?o.face:null;
   if(up){tally[o.face]=(tally[o.face]||0)+1;$('badge').innerHTML=`Landed: <span class=he>${ch}</span> ${nm} facing up`}
@@ -381,6 +383,17 @@ let grid=null;
 const shC=document.createElement('canvas');shC.width=shC.height=64;{const g=shC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.45)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shC),transparent:true,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.position.y=.01;scene.add(shadow);
 const body=new THREE.Group();body.matrixAutoUpdate=false;scene.add(body);
+/* a cartoon hand (scene cm) that swipes in for the slap: palm faces local +x, fingers point along local +z */
+const hand=new THREE.Group();hand.visible=false;scene.add(hand);
+const skin=new THREE.MeshStandardMaterial({color:0xe0a47c,roughness:.6,transparent:true});
+{const cap=(r,l,x,y,z,rx,rz)=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,l,6,12),skin);m.rotation.set(rx,0,rz||0);m.position.set(x,y,z);hand.add(m)};
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(1.9,6.6,7.4),skin);palm.position.set(0,4.4,0);hand.add(palm);
+ cap(.95,6.6,0,4.4,-3.7,0);cap(.95,6.6,0,4.4,3.7,0);              /* rounded palm edges */
+ [[.8,4.6,1.55],[.85,5.6,3.15],[.85,6.0,4.75],[.82,5.6,6.35]].forEach(([r,l,y])=>cap(r,l,0,y,3.7+l/2,PI/2));
+ cap(.95,4.2,.6,7.9,1.2,PI/2-.75);                                /* thumb */
+ const arm=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.2,14,16),skin);arm.rotation.x=PI/2;arm.position.set(0,4.4,-10.5);hand.add(arm)}
+hand.scale.setScalar(.7);const HSC=.7;
+let swipe=null;   /* {t0, az, dir (scene), ang, hit} */
 const C=new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1); /* physics -> scene axes */
 function faceTex(ch,wood){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   g.fillStyle=wood;g.fillRect(0,0,256,256);
@@ -537,6 +550,7 @@ const SPEC={
  cMu:{name:'Friction coefficient at the tip',html:'Friction coefficient <var>μ</var>',unit:'no unit',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>S.mu,set:v=>S.mu=clamp(v,0,1)},
  cNP:{name:'Number of players',html:'Players',unit:'',min:2,max:8,step:1,fmt:v=>v.toFixed(0),get:()=>GS.n,set:v=>GS.n=clamp(Math.round(v),2,8),after:()=>drawNames()},
  cTok:{name:'Starting tokens per player',html:'Starting tokens each',unit:'tokens',min:3,max:30,step:1,fmt:v=>v.toFixed(0),get:()=>GS.tok,set:v=>GS.tok=clamp(Math.round(v),3,30),after:()=>{}},
+ cJ:{name:'Slap strength',html:'Slap impulse <var>J</var>',unit:'mN·s',min:2,max:20,step:.5,fmt:v=>v.toFixed(1),get:()=>S.J,set:v=>S.J=clamp(v,2,20),after:()=>{}},
  cR:{name:'Tip radius',html:'Tip radius <var>r</var>',unit:'mm',min:.5,max:4,step:.1,fmt:v=>v.toFixed(1),get:()=>S.r,set:v=>S.r=clamp(v,.5,4)}};
 const syncs=[];
 const GS={n:3,tok:10,names:[]};
@@ -584,14 +598,38 @@ function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(cla
   const pr=renderer.getPixelRatio();rtOne.setSize(w*pr,h*pr);rtAcc.setSize(w*pr,h*pr);dirty=true}
 addEventListener('resize',()=>{resize();drawAll(true)});
 function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(playing&&!done){const T=dt*speed,ang=Math.hypot(...lastObs.w)*T,K=renderer&&$('cBlur').checked&&ang>.35?Math.min(16,Math.ceil(ang/.12)):1;
+  if(playing&&!done){const T=dt*(slapped?Math.max(speed,1):speed),ang=Math.hypot(...lastObs.w)*T,K=renderer&&$('cBlur').checked&&ang>.35?Math.min(16,Math.ceil(ang/.12)):1;
     poses=[];for(let k=0;k<K&&!done;k++){advance(T/K);if(K>1&&renderer)poses.push(bodyPose())}
     dirty=true;drawAll(false)}else if(!playing||done)poses=[];
   if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;camera.position.lerpVectors(camAnim.from,camAnim.to,e);if(u>=1)camAnim=null;dirty=true}
+  placeHand(now);
   const moved=controls?controls.update():false;
   if(renderer&&(dirty||moved)){place3D();render();dirty=false}
   requestAnimationFrame(loop)}
 
+
+
+/* ---------- the swiping hand ---------- */
+const SW={in:170,follow:140,out:380};   /* ms: approach, follow-through, retreat */
+function startSwipe(){
+  if(!renderer||reduce){slap(Math.random()*TAU);return}
+  /* the hand sweeps across the screen from left to right, fingers toward the camera, so it never blocks the view */
+  const c=camera.position.clone().sub(controls.target);c.y=0;if(c.lengthSq()<1e-6)c.set(0,0,1);c.normalize();
+  const dir=new THREE.Vector3(c.z,0,-c.x),az=Math.atan2(-dir.z,dir.x);
+  swipe={t0:performance.now(),az,dir,ang:Math.atan2(c.x,c.z),hit:false};hand.visible=true;skin.opacity=1;drawSlap()}
+const ease=u=>u*u*u;
+function placeHand(now){if(!swipe)return;const X=sim.S,G=P3(X[0],X[1],0),t=SW.freeze??(now-swipe.t0),d=swipe.dir;
+  hand.rotation.y=swipe.ang;
+  /* contact: palm surface 1.4 cm from the axis, dreidel at local z = 2.5 cm */
+  const off=new THREE.Vector3(1.4+.95*HSC,0,2.5*HSC).applyAxisAngle(new THREE.Vector3(0,1,0),swipe.ang);
+  if(!swipe.c)swipe.c=G.clone();if(!swipe.hit)swipe.c.copy(G);
+  const base=swipe.c.clone().sub(off);let s,lift=0;
+  if(t<SW.in){s=-22*(1-ease(t/SW.in));lift=2*(1-t/SW.in)}
+  else{if(!swipe.hit){swipe.hit=true;slap(swipe.az)}
+    if(t<SW.in+SW.follow){const u=(t-SW.in)/SW.follow;s=5*(1-(1-u)*(1-u))}
+    else{const u=Math.min(1,(t-SW.in-SW.follow)/SW.out);s=5+5*u;lift=8*u*u;skin.opacity=1-u;
+      if(u>=1){swipe=null;hand.visible=false;drawSlap();return}}}
+  hand.position.copy(base).addScaledVector(d,s);hand.position.y=lift;dirty=true}
 
 /* ---------- the dreidel game (pass and play) ---------- */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -652,7 +690,7 @@ function drawGame(){const b=$('again');
   $('board').querySelectorAll('.stk input').forEach(e=>e.onchange=()=>sb(+e.dataset.i,+e.value));
   $('gEnd').hidden=!on;$('gNew').textContent=on?'Start over':'New game'}
 $('gStart').onclick=startGame;
-$('slap').onclick=()=>{if(done||slapped)return;slap();if(GM.on&&GM.spinning){GM.msg=`${esc(GM.players[GM.cur].name)} slapped it down!`;drawGame()}if(!playing){playing=true;$('play').textContent='Pause';last=performance.now()}};
+$('slap').onclick=()=>{if(done||slapped||swipe)return;startSwipe();if(GM.on&&GM.spinning){GM.msg=`${esc(GM.players[GM.cur].name)} slapped it down!`;drawGame()}if(!playing){playing=true;$('play').textContent='Pause';last=performance.now()}};
 $('gEnd').onclick=()=>endGame(true);
 $('gNew').onclick=()=>{GM={on:false,spinning:false};$('gSetup').hidden=false;$('gPlay').hidden=true;$('glog').textContent='';drawGame()};
 drawNames();
@@ -672,6 +710,6 @@ syncs.forEach(g=>g());newSpin();drawModel();drawTally();drawGame();resize();appl
 if(renderer){controls.target.set(0,2.4,0);setView('iso',true)}
 requestAnimationFrame(loop);
 /* hooks for testing */
-window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn}),game:()=>GM,slap:()=>$('slap').click(),land:f=>{GM.spinning=false;gameLand(f);drawGame()},spin:()=>$('again').click()};
+window.__sim={sim:()=>sim,obs:()=>lastObs,advance:T=>{const tg=sim.t+T;while(sim.t<tg-1e-9&&!done)advance(tg-sim.t);dirty=true;drawAll(true)},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),done:()=>done,H:()=>({H,hn}),game:()=>GM,SW,slap:()=>$('slap').click(),land:f=>{GM.spinning=false;gameLand(f);drawGame()},spin:()=>$('again').click()};
 </script>
 </main></body></html>
