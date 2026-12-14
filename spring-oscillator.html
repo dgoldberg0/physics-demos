@@ -30,9 +30,9 @@ label{display:flex;gap:6px;align-items:center;cursor:pointer}
 @media (min-width:720px){
  #layout{display:inline-block}
  main{max-width:1400px}
- body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s m" "c m" "e p" "r r";gap:0 10px;align-items:start}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s m" "c m" "t t" "e p" "r r";gap:0 10px;align-items:start}
  body:not(.stack) .resIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
- .gS{grid-area:s}.gC{grid-area:c}.gM{grid-area:m}.gE{grid-area:e}.gP{grid-area:p}.gR{grid-area:r}}
+ .gT{grid-area:t}.gS{grid-area:s}.gC{grid-area:c}.gM{grid-area:m}.gE{grid-area:e}.gP{grid-area:p}.gR{grid-area:r}}
 @media (hover:none){.keys{display:none}}
 svg{display:block;width:100%;height:auto}
 .g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
@@ -87,32 +87,19 @@ body.calc .introOnly{display:none!important}
 <span class="seg" role="group" aria-label="Level of detail"><button type="button" id="lvI" aria-pressed="true">Intro (algebra)</button><button type="button" id="lvC" aria-pressed="false">Calculus</button></span></div>
 
 <div class="card">
+<div class="row" style="margin:0 0 4px;justify-content:center"><label><input type="checkbox" id="onDrag">Fluid drag</label><label><input type="checkbox" id="onDrive">Driving force</label></div>
 <div class="eq" id="eqSym"></div>
 <div class="eq" id="eqNum"></div>
 <div class="eq calcOnly" id="eqSol"></div>
 </div>
 
-<div class="row">
-<label><input type="checkbox" id="cX" checked>Position <var>x</var></label>
-<label><input type="checkbox" id="cV">Velocity <var>v</var></label>
-<label><input type="checkbox" id="cA">Acceleration <var>a</var></label>
-<label><input type="checkbox" id="cEnv">Exponential envelope</label>
-<label><input type="checkbox" id="cEn" checked>Energy</label>
-<label><input type="checkbox" id="cPh">Phase space</label>
-<label><input type="checkbox" id="cRes" checked>Resonance curve</label>
-<label><input type="checkbox" id="cCmp">Compare fluids</label>
-<label><input type="checkbox" id="cF" checked>Force arrows</label>
-<label><input type="checkbox" id="cHand">Hand drives the top</label>
-<label><input type="checkbox" id="cFlick" checked>Flick to push</label>
-<button id="layout" type="button" aria-pressed="true">Graphs side by side</button>
-</div>
-<p class="mut" style="margin:8px 0 0;font-size:.9rem">Positive <var>x</var> is <span id="upDir">up</span>, measured from the equilibrium position. With "Flick to push" on, the block leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step back and forward.</span></p>
-
 <div id="graphs">
 <div class="card gS"><h2 id="sceneTitle">The oscillator</h2>
+<div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cF" checked>Force arrows</label><label><input type="checkbox" id="cHand">Hand drives the top</label><label><input type="checkbox" id="cFlick" checked>Flick to push</label></div>
 <svg id="scene" role="img" aria-label="Block on a spring in a tank of fluid. Drag the block to set its starting position."></svg>
 <div class="row mut leg" id="legF"><span><span class="arr" style="color:var(--a)">→</span> <span id="legSp"></span></span><span><span class="arr" style="color:var(--r)">→</span> fluid drag</span><span id="legDr"><span class="arr" style="color:var(--p)">→</span> driving force</span><span id="legHand"><span class="arr" style="color:var(--p)">↕</span> hand travel ±<var>D</var>, <var>D</var> = <var>F</var><sub>0</sub>/<var>k</var></span><span><span class="key" style="border-color:var(--w)"></span> starting position <var>x</var><sub>0</sub></span></div>
 <div class="mut note" id="legFs"></div>
+<div class="mut note">Positive <var>x</var> is <span id="upDir">up</span>, measured from equilibrium. Drag the block to set where it starts. With "Flick to push" on, it leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step back and forward.</span></div>
 </div>
 
 <div class="row gC"><button id="play" style="min-width:6em">Play</button>
@@ -122,13 +109,16 @@ body.calc .introOnly{display:none!important}
 <label>Step <select id="stepSz"><option value="0.01">0.01 s</option><option value="0.02" selected>0.02 s</option><option value="0.05">0.05 s</option><option value="0.1">0.1 s</option></select></label></div>
 
 <div class="card gM" id="motCard"><h2>Motion versus time</h2>
+<div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cX" checked>Position <var>x</var></label><label><input type="checkbox" id="cV">Velocity <var>v</var></label><label><input type="checkbox" id="cA">Acceleration <var>a</var></label><label><input type="checkbox" id="cEnv">Exponential envelope</label></div>
 <svg id="gx" role="img" aria-label="Position versus time"></svg>
 <div class="row mut leg" id="legEnv"><span><span class="key d" style="border-color:var(--mut)"></span> envelope ±<var>A</var>e<sup>−<var>γt</var></sup>, drawn ahead of time</span></div>
 <div class="mut note" id="envNote"></div>
 <svg id="gv" role="img" aria-label="Velocity versus time"></svg>
 <svg id="ga" role="img" aria-label="Acceleration versus time"></svg>
-<div class="mut note" id="motNote" hidden>Turn on a graph with the checkboxes above.</div>
+<div class="mut note" id="motNote" hidden>Tick position, velocity or acceleration above to show a graph.</div>
 </div>
+
+<div class="row gT" style="margin-top:12px"><span class="mut">More graphs:</span><label><input type="checkbox" id="cEn" checked>Energy</label><label><input type="checkbox" id="cPh">Phase space</label><label><input type="checkbox" id="cRes" checked>Resonance curve</label><button id="layout" type="button" aria-pressed="true">Graphs side by side</button></div>
 
 <div class="card gE" id="enCard"><h2>Energy versus time</h2>
 <svg id="ge" role="img" aria-label="Energy versus time"></svg>
@@ -143,6 +133,7 @@ body.calc .introOnly{display:none!important}
 </div>
 
 <div class="card gR" id="resCard"><h2>Resonance: steady-state response versus drive frequency</h2>
+<div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cCmp">Compare fluids</label></div>
 <div class="resIn"><svg id="gra" role="img" aria-label="Steady-state amplitude versus drive angular frequency"></svg>
 <svg id="grp" role="img" aria-label="Phase lag versus drive angular frequency"></svg></div>
 <div class="row mut leg"><span><span class="key" style="border-color:var(--w)"></span> this fluid</span><span><span class="dot" style="background:var(--w)"></span> current drive <var>ω</var></span><span><span class="dot" style="border:2px solid var(--ink);box-sizing:border-box"></span> amplitude the simulation shows now (last drive period)</span><span><span class="key d" style="border-color:var(--mut)"></span> <var>ω</var><sub>0</sub></span><span id="legCmp">thin lines: the fluid presets, in their tank colors</span></div>
@@ -447,19 +438,19 @@ function regime(){const dr=S.F0>0?', driven':'';
 function drawText(){
   const calc=level==='c',quad=S.drag==='c',dragS=quad?`${O('−')}${V('c')}${V('v')}|${V('v')}|`:`${O('−')}${V('b')}${V('v')}`;
   const ddx=FR(`d<sup>2</sup>${V('x')}`,`d${V('t')}<sup>2</sup>`),dx=FR(`d${V('x')}`,`d${V('t')}`);
-  const drvS=`${V('F')}<sub>0</sub>&thinsp;cos(${V('ω')}${V('t')})`;
+  const drvS=`${V('F')}<sub>0</sub>&thinsp;cos(${V('ω')}${V('t')})`,dOn=(quad?S.c:S.b)>0,fOn=S.F0>0;
   if(!calc){
-    $('eqSym').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−${V('k')}${V('x')}${dragS}</span> <span class=nw>${O('+')}${drvS}</span>`;
+    $('eqSym').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−${V('k')}${V('x')}${dOn?dragS:''}</span>${fOn?` <span class=nw>${O('+')}${drvS}</span>`:''}`;
     const dn=quad?`${O('−')}(${sig(S.c)}${U('kg/m')})${V('v')}|${V('v')}|`:`${O('−')}(${sig(S.b)}${U('kg/s')})${V('v')}`;
-    $('eqNum').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−(${sig(S.k)}${U('N/m')})${V('x')}</span>&#8203;<span class=nw>${dn}</span>&#8203;<span class=nw>${O('+')}(${sig(S.F0)}${U('N')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`}
+    $('eqNum').innerHTML=`<span class=nw>${V('F')}<sub>net</sub>${O('=')}−(${sig(S.k)}${U('N/m')})${V('x')}</span>${dOn?`&#8203;<span class=nw>${dn}</span>`:''}${fOn?`&#8203;<span class=nw>${O('+')}(${sig(S.F0)}${U('N')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`:''}`}
   else{
     const dq=quad?`${O('+')}${V('c')}${dx}|${dx}|`:`${O('+')}${V('b')}${dx}`;
-    $('eqSym').innerHTML=`<span class=nw>${V('m')}${ddx}${dq}</span> <span class=nw>${O('+')}${V('k')}${V('x')}${O('=')}${drvS}</span>`;
+    $('eqSym').innerHTML=`<span class=nw>${V('m')}${ddx}${dOn?dq:''}</span> <span class=nw>${O('+')}${V('k')}${V('x')}${O('=')}${fOn?drvS:'0'}</span>`;
     const cq=quad?`${O('+')}(${sig(S.c/S.m)}${U('m<sup>−1</sup>')})${dx}|${dx}|`:`${O('+')}(${sig(2*gam())}${U('s<sup>−1</sup>')})${dx}`;
-    $('eqNum').innerHTML=`<span class=nw>${ddx}${cq}</span>&#8203;<span class=nw>${O('+')}(${sig(S.k/S.m)}${U('s<sup>−2</sup>')})${V('x')}</span>&#8203;<span class=nw>${O('=')}(${sig(S.F0/S.m)}${U('m/s<sup>2</sup>')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`;
+    $('eqNum').innerHTML=`<span class=nw>${ddx}${dOn?cq:''}</span>&#8203;<span class=nw>${O('+')}(${sig(S.k/S.m)}${U('s<sup>−2</sup>')})${V('x')}</span>&#8203;<span class=nw>${O('=')}${fOn?`(${sig(S.F0/S.m)}${U('m/s<sup>2</sup>')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]`:'0'}</span>`;
     let sol='',z=zeta(),g='e<sup>−'+V('γ')+V('t')+'</sup>';
-    if(quad)sol=`Quadratic drag: no exact formula. The amplitude falls roughly as ${V('A')}<sub>0</sub>/(1${O('+')}${V('αt')}), not exponentially.`;
-    else if(S.b===0)sol=`Undamped: ${V('x')}${O('=')}${V('A')}&thinsp;cos(${V('ω')}<sub>0</sub>${V('t')}${O('+')}${V('φ')})`;
+    if(quad&&dOn)sol=`Quadratic drag: no exact formula. The amplitude falls roughly as ${V('A')}<sub>0</sub>/(1${O('+')}${V('αt')}), not exponentially.`;
+    else if(!dOn)sol=`Undamped: ${V('x')}${O('=')}${V('A')}&thinsp;cos(${V('ω')}<sub>0</sub>${V('t')}${O('+')}${V('φ')})`;
     else if(Math.abs(z-1)<.005)sol=`Critically damped: ${V('x')}${O('=')}(${V('C')}<sub>1</sub>${O('+')}${V('C')}<sub>2</sub>${V('t')})${g}`;
     else if(z<1)sol=`Underdamped: ${V('x')}${O('=')}${V('A')}${g}&thinsp;cos(${V('ω')}<sub>d</sub>${V('t')}${O('+')}${V('φ')})`;
     else sol=`Overdamped: ${V('x')}${O('=')}${V('C')}<sub>1</sub>e<sup>−(${V('γ')}−${V('β')})${V('t')}</sup>${O('+')}${V('C')}<sub>2</sub>e<sup>−(${V('γ')}+${V('β')})${V('t')}</sup>`;
@@ -511,6 +502,8 @@ function draw(){
   if($('cX').checked)drawTimeGraph('gx','x','x','m',css('--a'),.05);
   if($('cV').checked)drawTimeGraph('gv','v','v','m/s',css('--b'),.05);
   if($('cA').checked)drawTimeGraph('ga','a','a','m/s²',css('--acc'),.05);
+  /* a lone energy or phase-space card takes the full width */
+  $('enCard').style.gridColumn=$('cPh').checked?'':'1 / -1';$('phCard').style.gridColumn=$('cEn').checked?'':'1 / -1';
   show('enCard',$('cEn').checked);if($('cEn').checked)drawEnergy();
   show('phCard',$('cPh').checked);if($('cPh').checked)drawPhase();
   show('resCard',$('cRes').checked);if($('cRes').checked)drawRes();
@@ -557,7 +550,7 @@ Object.entries(SPEC).forEach(([id,sp])=>{const box=$(id),keys=Object.keys(sp.mod
     r.setAttribute('aria-label',c.name+' slider');if(keys.length>1)$(id+'m').value=sp.mode()})});
 function refresh(){syncs.forEach(g=>g());
   $('gNote').innerHTML=S.hor?'Horizontal spring on a frictionless surface: gravity is at right angles to the motion and has no effect.':'Gravity shifts the equilibrium down by '+V('mg')+'/'+V('k')+' but does not change the motion about it.';
-  $('horB').setAttribute('aria-pressed',S.hor);draw()}
+  $('horB').setAttribute('aria-pressed',S.hor);$('onDrag').checked=(S.drag==='b'?S.b:S.c)>0;$('onDrive').checked=S.F0>0;draw()}
 document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{S[S.drag]=FLUIDS[+b.dataset.fl][S.drag];changed('seg')});
 $('crit').onclick=()=>{S.b=bCrit();changed('seg')};
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=+b.dataset.g;S.hor=false;changed('restart')});
@@ -566,6 +559,10 @@ $('wEq').onclick=()=>{S.w=w0();changed('drive')};
 $('reset').onclick=()=>{S={...DEF};wMode='r';stop();restart();refresh()};
 ['cX','cV','cA','cEnv','cEn','cPh','cRes','cCmp','cF','cHand'].forEach(i=>$(i).onchange=draw);
 document.querySelectorAll('[data-en]').forEach(c=>c.onchange=draw);
+/* equation-box switches: off remembers the value, on brings it back (or a sensible start: water, 2.00 N) */
+const kept={b:FLUIDS[2].b,c:FLUIDS[2].c,F0:2};
+$('onDrag').onchange=e=>{const k=S.drag;if(e.target.checked)S[k]=kept[k]||FLUIDS[2][k];else{if(S[k]>0)kept[k]=S[k];S[k]=0}changed('seg')};
+$('onDrive').onchange=e=>{if(e.target.checked)S.F0=kept.F0||2;else{if(S.F0>0)kept.F0=S.F0;S.F0=0}changed('drive')};
 function setLevel(l){level=l;document.body.classList.toggle('calc',l==='c');$('lvI').setAttribute('aria-pressed',l==='i');$('lvC').setAttribute('aria-pressed',l==='c');draw()}
 $('lvI').onclick=()=>setLevel('i');$('lvC').onclick=()=>setLevel('c');
 
