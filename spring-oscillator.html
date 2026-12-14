@@ -130,6 +130,7 @@ body.maxOn{overflow:hidden}
 
 <div class="card gM" id="motCard"><h2 class="hd"><span>Motion versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cX" checked>Position <var>x</var></label><label><input type="checkbox" id="cV">Velocity <var>v</var></label><label><input type="checkbox" id="cA">Acceleration <var>a</var></label><label><input type="checkbox" id="cEnv">Exponential envelope</label></div>
+<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
 <svg id="gx" role="img" aria-label="Position versus time"></svg>
 <div class="row mut leg" id="legEnv"><span><span class="key d" style="border-color:var(--mut)"></span> envelope ±<var>A</var>e<sup>−<var>γt</var></sup>, drawn ahead of time</span></div>
 <div class="mut note" id="envNote"></div>
@@ -141,6 +142,7 @@ body.maxOn{overflow:hidden}
 <div class="row gT" style="margin-top:12px"><span class="mut">More graphs:</span><label><input type="checkbox" id="cEn" checked>Energy</label><label><input type="checkbox" id="cPh">Phase space</label><label><input type="checkbox" id="cRes" checked>Resonance curve</label><button id="layout" type="button" aria-pressed="true">Graphs side by side</button></div>
 
 <div class="card gE" id="enCard"><h2 class="hd"><span>Energy versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
+<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
 <svg id="ge" role="img" aria-label="Energy versus time"></svg>
 <div class="row mut leg" id="enKeys"><label><input type="checkbox" data-en="K" checked><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></label><label><input type="checkbox" data-en="U" checked><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></label><label><input type="checkbox" data-en="E" checked><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></label><label><input type="checkbox" data-en="Wf" checked><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</label><label id="legW"><input type="checkbox" data-en="Wd" checked><span class="key d" style="border-color:var(--p)"></span> work done by the drive</label></div>
 <div class="mut note">Tick or untick a curve to show or hide it; the scale fits the curves shown. With a drive on, the energy lost and the work done keep growing, so hide them to watch <var>K</var>, <var>U</var> and <var>E</var>.</div>
@@ -199,7 +201,8 @@ body.maxOn{overflow:hidden}
 
 <script>
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI;
-const TW=10,XLIM=.3,VLIM=3;
+const PTW=10,XLIM=.3,VLIM=3;
+let TW=10,winSel='10',viewT0=null; /* time-graph window: length in s, and its left edge when scrolled back (null follows the present) */
 /* illustrative fluids: b in kg/s (linear), c in kg/m (quadratic), tank tint and opacity */
 const FLUIDS=[
  {name:'Vacuum',b:0,c:0,col:[128,128,128],al:0},
@@ -241,14 +244,14 @@ function steady(w,F0,drag,coef){const w0s=S.k/S.m,f=F0/S.m,D=w0s-w*w;
 
 function sample(){const{t,x,v,Wf,Wd}=sim,f=force(t,x,v),K=.5*S.m*v*v,U=.5*S.k*x*x;
   return{t,x,v,a:(f.fs+f.fd+f.fdr)/S.m,K,U,E:K+U,Wf,Wd}}
-function restart(){sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
+function restart(){viewT0=null;sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
   recDt=Math.min(.01,TAU/Math.max(w0(),S.w)/40);nextRec=recDt;sceneR=niceUp(Math.max(XLIM,Math.abs(S.x0))*1.15)}
 function advance(dt){let y=[sim.x,sim.v,sim.Wf,sim.Wd],t=sim.t;const end=t+dt;
   while(t<end-1e-12){const h=Math.min(stepSize(y[1]),end-t);y=rk4(t,y,h);t+=h;
     if(!Number.isFinite(y[0])){y=[0,0,y[2],y[3]]}
     if(t>=nextRec-1e-12){sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};hist.push(sample());nextRec+=recDt;if(nextRec<t)nextRec=t+recDt}}
   sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};
-  const p0=Math.floor(t/TW)*TW-TW;if(hist.length>4000&&hist[0].t<p0){let i=0;while(i<hist.length&&hist[i].t<p0)i++;hist=hist.slice(i)}
+  if(hist.length>300000||hist[0].t<t-600){const p0=Math.max(t-600,hist[hist.length-250000]?hist[hist.length-250000].t:-1);let i=0;while(i<hist.length&&hist[i].t<p0)i++;hist=hist.slice(i)}
   if(Math.abs(sim.x)>sceneR*.95)sceneR=niceUp(Math.abs(sim.x)*1.15)}
 /* any change of drag or drive: the envelope and the measured amplitude start again from now */
 const newSeg=()=>{seg={t:sim.t,x:sim.x,v:sim.v}};
@@ -380,9 +383,26 @@ function drawScene(){
   geo={eq,pxR,R,sgn,hor,svg,W,H}}
 
 /* ---------- graphs versus time ---------- */
-const tTicks=t0=>({out:[0,2,4,6,8,10].map(v=>v+t0),dec:0});
-function pageT0(){return Math.floor(sim.t/TW+1e-9)*TW}
-function pageData(t0){return hist.filter(s=>s.t>=t0-1e-9)}
+const nice125=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;for(const n of[1,1.5,2,3,4,5,6,8,10])if(m<=n+1e-9)return n*e;return 10*e};
+function tTicks(t0){const st=TW/5,out=[];for(let v=Math.ceil(t0/st-1e-9)*st;v<=t0+TW+1e-9;v+=st)out.push(Math.round(v/st)*st);return{out,dec:st<1?1:0}}
+function liveT0(){return winSel==='all'?Math.floor(hist[0].t):Math.floor(sim.t/TW+1e-9)*TW}
+function setSpan(){if(winSel==='all'){viewT0=null;TW=nice125(Math.max(10,sim.t-Math.floor(hist[0].t)))}else TW=+winSel}
+function pageT0(){setSpan();if(viewT0!=null&&viewT0>=liveT0()-1e-9)viewT0=null;return viewT0==null?liveT0():viewT0}
+function pageData(t0){let i=0,j=hist.length;while(i<j&&hist[i].t<t0-1e-9)i++;const out=[];for(;i<j&&hist[i].t<=t0+TW+1e-9;i++)out.push(hist[i]);return out}
+/* long windows hold far more samples than pixels: keep the first, lowest, highest and last point in each pixel column */
+function thin(d,key,F){if(d.length<4*F.W)return d.map(s=>[F.X(s.t),F.Y(s[key])]);const out=[];let col=null,b=[];
+  const flush=()=>{if(!b.length)return;let lo=b[0],hi=b[0];b.forEach(s=>{if(s[key]<lo[key])lo=s;if(s[key]>hi[key])hi=s});
+    [b[0],...(lo.t<hi.t?[lo,hi]:[hi,lo]),b[b.length-1]].forEach(s=>out.push([F.X(s.t),F.Y(s[key])]));b=[]};
+  d.forEach(s=>{const c=Math.floor(F.X(s.t));if(c!==col){flush();col=c}b.push(s)});flush();return out}
+const nowIn=t0=>sim.t>=t0-1e-9&&sim.t<=t0+TW+1e-9;
+/* scroll and window controls, shared by the motion and energy graphs */
+function navSync(){const all=winSel==='all',t0=pageT0(),live=viewT0==null;
+  document.querySelectorAll('.tnav').forEach(n=>{n.querySelector('select').value=winSel;
+    n.querySelector('[data-nav=back]').disabled=all||t0<=Math.floor(hist[0].t)+1e-9;
+    n.querySelector('[data-nav=fwd]').disabled=all||live;n.querySelector('[data-nav=live]').disabled=live;
+    n.querySelector('.twin').innerHTML=V('t')+' = '+fmt(t0,TW/5<1?1:0)+' to '+fmt(t0+TW,TW/5<1?1:0)+' s'+(live?'':' (earlier)')})}
+function pan(dt){if(winSel==='all')return;const t0=pageT0(),lo=Math.floor(hist[0].t);let n=t0+dt;
+  if(n>=liveT0()-1e-9)viewT0=null;else viewT0=Math.max(lo,n);draw()}
 function envelope(){ /* linear drag, no drive, underdamped or undamped */
   if(S.drag!=='b'||S.F0>0)return null;const g=gam(),w0v=w0();if(g>=w0v)return null;
   const wd=Math.sqrt(w0v*w0v-g*g),A1=Math.hypot(seg.x,(seg.v+g*seg.x)/wd);return{t1:seg.t,A1,g}}
@@ -395,9 +415,10 @@ function drawTimeGraph(id,key,lab,unit,col,floor){
   if(env&&env.A1>0){const ts=Math.max(t0,env.t1),n=200,up=[],dn=[];
     for(let i=0;i<=n;i++){const t=ts+(t0+TW-ts)*i/n,A=env.A1*Math.exp(-env.g*(t-env.t1));up.push([F.X(t),F.Y(A)]);dn.push([F.X(t),F.Y(-A)])}
     [up,dn].forEach(p=>el(F.g,'path',{d:path(p),fill:'none',stroke:css('--mut'),'stroke-width':1.6,'stroke-dasharray':'6 5'}))}
-  el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[key])]).concat([[F.X(sim.t),F.Y(sample()[key])]])),fill:'none',stroke:col,'stroke-width':2.6,'stroke-linejoin':'round'});
-  el(F.g,'line',{x1:F.X(sim.t),x2:F.X(sim.t),y1:F.Y(ym),y2:F.Y(-ym),stroke:css('--mut'),'stroke-width':1,'stroke-dasharray':'3 3'});
-  el(F.g,'circle',{cx:F.X(sim.t),cy:F.Y(sample()[key]),r:5.5,fill:col})}
+  const now=nowIn(t0),pts=thin(d,key,F);if(now)pts.push([F.X(sim.t),F.Y(sample()[key])]);
+  el(F.g,'path',{d:path(pts),fill:'none',stroke:col,'stroke-width':TW>20?2:2.6,'stroke-linejoin':'round'});
+  if(now){el(F.g,'line',{x1:F.X(sim.t),x2:F.X(sim.t),y1:F.Y(ym),y2:F.Y(-ym),stroke:css('--mut'),'stroke-width':1,'stroke-dasharray':'3 3'});
+    el(F.g,'circle',{cx:F.X(sim.t),cy:F.Y(sample()[key]),r:5.5,fill:col})}}
 function drawEnergy(){
   const t0=pageT0(),d=pageData(t0),svg=$('ge'),drv=d.some(s=>Math.abs(s.Wd)>1e-12)||S.F0>0;
   const on={};document.querySelectorAll('[data-en]').forEach(c=>on[c.dataset.en]=c.checked);if(!drv)on.Wd=false;
@@ -405,12 +426,12 @@ function drawEnergy(){
   let hi=1e-6,lo=0;d.forEach(s=>keys.forEach(k=>{hi=Math.max(hi,s[k]);lo=Math.min(lo,s[k])}));
   const y1=niceUp(hi*1.05),y0=lo<0?-niceUp(-lo*1.05):0;
   const F=frame(svg,{xt:tTicks(t0),x0:t0,x1:t0+TW,y0,y1,xl:IT('t')+' (s)',yl:'Energy (J)'});
-  const line=(k,col,w,dash)=>{if(on[k])el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[k])])),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'})};
+  const line=(k,col,w,dash)=>{if(on[k])el(F.g,'path',{d:path(thin(d,k,F)),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'})};
   line('Wf',css('--r'),2.2,'7 4');line('Wd',css('--p'),2.2,'7 4');
   line('K',css('--a'),2.2);line('U',css('--acc'),2.2);line('E',css('--ink'),3);
   $('legW').hidden=!drv}
 function drawPhase(){
-  const d=hist.filter(s=>s.t>=sim.t-TW-1e-9),svg=$('gp');let mx=.05,mv=.05;d.forEach(s=>{mx=Math.max(mx,Math.abs(s.x));mv=Math.max(mv,Math.abs(s.v))});
+  const d=hist.filter(s=>s.t>=sim.t-PTW-1e-9),svg=$('gp');let mx=.05,mv=.05;d.forEach(s=>{mx=Math.max(mx,Math.abs(s.x));mv=Math.max(mv,Math.abs(s.v))});
   const X=niceUp(mx*1.05),V=niceUp(mv*1.05);
   const F=frame(svg,{x0:-X,x1:X,y0:-V,y1:V,xl:IT('x')+' (m)',yl:IT('v')+' (m/s)',H:W=>clamp(Math.round(W*.62),220,360)});
   el(F.g,'path',{d:path(d.map(s=>[F.X(s.x),F.Y(s.v)]).concat([[F.X(sim.x),F.Y(sim.v)]])),fill:'none',stroke:css('--b'),'stroke-width':2.2,'stroke-linejoin':'round'});
@@ -531,7 +552,7 @@ function draw(){
   show('enCard',$('cEn').checked);if($('cEn').checked)drawEnergy();
   show('phCard',$('cPh').checked);if($('cPh').checked)drawPhase();
   show('resCard',$('cRes').checked);if($('cRes').checked)drawRes();
-  drawText()}
+  navSync();drawText()}
 
 /* ---------- controls: slider, arrow buttons and typed box ---------- */
 /* kind: 'restart' starts the run again from x0, v0; 'seg' keeps the motion going from where it is */
@@ -600,6 +621,15 @@ document.querySelectorAll('[data-en]').forEach(c=>c.onchange=draw);
 const kept={b:FLUIDS[2].b,c:FLUIDS[2].c,F0:2};
 $('onDrag').onchange=e=>{const k=S.drag;if(e.target.checked)S[k]=kept[k]||FLUIDS[2][k];else{if(S[k]>0)kept[k]=S[k];S[k]=0}changed('seg')};
 $('onDrive').onchange=e=>{if(e.target.checked)S.F0=kept.F0||2;else{if(S.F0>0)kept.F0=S.F0;S.F0=0}changed('drive')};
+document.querySelectorAll('.tnav').forEach(n=>{n.querySelector('select').onchange=e=>{winSel=e.target.value;viewT0=null;draw()};
+  n.querySelector('[data-nav=back]').onclick=()=>pan(-TW/2);n.querySelector('[data-nav=fwd]').onclick=()=>pan(TW/2);
+  n.querySelector('[data-nav=live]').onclick=()=>{viewT0=null;draw()}});
+/* drag sideways on a time graph to scroll it */
+['gx','gv','ga','ge'].forEach(id=>{const g=$(id);g.style.touchAction='pan-y';g.style.cursor='ew-resize';
+  g.addEventListener('pointerdown',e=>{if(winSel==='all')return;const x0=e.clientX,t0=pageT0(),w=g.getBoundingClientRect().width*.88;g.setPointerCapture(e.pointerId);
+    const mv=ev=>{const n=t0-(ev.clientX-x0)/w*TW,lo=Math.floor(hist[0].t);viewT0=n>=liveT0()-1e-9?null:Math.max(lo,n);if(!playing)draw()};
+    const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up)};
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})});
 function setLevel(l){level=l;document.body.classList.toggle('calc',l==='c');$('lvI').setAttribute('aria-pressed',l==='i');$('lvC').setAttribute('aria-pressed',l==='c');draw()}
 $('lvI').onclick=()=>setLevel('i');$('lvC').onclick=()=>setLevel('c');
 
@@ -619,7 +649,7 @@ function startDrag(e){e.preventDefault();stop();
       if(tn-lastS.t<80&&tn-old.t>5){v=(lastS.x-old.x)/((tn-old.t)/1000);if(Math.abs(v)<.05)v=0}}
     S.v0=Math.round(clamp(v,-VLIM,VLIM)*100)/100;restart();refresh();play()};
   addEventListener('pointermove',mv);addEventListener('pointerup',upf);addEventListener('pointercancel',upf)}
-function restartQuiet(){sim.t=0;sim.Wf=0;sim.Wd=0;hist=[sample()];seg={t:0,x:sim.x,v:0};wChange=0}
+function restartQuiet(){viewT0=null;sim.t=0;sim.Wf=0;sim.Wd=0;hist=[sample()];seg={t:0,x:sim.x,v:0};wChange=0}
 
 /* ---------- time ---------- */
 function stop(){playing=false;$('play').textContent=$('mPlay').textContent='Play'}
