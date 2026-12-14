@@ -14,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,san
 main{max-width:1000px;margin:0 auto;padding:16px}
 h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
 p{margin:0 0 12px}.mut{color:var(--mut)}
+a{color:var(--a)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
 button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
@@ -80,7 +81,7 @@ body.calc .introOnly{display:none!important}
 .notes li{margin-bottom:6px}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Mass on a spring: damping and resonance</h1><button id="theme" type="button"></button></div>
-<p class="mut" style="margin-top:4px">A block hangs from a spring inside a tank of fluid. With no fluid it oscillates forever (simple harmonic motion). Thicker fluids damp the motion more, all the way past critical damping. Add a driving force to explore resonance. <b style="color:var(--ink)">Drag the block</b> to choose where it starts; flick it as you let go to give it a push.</p>
+<p class="mut" style="margin-top:4px">A block hangs from a spring inside a tank of fluid. With no fluid it oscillates forever (simple harmonic motion). Thicker fluids damp the motion more, all the way past critical damping. Add a driving force to explore resonance. <b style="color:var(--ink)">Drag the block</b> to choose where it starts; flick it as you let go to give it a push. <a href="spring-oscillator-physics.html">How the physics works</a> explains every model on this page.</p>
 
 <div class="row" style="margin-top:0"><span class="mut">Level of detail</span>
 <span class="seg" role="group" aria-label="Level of detail"><button type="button" id="lvI" aria-pressed="true">Intro (algebra)</button><button type="button" id="lvC" aria-pressed="false">Calculus</button></span></div>
@@ -131,7 +132,8 @@ body.calc .introOnly{display:none!important}
 
 <div class="card gE" id="enCard"><h2>Energy versus time</h2>
 <svg id="ge" role="img" aria-label="Energy versus time"></svg>
-<div class="row mut leg"><span><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></span><span><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></span><span><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></span><span><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</span><span id="legW"><span class="key d" style="border-color:var(--p)"></span> work done by the drive</span></div>
+<div class="row mut leg" id="enKeys"><label><input type="checkbox" data-en="K" checked><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></label><label><input type="checkbox" data-en="U" checked><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></label><label><input type="checkbox" data-en="E" checked><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></label><label><input type="checkbox" data-en="Wf" checked><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</label><label id="legW"><input type="checkbox" data-en="Wd" checked><span class="key d" style="border-color:var(--p)"></span> work done by the drive</label></div>
+<div class="mut note">Tick or untick a curve to show or hide it; the scale fits the curves shown. With a drive on, the energy lost and the work done keep growing, so hide them to watch <var>K</var>, <var>U</var> and <var>E</var>.</div>
 <div class="mut note"><var>U</var> = ½<var>kx</var>² combines spring and gravitational potential energy, measured from equilibrium.</div>
 </div>
 
@@ -162,6 +164,7 @@ body.calc .introOnly{display:none!important}
 <div class="card"><h2>Values</h2><div class="stats" id="stats"></div></div>
 
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<p style="margin:0 0 8px">Full explanations and derivations: <a href="spring-oscillator-physics.html">How the physics works</a>.</p>
 <ul class="notes" style="margin:0;padding-left:1.2em">
 <li>Ideal massless spring that obeys Hooke's law, <var>F</var> = −<var>kx</var>, at every stretch. The block is a point mass that stays fully under the fluid.</li>
 <li>Gravity only moves the equilibrium position down by <var>mg</var>/<var>k</var>; it does not change the period or the damping. Set <var>g</var> = 0 or choose "horizontal" for a spring on a frictionless surface.</li>
@@ -316,12 +319,19 @@ function drawScene(){
     if(pxD>1){const c=40,p1=P(anc-pxD,c),p2=P(anc+pxD,c);el(svg,'line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:pc,'stroke-width':2});
       [[anc-pxD,1],[anc+pxD,-1]].forEach(([a,s])=>poly([[a,c],[a+s*9,c-5],[a+s*9,c+5]],{fill:pc}));
       [anc-pxD,anc+pxD].forEach(a=>{const q1=P(a,c-6),q2=P(a,c+6);el(svg,'line',{x1:q1[0],y1:q1[1],x2:q2[0],y2:q2[1],stroke:pc,'stroke-width':2})})}
-    /* forearm, fist and the bar the spring hangs from */
-    poly([[ancA-24,-11],[-60,-11],[-60,11],[ancA-24,11]],{fill:skin,stroke:edge,'stroke-width':1.2});
-    poly([[ancA-30,-19],[ancA-2,-19],[ancA-2,19],[ancA-30,19]],{fill:skin,stroke:edge,'stroke-width':1.5,'stroke-linejoin':'round'});
-    [-9.5,0,9.5].forEach(c=>{const q1=P(ancA-12,c),q2=P(ancA-2,c);el(svg,'line',{x1:q1[0],y1:q1[1],x2:q2[0],y2:q2[1],stroke:edge,'stroke-width':1.2})});
-    const tb1=P(ancA-22,-19),tb2=P(ancA-12,-24);el(svg,'line',{x1:tb1[0],y1:tb1[1],x2:tb2[0],y2:tb2[1],stroke:edge,'stroke-width':1.2});
-    const b1=P(ancA,-26),b2=P(ancA,26);el(svg,'line',{x1:b1[0],y1:b1[1],x2:b2[0],y2:b2[1],stroke:ink,'stroke-width':4,'stroke-linecap':'round'})}
+    /* fist gripping the bar, drawn in a local frame: u across the spring, w along it (bar at w = 0, arm at negative w) */
+    const o=P(ancA,0),M=hor?`matrix(0,1,1,0,${o[0]},${o[1]})`:`matrix(1,0,0,1,${o[0]},${o[1]})`;
+    const g=el(svg,'g',{transform:M,stroke:edge,'stroke-width':1.3,'stroke-linejoin':'round',fill:skin});
+    /* forearm and back of the hand as one outline: the wrist flares smoothly into the fist */
+    el(g,'path',{d:'M-11 -400L-11 -40C-11 -32 -21 -31 -21 -23L-21 -12C-21 -9 -18 -8 -15 -8L15 -8C18 -8 21 -9 21 -12L21 -23C21 -31 11 -32 11 -40L11 -400Z'});
+    el(g,'line',{x1:-24,x2:24,y1:0,y2:0,stroke:ink,'stroke-width':4,'stroke-linecap':'round'});
+    [-15,-5,5,15].forEach(u=>el(g,'rect',{x:u-5,y:-17,width:10,height:22,rx:5}));
+    /* thumb: runs down the side of the fist, then bends across the index finger. Filled shape first, then only its outer edge
+       is outlined, so it grows out of the hand without a seam */
+    const th='M-21 -22C-23.5 -21 -24.5 -19 -24.5 -17L-24.5 -11C-24.5 -6 -21.5 -4 -17 -4L-8 -4C-3.5 -4.2 -3 -12 -7.5 -12.3L-14 -12.5';
+    el(g,'path',{d:th+'C-17 -12.7 -18.5 -16 -18.5 -20L-19 -23Z',stroke:'none'});
+    el(g,'path',{d:th,fill:'none'});
+    el(g,'path',{d:'M-9.5 -11.6C-7.7 -9.8 -7.7 -6.6 -9.5 -4.8',fill:'none','stroke-width':1})}
   /* ruler beside the tank: x from equilibrium */
   const rc=hor?box/2+16:-tw-18,tk=ticks(-R,R,Math.max(2,Math.min(4,Math.floor(2*pxR/60))));
   const r1=P(pos(-R),rc),r2=P(pos(R),rc);el(svg,'line',{x1:r1[0],y1:r1[1],x2:r2[0],y2:r2[1],class:'ax'});
@@ -376,11 +386,13 @@ function drawTimeGraph(id,key,lab,unit,col,floor){
   el(F.g,'circle',{cx:F.X(sim.t),cy:F.Y(sample()[key]),r:5.5,fill:col})}
 function drawEnergy(){
   const t0=pageT0(),d=pageData(t0),svg=$('ge'),drv=d.some(s=>Math.abs(s.Wd)>1e-12)||S.F0>0;
-  let hi=1e-6,lo=0;d.forEach(s=>{hi=Math.max(hi,s.E,s.Wf,drv?s.Wd:0);lo=Math.min(lo,drv?s.Wd:0)});
+  const on={};document.querySelectorAll('[data-en]').forEach(c=>on[c.dataset.en]=c.checked);if(!drv)on.Wd=false;
+  const keys=['K','U','E','Wf','Wd'].filter(k=>on[k]);
+  let hi=1e-6,lo=0;d.forEach(s=>keys.forEach(k=>{hi=Math.max(hi,s[k]);lo=Math.min(lo,s[k])}));
   const y1=niceUp(hi*1.05),y0=lo<0?-niceUp(-lo*1.05):0;
   const F=frame(svg,{xt:tTicks(t0),x0:t0,x1:t0+TW,y0,y1,xl:IT('t')+' (s)',yl:'Energy (J)'});
-  const line=(k,col,w,dash)=>el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[k])])),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'});
-  line('Wf',css('--r'),2.2,'7 4');if(drv)line('Wd',css('--p'),2.2,'7 4');
+  const line=(k,col,w,dash)=>{if(on[k])el(F.g,'path',{d:path(d.map(s=>[F.X(s.t),F.Y(s[k])])),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'})};
+  line('Wf',css('--r'),2.2,'7 4');line('Wd',css('--p'),2.2,'7 4');
   line('K',css('--a'),2.2);line('U',css('--acc'),2.2);line('E',css('--ink'),3);
   $('legW').hidden=!drv}
 function drawPhase(){
@@ -446,7 +458,7 @@ function drawText(){
     const cq=quad?`${O('+')}(${sig(S.c/S.m)}${U('m<sup>−1</sup>')})${dx}|${dx}|`:`${O('+')}(${sig(2*gam())}${U('s<sup>−1</sup>')})${dx}`;
     $('eqNum').innerHTML=`<span class=nw>${ddx}${cq}</span>&#8203;<span class=nw>${O('+')}(${sig(S.k/S.m)}${U('s<sup>−2</sup>')})${V('x')}</span>&#8203;<span class=nw>${O('=')}(${sig(S.F0/S.m)}${U('m/s<sup>2</sup>')})&thinsp;cos[(${sig(S.w)}${U('rad/s')})${V('t')}]</span>`;
     let sol='',z=zeta(),g='e<sup>−'+V('γ')+V('t')+'</sup>';
-    if(quad)sol='Quadratic drag: no closed-form solution; the amplitude shrinks roughly in proportion to time instead of exponentially.';
+    if(quad)sol=`Quadratic drag: no exact formula. The amplitude falls roughly as ${V('A')}<sub>0</sub>/(1${O('+')}${V('αt')}), not exponentially.`;
     else if(S.b===0)sol=`Undamped: ${V('x')}${O('=')}${V('A')}&thinsp;cos(${V('ω')}<sub>0</sub>${V('t')}${O('+')}${V('φ')})`;
     else if(Math.abs(z-1)<.005)sol=`Critically damped: ${V('x')}${O('=')}(${V('C')}<sub>1</sub>${O('+')}${V('C')}<sub>2</sub>${V('t')})${g}`;
     else if(z<1)sol=`Underdamped: ${V('x')}${O('=')}${V('A')}${g}&thinsp;cos(${V('ω')}<sub>d</sub>${V('t')}${O('+')}${V('φ')})`;
@@ -553,6 +565,7 @@ $('horB').onclick=()=>{S.hor=!S.hor;changed('restart')};
 $('wEq').onclick=()=>{S.w=w0();changed('drive')};
 $('reset').onclick=()=>{S={...DEF};wMode='r';stop();restart();refresh()};
 ['cX','cV','cA','cEnv','cEn','cPh','cRes','cCmp','cF','cHand'].forEach(i=>$(i).onchange=draw);
+document.querySelectorAll('[data-en]').forEach(c=>c.onchange=draw);
 function setLevel(l){level=l;document.body.classList.toggle('calc',l==='c');$('lvI').setAttribute('aria-pressed',l==='i');$('lvC').setAttribute('aria-pressed',l==='c');draw()}
 $('lvI').onclick=()=>setLevel('i');$('lvC').onclick=()=>setLevel('c');
 
