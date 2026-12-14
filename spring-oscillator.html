@@ -90,7 +90,16 @@ body.calc .introOnly{display:none!important}
 /* full-screen view of one graph card */
 h2.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .maxB{padding:3px 6px;flex:none;line-height:0}
-.card.max{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;overflow:auto;padding:12px 14px 96px}
+#graphs.maxG{position:fixed;inset:0;z-index:50;margin:0;overflow:auto;background:var(--bg);padding:8px 8px 96px;display:grid!important;grid-template-columns:repeat(var(--mc,1),minmax(0,1fr));grid-template-areas:none!important;gap:8px;align-content:start}
+#graphs.maxG>:not(.inMax){display:none!important}
+#graphs.maxG>.card{margin:0;grid-area:auto!important;grid-column:auto!important}
+#graphs.maxG>.card.wide{grid-column:1 / -1!important}
+/* with the oscillator: it fills the left column at full height, the graphs stack on the right */
+#graphs.maxG.side{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+#graphs.maxG.side>.card{grid-column:2!important}
+#graphs.maxG.side>#scCard{grid-column:1!important;grid-row:1 / span var(--nr,1)!important;align-self:stretch}
+#mShow label{white-space:nowrap}
+#graphs.maxG .note{display:none}
 body.maxOn{overflow:hidden}
 #maxBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
 #maxBar .row{margin:0;justify-content:center}
@@ -113,7 +122,7 @@ body.maxOn{overflow:hidden}
 <details class="card" id="quick" open><summary>Quick sliders</summary><div class="qs" id="qs"></div></details>
 
 <div id="graphs">
-<div class="card gS"><h2 class="hd"><span id="sceneTitle">The oscillator</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
+<div class="card gS" id="scCard"><h2 class="hd"><span id="sceneTitle">The oscillator</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cF" checked>Force arrows</label><label><input type="checkbox" id="cHand">Hand drives the top</label><label><input type="checkbox" id="cFlick" checked>Flick to push</label></div>
 <svg id="scene" role="img" aria-label="Block on a spring in a tank of fluid. Drag the block to set its starting position."></svg>
 <div class="chips" id="scFl" style="align-items:center"></div>
@@ -163,7 +172,7 @@ body.maxOn{overflow:hidden}
 </div>
 </div>
 
-<div id="maxBar" hidden><div id="maxQ" class="qs"></div><div class="row"><button type="button" id="mPlay" style="min-width:5.5em">Play</button><button type="button" id="mBack" aria-label="Step back">◀</button><button type="button" id="mFwd" aria-label="Step forward">▶</button><button type="button" id="mT0">Restart</button><span id="mRead" style="font-variant-numeric:tabular-nums;font-weight:600"></span><button type="button" id="mQ" aria-pressed="false">Sliders</button><button type="button" id="mExit">Exit full screen</button></div></div>
+<div id="maxBar" hidden><div id="maxQ" class="qs"></div><div class="row" id="mShow"><span class="mut">Show:</span><label><input type="checkbox" data-mx="scCard">Oscillator</label><label><input type="checkbox" data-mx="motCard">Motion</label><label><input type="checkbox" data-mx="enCard">Energy</label><label><input type="checkbox" data-mx="phCard">Phase space</label><label><input type="checkbox" data-mx="resCard">Resonance</label></div><div class="row"><button type="button" id="mPlay" style="min-width:5.5em">Play</button><button type="button" id="mBack" aria-label="Step back">◀</button><button type="button" id="mFwd" aria-label="Step forward">▶</button><button type="button" id="mT0">Restart</button><span id="mRead" style="font-variant-numeric:tabular-nums;font-weight:600"></span><button type="button" id="mQ" aria-pressed="false">Sliders</button><button type="button" id="mExit">Exit full screen</button></div></div>
 
 <div class="ctrls">
 <div class="card f" id="cM"></div>
@@ -308,7 +317,7 @@ function drawScene(){
   const hand=$('cHand').checked,D=S.F0/S.k,yh=hand?D*Math.cos(S.w*sim.t):0,FIST=hand?34:0;
   let anc,pxD;
   const room=maxRoom(svg);
-  if(!hor){pxR=Math.min(room?Math.max(130,(room-50-FIST-L0-box)/(2+(hand?2*D/R:0))):130,(W-40)/2.4);pxD=hand?D/R*pxR:0;anc=26+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=Math.round(eq+pxR+box/2+24);const cx=W/2+20;P=(a,c)=>[cx+c,a]}
+  if(!hor){pxR=Math.min(room?Math.max(60,(room-50-FIST-L0-box)/(2+(hand?2*D/R:0))):130,(W-40)/2.4);pxD=hand?D/R*pxR:0;anc=26+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=Math.round(eq+pxR+box/2+24);const cx=W/2+20;P=(a,c)=>[cx+c,a]}
   else{pxR=Math.min(130,(W-22-FIST-L0-box-34)/(2+(hand?2*D/R:0)));pxD=hand?D/R*pxR:0;anc=22+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=202;const cy=112;P=(a,c)=>[a,cy+c]}
   const sgn=hor?1:-1,pos=xx=>eq+sgn*xx/R*pxR,mc=pos(x),ancA=anc+sgn*yh/R*pxR;
   svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -680,30 +689,42 @@ addEventListener('resize',()=>{if(!playing)draw()});
 /* the screen width picks the starting layout; the button overrides it for this visit */
 $('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);draw()};
 
-/* full-screen view of one card: the card covers the page, with time controls (and optional quick sliders) at the bottom */
+/* full-screen view: the chosen cards tile the screen, with time controls (and optional quick sliders) at the bottom */
 const ICON_MAX='<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 const ICON_MIN='<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
-let maxCard=null;
-function setMax(card){
-  if(maxCard){maxCard.classList.remove('max');maxCard.style.paddingBottom='';const b=maxCard.querySelector('.maxB');b.innerHTML=ICON_MAX;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Full screen');b.title='Full screen'}
-  if(maxCard&&!card){$('quick').appendChild($('qs'));$('mQ').setAttribute('aria-pressed','false');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
-  maxCard=card||null;document.body.classList.toggle('maxOn',!!maxCard);$('maxBar').hidden=!maxCard;
-  if(maxCard){maxCard.classList.add('max');const b=maxCard.querySelector('.maxB');b.innerHTML=ICON_MIN;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Exit full screen');b.title='Exit full screen';
-    maxCard.scrollTop=0;maxCard.style.paddingBottom=$('maxBar').offsetHeight+12+'px';const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen().catch(()=>{})}
+const MXC=['scCard','motCard','enCard','phCard','resCard'];
+const mxOn={motCard:()=>{if(!['cX','cV','cA'].some(i=>$(i).checked))$('cX').checked=true},enCard:()=>$('cEn').checked=true,phCard:()=>$('cPh').checked=true,resCard:()=>$('cRes').checked=true};
+let maxSet=null; /* ids of the cards shown full screen, or null */
+function maxLayout(){const G=$('graphs');if(!maxSet)return;const ids=MXC.filter(i=>maxSet.has(i)),n=ids.length,wide=innerWidth>=720,cols=wide&&n>1?2:1;
+  const side=wide&&n>1&&maxSet.has('scCard');G.classList.toggle('side',side);G.style.setProperty('--nr',n-1);
+  G.style.setProperty('--mc',cols);MXC.forEach(i=>{$(i).classList.toggle('inMax',maxSet.has(i));$(i).classList.toggle('wide',!side&&cols===2&&n%2===1&&i===ids[n-1])});
+  G.dataset.rows=side?n-1:wide?Math.ceil(n/cols):1;
+  document.querySelectorAll('[data-mx]').forEach(c=>{c.checked=maxSet.has(c.dataset.mx);c.disabled=c.checked&&n===1});
+  G.style.paddingBottom=$('maxBar').offsetHeight+12+'px'}
+function setMax(ids){const G=$('graphs'),was=!!maxSet;
+  maxSet=ids&&ids.length?new Set(ids):null;
+  document.querySelectorAll('.maxB').forEach(b=>{const on=!!maxSet;b.innerHTML=on?ICON_MIN:ICON_MAX;b.setAttribute('aria-pressed',on);const t=on?'Exit full screen':'Full screen';b.setAttribute('aria-label',t);b.title=t});
+  G.classList.toggle('maxG',!!maxSet);document.body.classList.toggle('maxOn',!!maxSet);$('maxBar').hidden=!maxSet;
+  if(!maxSet){G.classList.remove('side');MXC.forEach(i=>$(i).classList.remove('inMax','wide'));G.style.paddingBottom='';G.style.removeProperty('--mc');
+    if(was){$('quick').appendChild($('qs'));$('mQ').setAttribute('aria-pressed','false');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}}
+  else{maxLayout();if(!was){G.scrollTop=0;const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen().catch(()=>{})}}
   draw()}
 document.querySelectorAll('.maxB').forEach(b=>{b.innerHTML=ICON_MAX;b.setAttribute('aria-label','Full screen');b.title='Full screen';
-  b.onclick=()=>{const c=b.closest('.card');setMax(maxCard===c?null:c)}});
+  b.onclick=()=>{if(maxSet)setMax(null);else setMax([b.closest('.card').id])}});
+document.querySelectorAll('[data-mx]').forEach(c=>c.onchange=()=>{const id=c.dataset.mx;if(c.checked){maxSet.add(id);if(mxOn[id])mxOn[id]()}else maxSet.delete(id);
+  setMax([...maxSet])});
 $('mExit').onclick=()=>setMax(null);
-$('mQ').onclick=()=>{const on=$('mQ').getAttribute('aria-pressed')!=='true';$('mQ').setAttribute('aria-pressed',on);(on?$('maxQ'):$('quick')).appendChild($('qs'));
-  if(maxCard)maxCard.style.paddingBottom=$('maxBar').offsetHeight+12+'px';draw()};
+$('mQ').onclick=()=>{const on=$('mQ').getAttribute('aria-pressed')!=='true';$('mQ').setAttribute('aria-pressed',on);(on?$('maxQ'):$('quick')).appendChild($('qs'));maxLayout();draw()};
 $('mPlay').onclick=()=>$('play').click();$('mBack').onclick=()=>stepT(-1);$('mFwd').onclick=()=>stepT(1);$('mT0').onclick=()=>$('t0').click();
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&maxCard)setMax(null)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&maxCard)setMax(null)});
-/* height available to each picture while a card is full screen */
-function maxRoom(svg){const c=svg.closest('.card.max');if(!c)return 0;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&maxSet)setMax(null)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&maxSet)setMax(null)});
+addEventListener('resize',()=>{if(maxSet){maxLayout();if(!playing)draw()}});
+/* height available to each picture while full screen: the screen is shared by the rows of cards, then by the pictures in a card */
+function maxRoom(svg){const c=svg.closest('.card.inMax');if(!c||!maxSet)return 0;
   const vis=[...c.querySelectorAll('svg[id]')].filter(q=>!q.hasAttribute('hidden')&&q.getClientRects().length),rows=new Set(vis.map(q=>Math.round(q.getBoundingClientRect().top))).size||1;
   let other=0;[...c.children].forEach(ch=>{if(!ch.querySelector('svg[id]')&&!(ch.matches&&ch.matches('svg')))other+=ch.offsetHeight});
-  return Math.max(180,(innerHeight-other-$('maxBar').offsetHeight-60)/rows)}
+  const G=$('graphs'),cardRows=G.classList.contains('side')&&c.id==='scCard'?1:+G.dataset.rows||1,share=(innerHeight-$('maxBar').offsetHeight-24)/cardRows-(cardRows>1?8:0);
+  return Math.max(150,(share-other-30)/rows)}
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
