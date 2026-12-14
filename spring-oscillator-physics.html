@@ -65,7 +65,8 @@ $$\begin{aligned}F_\text{net} &= \underbrace{k(d - x)}_{\text{spring, up}} - \un
 $$a = \frac{F_\text{net}}{m} = -\frac{k}{m}\,x$$
 <p>The acceleration is always proportional to the displacement and opposite to it. Any motion with this property is called <b>simple harmonic motion</b>. To see what it looks like, compare it with something we already understand: uniform circular motion.</p>
 <figure><svg id="figCircle" viewBox="0 0 520 300" role="img" aria-label="Reference circle: a point moving around a circle and its shadow on a line"></svg>
-<figcaption>The reference circle. A point moves around a circle of radius \(A\) at constant angular speed \(\omega\). Its shadow on the vertical line moves exactly like the block on the spring.</figcaption></figure>
+<div style="display:flex;justify-content:center;margin-top:4px"><button type="button" id="circPlay" aria-pressed="true">Pause</button></div>
+<figcaption>The reference circle. A point moves around a circle of radius \(A\) at constant angular speed \(\omega\), one turn per period. Its shadow on the vertical line moves exactly like the block on the spring. The red arrows are the point's centripetal acceleration \(\omega^2 A\) and its vertical part \(\omega^2 x\), which always points back toward 0.</figcaption></figure>
 <p>A point moving around a circle of radius \(A\) at angular speed \(\omega\) (in rad/s) has a centripetal acceleration of size \(\omega^2 A\) pointing at the center. Look only at its shadow on a diameter. After time \(t\) the point has swept an angle \(\omega t\), so the shadow is at</p>
 $$x = A\cos(\omega t)$$
 <p>and the shadow's acceleration is the part of the centripetal acceleration along that line: \(\omega^2 A \cos(\omega t)\), pointing back toward the center. In other words</p>
@@ -283,22 +284,33 @@ function fbd(){const s=$('figFBD');prep(s);const ink=css('--ink'),mut=css('--mut
     lab(s,cx,244,lift?[['lifted by ','u'],['x','i']]:[['at equilibrium','u']])});
 }
 
+/* reference circle, animated: one turn every 4 s; th is the angle from the top, so the shadow is x = A cos th */
+let circTh=.85,circRun=!matchMedia('(prefers-reduced-motion:reduce)').matches,circLast=null,circVis=false;
 function circle(){const s=$('figCircle');prep(s);const ink=css('--ink'),mut=css('--mut'),A=css('--a'),W=css('--w'),R=css('--r');
-  const cx=160,cy=150,r=110,th=.85,px=cx+r*Math.sin(th),py=cy-r*Math.cos(th),lx=330;
+  const cx=160,cy=150,r=110,th=circTh,sn=Math.sin(th),cs=Math.cos(th),px=cx+r*sn,py=cy-r*cs,lx=330;
   el(s,'circle',{cx,cy,r,fill:'none',stroke:mut,'stroke-width':1.5});
   el(s,'line',{x1:lx,x2:lx,y1:cy-r-10,y2:cy+r+10,stroke:ink,'stroke-width':1.5});
+  [cy-r,cy+r].forEach(y=>el(s,'line',{x1:lx-6,x2:lx+6,y1:y,y2:y,stroke:ink}));
+  lab(s,lx-18,cy-r+5,[['A','i']],{anchor:'end'});lab(s,lx-18,cy+r+5,[['−','u'],['A','i']],{anchor:'end'});
   el(s,'line',{x1:cx-r-8,x2:lx,y1:cy,y2:cy,stroke:mut,'stroke-dasharray':'3 4'});
-  el(s,'line',{x1:cx,y1:cy,x2:px,y2:py,stroke:ink,'stroke-width':1.5});
   el(s,'line',{x1:cx,y1:cy,x2:cx,y2:cy-r,stroke:mut,'stroke-dasharray':'4 4'});
-  el(s,'path',{d:`M${cx} ${cy-34}A34 34 0 0 1 ${cx+34*Math.sin(th)} ${cy-34*Math.cos(th)}`,fill:'none',stroke:ink});
-  lab(s,cx+14,cy-42,[['ω','i'],['t','i']]);{const c=Math.cos(th),n=Math.sin(th),q=.8*r;lab(s,cx+q*n-14*c,cy-q*c-14*n,[['A','i']],{anchor:'end'})}
+  el(s,'line',{x1:cx,y1:cy,x2:px,y2:py,stroke:ink,'stroke-width':1.5});
+  /* angle arc from the top, clockwise, and its label on the bisector */
+  const ar=30;el(s,'path',{d:`M${cx} ${cy-ar}A${ar} ${ar} 0 ${th>Math.PI?1:0} 1 ${cx+ar*sn} ${cy-ar*cs}`,fill:'none',stroke:ink});
+  lab(s,cx+(ar+20)*Math.sin(th/2),cy-(ar+20)*Math.cos(th/2)+6,[['ω','i'],['t','i']]);
+  {const q=.8*r;lab(s,cx+q*sn+14*cs,cy-q*cs+14*sn+6,[['A','i']],{anchor:'middle'})}
   el(s,'line',{x1:px,y1:py,x2:lx,y2:py,stroke:W,'stroke-width':1.5,'stroke-dasharray':'5 4'});
+  /* centripetal acceleration of the point, and its vertical part, the block's acceleration */
+  const L=58,ax=-sn*L,ay=cs*L;arrow(s,px,py,px+ax,py+ay,R,2.5);
+  {const q=r-L/2;lab(s,cx+q*sn-24*cs,cy-q*cs-24*sn+6,[['ω','i'],['²','u'],['A','i']],{color:R})}
   el(s,'circle',{cx:px,cy:py,r:7,fill:A});el(s,'rect',{x:lx-12,y:py-12,width:24,height:24,rx:3,fill:css('--mass'),stroke:ink});
-  /* centripetal acceleration of the point and its part along the line */
-  const L=58,ax=-(px-cx)/r*L,ay=-(py-cy)/r*L;arrow(s,px,py,px+ax,py+ay,R,2.5);lab(s,px+ax/2+14*Math.cos(th),py+ay/2+14*Math.sin(th)+12,[['ω','i'],['²','u'],['A','i']],{anchor:'start',color:R});
-  arrow(s,lx+22,py,lx+22,py+ay,R,2.5);lab(s,lx+30,py+ay/2+6,[['ω','i'],['²','u'],['x','i']],{anchor:'start',color:R});
+  if(Math.abs(ay)>14){arrow(s,lx+22,py,lx+22,py+ay,R,2.5);lab(s,lx+30,py+ay/2+6,[['ω','i'],['²','u'],['x','i']],{anchor:'start',color:R})}
   lab(s,lx-10,cy+5,[['0','u']],{anchor:'end'});
-  lab(s,lx+30,py-6,[['x','i'],[' = ','u'],['A','i'],[' cos ','u'],['ω','i'],['t','i']],{anchor:'start'})}
+  lab(s,lx+30,py+(ay>0?-8:18),[['x','i'],[' = ','u'],['A','i'],[' cos ','u'],['ω','i'],['t','i']],{anchor:'start'});
+  const b=$('circPlay');if(b){b.textContent=circRun?'Pause':'Play';b.setAttribute('aria-pressed',circRun)}}
+function circTick(now){if(!circRun||!circVis){circLast=null;return}
+  if(circLast!=null)circTh=(circTh+(now-circLast)/1000*2*Math.PI/4)%(2*Math.PI);circLast=now;circle();requestAnimationFrame(circTick)}
+function circGo(){if(circRun&&circVis&&circLast==null){circLast=performance.now();requestAnimationFrame(circTick)}}
 
 function regimes(){const s=$('figRegimes'),f=prep(s);const mut=css('--mut'),g=css('--grid');
   const l=1.6*f+18,rr=16,tp=16,bt=2.4*f+8,Wd=560,Hd=260,T=4,X=t=>l+t/T*(Wd-l-rr),Y=v=>tp+(1.05-v)/2.1*(Hd-tp-bt);
@@ -341,6 +353,9 @@ function resCurves(){const s=$('figRes'),f=prep(s);const mut=css('--mut'),g=css(
   });legend('legRes',[[css('--a'),'<i>ζ</i> = 0.1'],[css('--acc'),'<i>ζ</i> = 0.2'],[css('--w'),'<i>ζ</i> = 0.5'],[css('--r'),'<i>ζ</i> = 1']])}
 
 function legend(id,items){$(id).innerHTML=items.map(([c,t,d])=>`<span><i class="sw" style="background:${d?'none':c};${d?'border-top:2px dashed '+c+';height:0':''}"></i>${t}</span>`).join('')}
+$('circPlay').onclick=()=>{circRun=!circRun;circle();circGo()};
+window.circDbg=v=>{if(v!=null){circTh=v;circle()}return circTh};
+new IntersectionObserver(es=>{circVis=es[0].isIntersecting;circGo()}).observe($('figCircle'));
 function figs(){fbd();circle();regimes();triangle();resCurves()}
 
 /* theme: same 'theme' key as the demos */
