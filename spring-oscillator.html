@@ -322,12 +322,15 @@ function drawScene(){
     /* fist gripping the bar, drawn in a local frame: u across the spring, w along it (bar at w = 0, arm at negative w) */
     const o=P(ancA,0),M=hor?`matrix(0,1,1,0,${o[0]},${o[1]})`:`matrix(1,0,0,1,${o[0]},${o[1]})`;
     const g=el(svg,'g',{transform:M,stroke:edge,'stroke-width':1.3,'stroke-linejoin':'round',fill:skin});
-    el(g,'path',{d:'M-11 -22L-12 -400L12 -400L11 -22Z'});
-    el(g,'rect',{x:-21,y:-26,width:42,height:18,rx:7});
+    /* forearm and back of the hand as one outline: the wrist flares smoothly into the fist */
+    el(g,'path',{d:'M-11 -400L-11 -40C-11 -32 -21 -31 -21 -23L-21 -12C-21 -9 -18 -8 -15 -8L15 -8C18 -8 21 -9 21 -12L21 -23C21 -31 11 -32 11 -40L11 -400Z'});
     el(g,'line',{x1:-24,x2:24,y1:0,y2:0,stroke:ink,'stroke-width':4,'stroke-linecap':'round'});
     [-15,-5,5,15].forEach(u=>el(g,'rect',{x:u-5,y:-17,width:10,height:22,rx:5}));
-    /* thumb: folded across the front of the curled index and middle fingers */
-    el(g,'path',{d:'M-20 -24C-23 -23.5 -24.5 -22 -24.5 -19L-24.5 -11C-24.5 -6 -21.5 -4 -17 -4L-8 -4C-3.5 -4.2 -3 -12 -7.5 -12.3L-14 -12.5C-16 -12.6 -17 -14 -17 -16L-17 -20'});
+    /* thumb: runs down the side of the fist, then bends across the index finger. Filled shape first, then only its outer edge
+       is outlined, so it grows out of the hand without a seam */
+    const th='M-21 -22C-23.5 -21 -24.5 -19 -24.5 -17L-24.5 -11C-24.5 -6 -21.5 -4 -17 -4L-8 -4C-3.5 -4.2 -3 -12 -7.5 -12.3L-14 -12.5';
+    el(g,'path',{d:th+'C-17 -12.7 -18.5 -16 -18.5 -20L-19 -23Z',stroke:'none'});
+    el(g,'path',{d:th,fill:'none'});
     el(g,'path',{d:'M-9.5 -11.6C-7.7 -9.8 -7.7 -6.6 -9.5 -4.8',fill:'none','stroke-width':1})}
   /* ruler beside the tank: x from equilibrium */
   const rc=hor?box/2+16:-tw-18,tk=ticks(-R,R,Math.max(2,Math.min(4,Math.floor(2*pxR/60))));
