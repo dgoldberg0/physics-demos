@@ -94,6 +94,10 @@ h2.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #graphs.maxG>:not(.inMax){display:none!important}
 #graphs.maxG>.card{margin:0;grid-area:auto!important;grid-column:auto!important}
 #graphs.maxG>.card.wide{grid-column:1 / -1!important}
+/* with the oscillator: it fills the left column at full height, the graphs stack on the right */
+#graphs.maxG.side{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+#graphs.maxG.side>.card{grid-column:2!important}
+#graphs.maxG.side>#scCard{grid-column:1!important;grid-row:1 / span var(--nr,1)!important;align-self:stretch}
 #mShow label{white-space:nowrap}
 #graphs.maxG .note{display:none}
 body.maxOn{overflow:hidden}
@@ -692,15 +696,16 @@ const MXC=['scCard','motCard','enCard','phCard','resCard'];
 const mxOn={motCard:()=>{if(!['cX','cV','cA'].some(i=>$(i).checked))$('cX').checked=true},enCard:()=>$('cEn').checked=true,phCard:()=>$('cPh').checked=true,resCard:()=>$('cRes').checked=true};
 let maxSet=null; /* ids of the cards shown full screen, or null */
 function maxLayout(){const G=$('graphs');if(!maxSet)return;const ids=MXC.filter(i=>maxSet.has(i)),n=ids.length,wide=innerWidth>=720,cols=wide&&n>1?2:1;
-  G.style.setProperty('--mc',cols);MXC.forEach(i=>{$(i).classList.toggle('inMax',maxSet.has(i));$(i).classList.toggle('wide',cols===2&&n%2===1&&i===ids[n-1])});
-  G.dataset.rows=wide?Math.ceil(n/cols):1;
+  const side=wide&&n>1&&maxSet.has('scCard');G.classList.toggle('side',side);G.style.setProperty('--nr',n-1);
+  G.style.setProperty('--mc',cols);MXC.forEach(i=>{$(i).classList.toggle('inMax',maxSet.has(i));$(i).classList.toggle('wide',!side&&cols===2&&n%2===1&&i===ids[n-1])});
+  G.dataset.rows=side?n-1:wide?Math.ceil(n/cols):1;
   document.querySelectorAll('[data-mx]').forEach(c=>{c.checked=maxSet.has(c.dataset.mx);c.disabled=c.checked&&n===1});
   G.style.paddingBottom=$('maxBar').offsetHeight+12+'px'}
 function setMax(ids){const G=$('graphs'),was=!!maxSet;
   maxSet=ids&&ids.length?new Set(ids):null;
   document.querySelectorAll('.maxB').forEach(b=>{const on=!!maxSet;b.innerHTML=on?ICON_MIN:ICON_MAX;b.setAttribute('aria-pressed',on);const t=on?'Exit full screen':'Full screen';b.setAttribute('aria-label',t);b.title=t});
   G.classList.toggle('maxG',!!maxSet);document.body.classList.toggle('maxOn',!!maxSet);$('maxBar').hidden=!maxSet;
-  if(!maxSet){MXC.forEach(i=>$(i).classList.remove('inMax','wide'));G.style.paddingBottom='';G.style.removeProperty('--mc');
+  if(!maxSet){G.classList.remove('side');MXC.forEach(i=>$(i).classList.remove('inMax','wide'));G.style.paddingBottom='';G.style.removeProperty('--mc');
     if(was){$('quick').appendChild($('qs'));$('mQ').setAttribute('aria-pressed','false');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}}
   else{maxLayout();if(!was){G.scrollTop=0;const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen().catch(()=>{})}}
   draw()}
@@ -718,7 +723,7 @@ addEventListener('resize',()=>{if(maxSet){maxLayout();if(!playing)draw()}});
 function maxRoom(svg){const c=svg.closest('.card.inMax');if(!c||!maxSet)return 0;
   const vis=[...c.querySelectorAll('svg[id]')].filter(q=>!q.hasAttribute('hidden')&&q.getClientRects().length),rows=new Set(vis.map(q=>Math.round(q.getBoundingClientRect().top))).size||1;
   let other=0;[...c.children].forEach(ch=>{if(!ch.querySelector('svg[id]')&&!(ch.matches&&ch.matches('svg')))other+=ch.offsetHeight});
-  const cardRows=+$('graphs').dataset.rows||1,share=(innerHeight-$('maxBar').offsetHeight-24)/cardRows-(cardRows>1?8:0);
+  const G=$('graphs'),cardRows=G.classList.contains('side')&&c.id==='scCard'?1:+G.dataset.rows||1,share=(innerHeight-$('maxBar').offsetHeight-24)/cardRows-(cardRows>1?8:0);
   return Math.max(150,(share-other-30)/rows)}
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
