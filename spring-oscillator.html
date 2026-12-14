@@ -130,7 +130,7 @@ body.maxOn{overflow:hidden}
 
 <div class="card gM" id="motCard"><h2 class="hd"><span>Motion versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cX" checked>Position <var>x</var></label><label><input type="checkbox" id="cV">Velocity <var>v</var></label><label><input type="checkbox" id="cA">Acceleration <var>a</var></label><label><input type="checkbox" id="cEnv">Exponential envelope</label></div>
-<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
+<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option><option class="cust" hidden></option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
 <svg id="gx" role="img" aria-label="Position versus time"></svg>
 <div class="row mut leg" id="legEnv"><span><span class="key d" style="border-color:var(--mut)"></span> envelope ±<var>A</var>e<sup>−<var>γt</var></sup>, drawn ahead of time</span></div>
 <div class="mut note" id="envNote"></div>
@@ -142,7 +142,7 @@ body.maxOn{overflow:hidden}
 <div class="row gT" style="margin-top:12px"><span class="mut">More graphs:</span><label><input type="checkbox" id="cEn" checked>Energy</label><label><input type="checkbox" id="cPh">Phase space</label><label><input type="checkbox" id="cRes" checked>Resonance curve</label><button id="layout" type="button" aria-pressed="true">Graphs side by side</button></div>
 
 <div class="card gE" id="enCard"><h2 class="hd"><span>Energy versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
-<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
+<div class="row tnav" style="margin:0 0 6px"><label>Window <select aria-label="Time window"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="50">50 s</option><option value="100">100 s</option><option value="all">Whole run</option><option class="cust" hidden></option></select></label><span class="seg"><button type="button" data-nav="back" aria-label="Earlier">◀ Earlier</button><button type="button" data-nav="fwd" aria-label="Later">Later ▶</button></span><button type="button" data-nav="live">Now</button><span class="mut twin" style="font-size:.85rem"></span></div>
 <svg id="ge" role="img" aria-label="Energy versus time"></svg>
 <div class="row mut leg" id="enKeys"><label><input type="checkbox" data-en="K" checked><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></label><label><input type="checkbox" data-en="U" checked><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></label><label><input type="checkbox" data-en="E" checked><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></label><label><input type="checkbox" data-en="Wf" checked><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</label><label id="legW"><input type="checkbox" data-en="Wd" checked><span class="key d" style="border-color:var(--p)"></span> work done by the drive</label></div>
 <div class="mut note">Tick or untick a curve to show or hide it; the scale fits the curves shown. With a drive on, the energy lost and the work done keep growing, so hide them to watch <var>K</var>, <var>U</var> and <var>E</var>.</div>
@@ -384,8 +384,10 @@ function drawScene(){
 
 /* ---------- graphs versus time ---------- */
 const nice125=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;for(const n of[1,1.5,2,3,4,5,6,8,10])if(m<=n+1e-9)return n*e;return 10*e};
-function tTicks(t0){const st=TW/5,out=[];for(let v=Math.ceil(t0/st-1e-9)*st;v<=t0+TW+1e-9;v+=st)out.push(Math.round(v/st)*st);return{out,dec:st<1?1:0}}
-function liveT0(){return winSel==='all'?Math.floor(hist[0].t):Math.floor(sim.t/TW+1e-9)*TW}
+function tTicks(t0){if(winSel!=='all'&&!stdWin())return undefined;const st=TW/5,out=[];for(let v=Math.ceil(t0/st-1e-9)*st;v<=t0+TW+1e-9;v+=st)out.push(Math.round(v/st)*st);return{out,dec:st<1?1:0}}
+const stdWin=()=>['5','10','20','50','100'].includes(winSel);
+/* menu windows page along in whole steps; a zoomed window slides so the present stays near its right edge */
+function liveT0(){return winSel==='all'?Math.floor(hist[0].t):stdWin()?Math.floor(sim.t/TW+1e-9)*TW:Math.max(Math.floor(hist[0].t),sim.t-.9*TW)}
 function setSpan(){if(winSel==='all'){viewT0=null;TW=nice125(Math.max(10,sim.t-Math.floor(hist[0].t)))}else TW=+winSel}
 function pageT0(){setSpan();if(viewT0!=null&&viewT0>=liveT0()-1e-9)viewT0=null;return viewT0==null?liveT0():viewT0}
 function pageData(t0){let i=0,j=hist.length;while(i<j&&hist[i].t<t0-1e-9)i++;const out=[];for(;i<j&&hist[i].t<=t0+TW+1e-9;i++)out.push(hist[i]);return out}
@@ -397,10 +399,11 @@ function thin(d,key,F){if(d.length<4*F.W)return d.map(s=>[F.X(s.t),F.Y(s[key])])
 const nowIn=t0=>sim.t>=t0-1e-9&&sim.t<=t0+TW+1e-9;
 /* scroll and window controls, shared by the motion and energy graphs */
 function navSync(){const all=winSel==='all',t0=pageT0(),live=viewT0==null;
-  document.querySelectorAll('.tnav').forEach(n=>{n.querySelector('select').value=winSel;
+  document.querySelectorAll('.tnav').forEach(n=>{const c=n.querySelector('.cust'),std=['5','10','20','50','100','all'].includes(winSel);
+    c.hidden=std;if(!std){c.value=winSel;c.textContent=winSel+' s'}n.querySelector('select').value=winSel;
     n.querySelector('[data-nav=back]').disabled=all||t0<=Math.floor(hist[0].t)+1e-9;
     n.querySelector('[data-nav=fwd]').disabled=all||live;n.querySelector('[data-nav=live]').disabled=live;
-    n.querySelector('.twin').innerHTML=V('t')+' = '+fmt(t0,TW/5<1?1:0)+' to '+fmt(t0+TW,TW/5<1?1:0)+' s'+(live?'':' (earlier)')})}
+    n.querySelector('.twin').innerHTML=V('t')+' = '+fmt(t0,TW<10||!stdWin()?1:0)+' to '+fmt(t0+TW,TW<10||!stdWin()?1:0)+' s'+(live?'':' (earlier)')})}
 function pan(dt){if(winSel==='all')return;const t0=pageT0(),lo=Math.floor(hist[0].t);let n=t0+dt;
   if(n>=liveT0()-1e-9)viewT0=null;else viewT0=Math.max(lo,n);draw()}
 function envelope(){ /* linear drag, no drive, underdamped or undamped */
@@ -625,8 +628,14 @@ document.querySelectorAll('.tnav').forEach(n=>{n.querySelector('select').onchang
   n.querySelector('[data-nav=back]').onclick=()=>pan(-TW/2);n.querySelector('[data-nav=fwd]').onclick=()=>pan(TW/2);
   n.querySelector('[data-nav=live]').onclick=()=>{viewT0=null;draw()}});
 /* drag sideways on a time graph to scroll it */
-['gx','gv','ga','ge'].forEach(id=>{const g=$(id);g.style.touchAction='pan-y';g.style.cursor='ew-resize';
-  g.addEventListener('pointerdown',e=>{if(winSel==='all')return;const x0=e.clientX,t0=pageT0(),w=g.getBoundingClientRect().width*.88;g.setPointerCapture(e.pointerId);
+['gx','gv','ga','ge'].forEach(id=>{const g=$(id);g.style.touchAction='pan-y';g.style.cursor='ew-resize';g.style.userSelect='none';g.style.webkitUserSelect='none';
+  /* mouse wheel zooms in time about the pointer; sideways wheel or trackpad swipe scrolls */
+  g.addEventListener('wheel',e=>{const r=g.getBoundingClientRect(),W=r.width,fx=clamp((e.clientX-r.left-58*W/Math.max(260,g.clientWidth))/(W*.88),0,1);
+    const dx=e.deltaMode===1?e.deltaX*16:e.deltaX,dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+    if(Math.abs(dx)>Math.abs(dy)){if(winSel==='all')return;e.preventDefault();pan(dx/(W*.88)*TW);return}
+    e.preventDefault();const t0=pageT0(),tc=t0+fx*TW,nw=clamp(TW*Math.exp(dy*.002),1,600),nr=+(nw<10?nw.toFixed(1):Math.round(nw));
+    winSel=String(nr);TW=nr;const lo=Math.floor(hist[0].t),n=Math.max(lo,tc-fx*nr);viewT0=n>=liveT0()-1e-9?null:n;draw()},{passive:false});
+  g.addEventListener('pointerdown',e=>{if(winSel==='all')return;if(e.pointerType==='mouse')e.preventDefault();const x0=e.clientX,t0=pageT0(),w=g.getBoundingClientRect().width*.88;g.setPointerCapture(e.pointerId);
     const mv=ev=>{const n=t0-(ev.clientX-x0)/w*TW,lo=Math.floor(hist[0].t);viewT0=n>=liveT0()-1e-9?null:Math.max(lo,n);if(!playing)draw()};
     const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up)};
     g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})});
