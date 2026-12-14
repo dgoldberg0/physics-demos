@@ -323,7 +323,8 @@ function drawScene(){
     poly([[ancA-24,-11],[-60,-11],[-60,11],[ancA-24,11]],{fill:skin,stroke:edge,'stroke-width':1.2});
     poly([[ancA-30,-19],[ancA-2,-19],[ancA-2,19],[ancA-30,19]],{fill:skin,stroke:edge,'stroke-width':1.5,'stroke-linejoin':'round'});
     [-9.5,0,9.5].forEach(c=>{const q1=P(ancA-12,c),q2=P(ancA-2,c);el(svg,'line',{x1:q1[0],y1:q1[1],x2:q2[0],y2:q2[1],stroke:edge,'stroke-width':1.2})});
-    const tb1=P(ancA-22,-19),tb2=P(ancA-12,-24);el(svg,'line',{x1:tb1[0],y1:tb1[1],x2:tb2[0],y2:tb2[1],stroke:edge,'stroke-width':1.2});
+    /* thumb wrapped over the side of the fist */
+    {const tc=P(ancA-13,-18);el(svg,'ellipse',{cx:tc[0],cy:tc[1],rx:hor?9:5,ry:hor?5:9,fill:skin,stroke:edge,'stroke-width':1.2})}
     const b1=P(ancA,-26),b2=P(ancA,26);el(svg,'line',{x1:b1[0],y1:b1[1],x2:b2[0],y2:b2[1],stroke:ink,'stroke-width':4,'stroke-linecap':'round'})}
   /* ruler beside the tank: x from equilibrium */
   const rc=hor?box/2+16:-tw-18,tk=ticks(-R,R,Math.max(2,Math.min(4,Math.floor(2*pxR/60))));
