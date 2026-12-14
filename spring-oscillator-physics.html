@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mass on a Spring: How the Physics Works</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Companion explanation for the mass-on-a-spring simulation: simple harmonic motion, the effect of gravity, energy, linear and quadratic fluid drag, underdamped, critically damped and overdamped motion, driven oscillations, resonance and phase, a hand shaking the spring, and how the simulation computes the motion. Part I is in plain terms; Part II gives the full derivations.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--a:#1f6fd1;--w:#d98f00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--a:#6aaaf5;--w:#f2ac1e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--a:#6aaaf5;--w:#f2ac1e;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;line-height:1.25;margin:0}
+h2{font-size:1.25rem;margin:36px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:24px 0 4px}
+p{margin:0 0 12px}ul{padding-left:1.2em}li{margin-bottom:6px}
+.mut{color:var(--mut)}a{color:var(--a)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+sub{font-size:.72em;line-height:0}sup{font-size:.72em;line-height:0}
+.m{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-size:1.08em}
+.m var{font-size:1em}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-size:clamp(1rem,4vw,1.15rem);text-align:center;margin:10px 0 14px;line-height:2.1}
+.eq var{font-size:1em}
+.op{margin:0 .25em}
+.nw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.rt{border-top:1px solid currentColor;padding:0 .1em}
+.vec{position:relative;display:inline-block}
+table{border-collapse:collapse;font-size:.95rem;margin:8px 0 14px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.part{font-size:.85rem;color:var(--mut);margin:28px 0 0;text-transform:none;font-weight:600}
+</style></head><body><main>
+<div class="top"><h1>Mass on a spring: how the physics works</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin-top:6px">Companion to the <a href="spring-oscillator.html">mass on a spring simulation</a>. Part I explains each model in plain terms. Part II gives the equations and derivations, in the notation the simulation's Calculus view uses.</p>
+<nav class="toc"><a href="#p1">Part I: the ideas</a><a href="#p2">Part II: the mathematics</a><a href="#refs">Further reading</a></nav>
+
+<p class="part" id="p1">PART I: THE IDEAS</p>
+
+<h2 id="spring">1. A block on a spring</h2>
+<p>Stretch or squeeze a spring and it pushes back, harder the further you move it. For an ideal spring the push is proportional to the displacement (Hooke's law): <span class="m"><var>F</var> = −<var>kx</var></span>, where <var>x</var> is how far the block is from its resting (equilibrium) position and <var>k</var> is the spring constant in N/m. The minus sign says the force always points back toward equilibrium.</p>
+<p>Let the block go and it overshoots equilibrium, slows, turns around, and comes back. With nothing to take energy away it repeats forever. Because the force grows in exact proportion to <var>x</var>, the motion is a perfect sine wave in time: <b>simple harmonic motion</b>. The time for one full cycle is</p>
+<div class="eq"><var>T</var><span class="op">=</span>2π√<span class="rt"><var>m</var>/<var>k</var></span></div>
+<p>A heavier block (larger <var>m</var>) is harder to get moving, so it is slower; a stiffer spring (larger <var>k</var>) pulls harder, so it is faster. The period does not depend on how far you pull the block: a bigger stretch means a bigger force, and the two effects cancel exactly. The simulation also shows the frequency <span class="m"><var>f</var> = 1/<var>T</var></span> and the natural angular frequency <span class="m"><var>ω</var><sub>0</sub> = 2π<var>f</var> = √<span class="rt"><var>k</var>/<var>m</var></span></span>.</p>
+
+<h2 id="gravity">2. What gravity does (and does not do)</h2>
+<p>A hanging block stretches the spring until the spring's upward pull balances its weight. That happens at a stretch of <span class="m"><var>mg</var>/<var>k</var></span>, which is the new equilibrium. Measured from this point, gravity drops out completely: the block oscillates about the lower equilibrium with the same period it would have with no gravity at all. That is why the simulation measures <var>x</var> from equilibrium, and why changing <var>g</var> (Earth, Moon, or none) changes only the equilibrium stretch readout. With <span class="m"><var>g</var> = 0</span>, or with the Horizontal view, you have a spring on a frictionless table; the motion is the same.</p>
+
+<h2 id="energy">3. Energy sloshing back and forth</h2>
+<p>A moving block has kinetic energy <span class="m"><var>K</var> = ½<var>mv</var>²</span>. A displaced spring stores potential energy <span class="m"><var>U</var> = ½<var>kx</var>²</span>. (For a hanging spring, this one expression, measured from equilibrium, already includes the gravitational potential energy; see section 10.) As the block swings, energy moves from <var>U</var> at the turning points to <var>K</var> at the middle and back. With no fluid and no drive the total <span class="m"><var>E</var> = <var>K</var> + <var>U</var></span> stays constant, the flat line on the energy graph.</p>
+
+<h2 id="damping">4. Fluids and damping</h2>
+<p>A fluid pushes back on anything moving through it: a drag force opposite to the velocity. Drag takes energy out of the oscillation (it ends up as heat in the fluid), so the swings shrink. The simulation offers two drag laws:</p>
+<ul>
+<li><b>Linear drag</b>, <span class="m"><var>F</var><sub>drag</sub> = −<var>bv</var></span>. Twice the speed means twice the drag. This describes slow motion through thick (viscous) fluids, and it is the model in most textbooks because it can be solved exactly.</li>
+<li><b>Quadratic drag</b>, <span class="m"><var>F</var><sub>drag</sub> = −<var>cv</var>|<var>v</var>|</span>. Twice the speed means four times the drag. This describes faster motion through thin fluids like air and water, where the object has to shove fluid out of its way.</li>
+</ul>
+<p>How much damping there is depends on <var>b</var> compared with the <b>critical value</b> <span class="m"><var>b</var><sub>c</sub> = 2√<span class="rt"><var>mk</var></span></span>. The ratio <span class="m"><var>ζ</var> = <var>b</var>/<var>b</var><sub>c</sub></span> (the damping ratio) sorts linear damping into three kinds:</p>
+<ul>
+<li><b>Underdamped</b> (<var>ζ</var> &lt; 1; vacuum, air, water and oil in the presets): it still oscillates, but each swing is smaller than the last by the same factor. The peaks lie on a shrinking exponential curve, the envelope you can draw on the position graph. The period is a little longer than without damping.</li>
+<li><b>Critically damped</b> (<var>ζ</var> = 1; the Critical button): no oscillation, and the fastest possible return to equilibrium without swinging back and forth. Car shock absorbers and door closers are designed near this point.</li>
+<li><b>Overdamped</b> (<var>ζ</var> &gt; 1; honey): no oscillation, but the fluid is so thick that the block creeps back slowly. More damping makes the return slower, not faster.</li>
+</ul>
+<p>With quadratic drag there is no single damping ratio, because the drag depends on speed: big swings are damped hard and small swings hardly at all. The amplitude shrinks quickly at first and then lingers, falling roughly as <span class="m"><var>A</var><sub>0</sub>/(1 + <var>αt</var>)</span> instead of exponentially.</p>
+<p>The fluid presets in the simulation are <b>illustrative</b>: they were chosen so that, with the default 1.00 kg block and 10.0 N/m spring, each fluid shows a different kind of damping. They are not measured values for a real block (section 13 shows what real fluids give).</p>
+
+<h2 id="driven">5. Pushing it: driven oscillations and resonance</h2>
+<p>Now push the block back and forth with a force that varies as <span class="m"><var>F</var><sub>0</sub> cos(<var>ωt</var>)</span>, at an angular frequency <var>ω</var> that you choose. At first the motion is a messy mix of the block's own natural oscillation and the push (the <b>transient</b>). Damping kills off the natural part, and what is left is a steady oscillation at the <b>drive's</b> frequency, not the spring's. How big that steady oscillation is depends strongly on <var>ω</var>:</p>
+<ul>
+<li>Drive slowly (<var>ω</var> much less than <var>ω</var><sub>0</sub>) and the block just follows the force, moving about <span class="m"><var>F</var><sub>0</sub>/<var>k</var></span>, in step with it.</li>
+<li>Drive near the natural frequency (<var>ω</var> ≈ <var>ω</var><sub>0</sub>) and each push arrives at just the right moment to add energy, like pushing a child on a swing. The amplitude builds up to a large value: <b>resonance</b>. Only damping limits it. With no damping at all it grows without limit.</li>
+<li>Drive fast (<var>ω</var> much greater than <var>ω</var><sub>0</sub>) and the block cannot keep up; it barely moves, and it moves opposite to the force.</li>
+</ul>
+<p>The resonance graph shows this amplitude for every drive frequency. Less damping gives a taller, narrower peak; more damping gives a lower, broader one. The phase graph shows how far the block's motion lags behind the force: almost 0° for slow driving, exactly 90° at <var>ω</var><sub>0</sub>, and almost 180° for fast driving. The dot marks the steady-state prediction for your drive; the ring shows the amplitude the simulation is producing right now, so you can watch the transient die away as the ring settles onto the dot. With light damping and <var>ω</var> close to <var>ω</var><sub>0</sub> the transient and the steady motion beat against each other, and the amplitude swells and fades a few times before it settles.</p>
+
+<h2 id="hand">6. The hand: shaking the top of the spring</h2>
+<p>Instead of pushing the block directly, you can move the top of the spring up and down. If the hand moves the top by <span class="m"><var>y</var><sub>h</sub> = <var>D</var> cos(<var>ωt</var>)</span>, the spring is stretched by an extra <var>y</var><sub>h</sub> and pulls on the block with an extra force <span class="m"><var>kD</var> cos(<var>ωt</var>)</span>. That is exactly the driving force above with <span class="m"><var>F</var><sub>0</sub> = <var>kD</var></span>. So the hand view is the same physics drawn another way, with <span class="m"><var>D</var> = <var>F</var><sub>0</sub>/<var>k</var></span>. (This works because the fluid stays still while the hand moves; the drag depends only on how the block moves through the fluid.)</p>
+
+<h2 id="graphs">7. Reading the graphs</h2>
+<ul>
+<li><b>Position, velocity, acceleration.</b> In simple harmonic motion the velocity is greatest when the block passes equilibrium and zero at the turning points, so the <var>v</var> graph is shifted a quarter cycle from the <var>x</var> graph. The acceleration is <span class="m"><var>a</var> = −(<var>k</var>/<var>m</var>)<var>x</var></span>, a mirror image of the <var>x</var> graph. Damping and driving add their own forces, so with them <var>a</var> is no longer an exact mirror of <var>x</var>.</li>
+<li><b>Energy.</b> <var>K</var>, <var>U</var> and their total <var>E</var>, together with the running total of energy lost to the fluid and of work done by the drive. These always balance: starting energy + work by the drive = <var>E</var> now + energy lost. With a steady drive, energy flows in and out at the same average rate, so the last two lines keep climbing in parallel; hide them to watch <var>K</var>, <var>U</var> and <var>E</var>.</li>
+<li><b>Phase space</b> plots <var>v</var> against <var>x</var>. Undamped motion goes round the same closed ellipse forever. Damping turns it into an inward spiral; a steady drive settles on a new closed loop.</li>
+</ul>
+
+<h2 id="limits">8. What the model leaves out</h2>
+<ul>
+<li>The spring is massless and obeys Hooke's law at every stretch; a real spring has mass and stops obeying Hooke's law if it is stretched too far.</li>
+<li>The block stays fully under the fluid. Buoyancy is a constant upward force, so like gravity it only shifts the equilibrium; it is left out.</li>
+<li>A block moving through a liquid has to drag some liquid along with it, which acts like extra mass and lengthens the period (section 13). This is left out.</li>
+<li>Real drag is neither exactly linear nor exactly quadratic; the two laws are the limiting cases for slow, viscous flow and fast, turbulent flow.</li>
+</ul>
+
+<p class="part" id="p2">PART II: THE MATHEMATICS</p>
+
+<h2 id="eom">9. Equation of motion</h2>
+<p>Take the vertical coordinate <var>y</var> upward, with the spring's top fixed and the block at <span class="m"><var>y</var> = 0</span> when the spring has its natural length. The forces on the block are the spring force <span class="m">−<var>ky</var></span>, the weight <span class="m">−<var>mg</var></span>, the drag <var>F</var><sub>d</sub> and the drive <span class="m"><var>F</var><sub>0</sub> cos <var>ωt</var></span>. At equilibrium <span class="m"><var>y</var><sub>eq</sub> = −<var>mg</var>/<var>k</var></span>. Writing <span class="m"><var>x</var> = <var>y</var> − <var>y</var><sub>eq</sub></span>, the constant terms cancel:</p>
+<div class="eq"><span class="nw"><var>m</var><var>x</var>″<span class="op">=</span>−<var>kx</var><span class="op">+</span><var>F</var><sub>d</sub>(<var>x</var>′)</span> <span class="nw"><span class="op">+</span><var>F</var><sub>0</sub> cos <var>ωt</var></span></div>
+<div class="eq"><span class="nw"><var>F</var><sub>d</sub><span class="op">=</span>−<var>bx</var>′ (linear)</span> &ensp;or&ensp; <span class="nw"><var>F</var><sub>d</sub><span class="op">=</span>−<var>c</var><var>x</var>′|<var>x</var>′| (quadratic)</span></div>
+<p>where primes are time derivatives. Gravity has vanished, which is the statement of section 2. For linear drag, divide by <var>m</var> and define <span class="m"><var>ω</var><sub>0</sub>² = <var>k</var>/<var>m</var></span> and <span class="m"><var>γ</var> = <var>b</var>/(2<var>m</var>)</span>:</p>
+<div class="eq"><var>x</var>″<span class="op">+</span>2<var>γx</var>′<span class="op">+</span><var>ω</var><sub>0</sub>²<var>x</var><span class="op">=</span><span class="fr"><span><var>F</var><sub>0</sub></span><span><var>m</var></span></span>cos <var>ωt</var></div>
+<p>The damping ratio is <span class="m"><var>ζ</var> = <var>γ</var>/<var>ω</var><sub>0</sub> = <var>b</var>/(2√<span class="rt"><var>mk</var></span>)</span>. Some books write <var>β</var> for <var>γ</var>, or use the time constant <span class="m"><var>τ</var> = <var>m</var>/<var>b</var> = 1/(2<var>γ</var>)</span>.</p>
+
+<h2 id="en2">10. Energy balance</h2>
+<p>The potential energy measured from equilibrium is the spring energy plus the gravitational energy, <span class="m">½<var>ky</var>² + <var>mgy</var></span>, which equals <span class="m">½<var>kx</var>²</span> up to a constant. Multiplying the equation of motion by <var>x</var>′ gives</p>
+<div class="eq"><span class="nw"><span class="fr"><span>d</span><span>d<var>t</var></span></span>(½<var>mx</var>′²<span class="op">+</span>½<var>kx</var>²)<span class="op">=</span></span> <span class="nw"><var>F</var><sub>d</sub><var>x</var>′<span class="op">+</span><var>F</var><sub>0</sub><var>x</var>′ cos <var>ωt</var></span></div>
+<p>The drag term is <span class="m">−<var>bx</var>′²</span> or <span class="m">−<var>c</var>|<var>x</var>′|³</span>, never positive. The simulation integrates the two running totals <span class="m"><var>W</var><sub>fluid</sub> = ∫|<var>F</var><sub>d</sub><var>x</var>′| d<var>t</var></span> and <span class="m"><var>W</var><sub>drive</sub> = ∫<var>F</var><sub>0</sub><var>x</var>′ cos <var>ωt</var> d<var>t</var></span> together with the motion, so that <span class="m"><var>E</var>(<var>t</var>) + <var>W</var><sub>fluid</sub> − <var>W</var><sub>drive</sub> = <var>E</var>(0)</span>; numerically this holds to better than 10<sup>−9</sup> J.</p>
+
+<h2 id="free">11. Free damped motion</h2>
+<p>With <span class="m"><var>F</var><sub>0</sub> = 0</span> try <span class="m"><var>x</var> = e<sup><var>rt</var></sup></span>: then <span class="m"><var>r</var>² + 2<var>γr</var> + <var>ω</var><sub>0</sub>² = 0</span>, so <span class="m"><var>r</var> = −<var>γ</var> ± √<span class="rt"><var>γ</var>² − <var>ω</var><sub>0</sub>²</span></span>. With starting values <var>x</var><sub>0</sub> and <var>v</var><sub>0</sub>:</p>
+<table>
+<tr><th>Case</th><th>Solution</th></tr>
+<tr><td>Underdamped, <var>γ</var> &lt; <var>ω</var><sub>0</sub></td><td class="m"><var>x</var> = e<sup>−<var>γt</var></sup>[<var>x</var><sub>0</sub> cos <var>ω</var><sub>d</sub><var>t</var> + ((<var>v</var><sub>0</sub> + <var>γx</var><sub>0</sub>)/<var>ω</var><sub>d</sub>) sin <var>ω</var><sub>d</sub><var>t</var>], &ensp;<var>ω</var><sub>d</sub> = √<span class="rt"><var>ω</var><sub>0</sub>² − <var>γ</var>²</span></td></tr>
+<tr><td>Critical, <var>γ</var> = <var>ω</var><sub>0</sub></td><td class="m"><var>x</var> = [<var>x</var><sub>0</sub> + (<var>v</var><sub>0</sub> + <var>γx</var><sub>0</sub>)<var>t</var>] e<sup>−<var>γt</var></sup></td></tr>
+<tr><td>Overdamped, <var>γ</var> &gt; <var>ω</var><sub>0</sub></td><td class="m"><var>x</var> = <var>C</var><sub>1</sub>e<sup><var>r</var><sub>1</sub><var>t</var></sup> + <var>C</var><sub>2</sub>e<sup><var>r</var><sub>2</sub><var>t</var></sup>, &ensp;<var>r</var><sub>1,2</sub> = −<var>γ</var> ± <var>β</var>, &ensp;<var>β</var> = √<span class="rt"><var>γ</var>² − <var>ω</var><sub>0</sub>²</span>, &ensp;<var>C</var><sub>2</sub> = (<var>v</var><sub>0</sub> − <var>r</var><sub>1</sub><var>x</var><sub>0</sub>)/(<var>r</var><sub>2</sub> − <var>r</var><sub>1</sub>), &ensp;<var>C</var><sub>1</sub> = <var>x</var><sub>0</sub> − <var>C</var><sub>2</sub></td></tr>
+</table>
+<p>The simulation reproduces all three to within 10<sup>−11</sup> m.</p>
+<h3>Envelope, energy decay and Q</h3>
+<p>The underdamped solution is <span class="m"><var>A</var>e<sup>−<var>γt</var></sup> cos(<var>ω</var><sub>d</sub><var>t</var> + <var>φ</var>)</span> with <span class="m"><var>A</var> = √<span class="rt"><var>x</var><sub>0</sub>² + ((<var>v</var><sub>0</sub> + <var>γx</var><sub>0</sub>)/<var>ω</var><sub>d</sub>)²</span></span>; the dashed envelope on the position graph is <span class="m">±<var>A</var>e<sup>−<var>γt</var></sup></span>, restarted from the current state whenever you change the fluid. The amplitude falls by a factor e in a time 1/<var>γ</var>, and the energy, which goes as amplitude squared, in a time <span class="m">1/(2<var>γ</var>)</span>. Successive peaks have the ratio e<sup>2π<var>γ</var>/<var>ω</var><sub>d</sub></sup> (the logarithmic decrement is <span class="m">2π<var>γ</var>/<var>ω</var><sub>d</sub></span>). The quality factor <span class="m"><var>Q</var> = <var>ω</var><sub>0</sub>/(2<var>γ</var>)</span> is, for light damping, 2π times the stored energy divided by the energy lost per cycle.</p>
+<h3>Why critical damping is fastest</h3>
+<p>The slowest-decaying part of the solution sets how fast the block settles. Its decay rate is <span class="m"><var>γ</var> = <var>ζω</var><sub>0</sub></span> below critical, and <span class="m"><var>γ</var> − <var>β</var> = <var>ω</var><sub>0</sub>(<var>ζ</var> − √<span class="rt"><var>ζ</var>² − 1</span>)</span> above it, which falls toward <span class="m"><var>ω</var><sub>0</sub>/(2<var>ζ</var>)</span> for large <var>ζ</var>. Both reach their largest value, <var>ω</var><sub>0</sub>, at <span class="m"><var>ζ</var> = 1</span>. In the critical and overdamped cases <var>x</var> can change sign at most once (when the block is launched toward equilibrium fast enough), so there is no oscillation.</p>
+
+<h2 id="forced">12. Driven motion and resonance</h2>
+<p>The general solution is the free solution above (the transient, which decays at rate <var>γ</var>) plus a steady particular solution <span class="m"><var>x</var><sub>p</sub> = <var>A</var> cos(<var>ωt</var> − <var>δ</var>)</span>. Substituting gives</p>
+<div class="eq"><span class="nw"><var>A</var>(<var>ω</var>)<span class="op">=</span><span class="fr"><span><var>F</var><sub>0</sub>/<var>m</var></span><span>√<span class="rt">(<var>ω</var><sub>0</sub>² − <var>ω</var>²)² + (2<var>γω</var>)²</span></span></span>,</span> <span class="nw">&emsp;tan <var>δ</var> = <span class="fr"><span>2<var>γω</var></span><span><var>ω</var><sub>0</sub>² − <var>ω</var>²</span></span></span></div>
+<p>with <var>δ</var> between 0 and π. Limits: <span class="m"><var>A</var> → <var>F</var><sub>0</sub>/<var>k</var></span> and <span class="m"><var>δ</var> → 0</span> as <span class="m"><var>ω</var> → 0</span>; <span class="m"><var>A</var> → <var>F</var><sub>0</sub>/(<var>mω</var>²)</span> and <span class="m"><var>δ</var> → π</span> as <span class="m"><var>ω</var> → ∞</span>; <span class="m"><var>δ</var> = π/2</span> exactly at <var>ω</var><sub>0</sub>. Simulated steady amplitudes agree with <var>A</var>(<var>ω</var>) to four digits.</p>
+<ul>
+<li><b>Amplitude peak.</b> <var>A</var> is largest at <span class="m"><var>ω</var><sub>r</sub> = √<span class="rt"><var>ω</var><sub>0</sub>² − 2<var>γ</var>²</span></span>, which exists only for <span class="m"><var>ζ</var> &lt; 1/√2</span>. There <span class="m"><var>A</var><sub>max</sub> = <var>F</var><sub>0</sub>/(2<var>mγω</var><sub>d</sub>)</span>.</li>
+<li><b>Power.</b> The average power the drive delivers (equal to the average power lost to the fluid) is <span class="m">⟨<var>P</var>⟩ = ½<var>bω</var>²<var>A</var>²</span>. It peaks exactly at <var>ω</var><sub>0</sub>, where <span class="m">⟨<var>P</var>⟩ = <var>F</var><sub>0</sub>²/(2<var>b</var>)</span>, and it falls to half that at <span class="m"><var>ω</var> = √<span class="rt"><var>ω</var><sub>0</sub>² + <var>γ</var>²</span> ± <var>γ</var></span>, a full width of exactly 2<var>γ</var>. So <span class="m"><var>Q</var> = <var>ω</var><sub>0</sub>/(full width)</span>: high-<var>Q</var> oscillators have sharp resonances.</li>
+<li><b>No damping.</b> With <span class="m"><var>b</var> = 0</span> and <span class="m"><var>ω</var> = <var>ω</var><sub>0</sub></span> the particular solution is <span class="m"><var>x</var><sub>p</sub> = (<var>F</var><sub>0</sub>/(2<var>mω</var><sub>0</sub>)) <var>t</var> sin <var>ω</var><sub>0</sub><var>t</var></span>: the amplitude grows linearly without limit. Near but not at <var>ω</var><sub>0</sub> the transient and the response beat at the difference frequency.</li>
+</ul>
+<h3>The hand drive</h3>
+<p>If the top of the spring moves to <span class="m"><var>y</var><sub>h</sub>(<var>t</var>)</span>, the spring force becomes <span class="m">−<var>k</var>(<var>x</var> − <var>y</var><sub>h</sub>)</span> while the drag, set by the block's velocity relative to the still fluid, is unchanged. So <span class="m"><var>mx</var>″ = −<var>kx</var> + <var>F</var><sub>d</sub> + <var>ky</var><sub>h</sub></span>, identical to the force drive with <span class="m"><var>F</var><sub>0</sub> cos <var>ωt</var> = <var>ky</var><sub>h</sub></span>. The energy graph keeps the force-drive bookkeeping (<span class="m"><var>U</var> = ½<var>kx</var>²</span>, drive work <span class="m">∫<var>ky</var><sub>h</sub><var>x</var>′ d<var>t</var></span>); the work done by the hand itself, <span class="m">∫<var>k</var>(<var>y</var><sub>h</sub> − <var>x</var>)<var>y</var><sub>h</sub>′ d<var>t</var></span>, differs from this by changes in the spring's stored energy, which average to zero over a steady cycle.</p>
+
+<h2 id="quad">13. Quadratic drag and real fluids</h2>
+<h3>Free decay</h3>
+<p>For light quadratic damping take one cycle of <span class="m"><var>x</var> ≈ <var>A</var> cos <var>ω</var><sub>0</sub><var>t</var></span>. The energy lost is <span class="m">∮<var>c</var>|<var>x</var>′|³ d<var>t</var> = (8/3)<var>cω</var><sub>0</sub>²<var>A</var>³</span>, using the average of |sin|³, which is 4/(3π). With <span class="m"><var>E</var> = ½<var>kA</var>²</span> this gives <span class="m">d<var>A</var>/d<var>t</var> = −(4<var>cω</var><sub>0</sub>/(3π<var>m</var>))<var>A</var>²</span>, so</p>
+<div class="eq"><span class="nw"><var>A</var>(<var>t</var>)<span class="op">=</span><span class="fr"><span><var>A</var><sub>0</sub></span><span>1 + <var>αt</var></span></span>,</span><span class="nw">&emsp;<var>α</var> = <span class="fr"><span>4<var>cω</var><sub>0</sub><var>A</var><sub>0</sub></span><span>3π<var>m</var></span></span></span></div>
+<p>For the water preset (<var>c</var> = 1.00 kg/m) starting at 0.200 m, this matches the simulated peaks to four digits over 20 s. Linear drag gives an exponential; quadratic drag gives this slower-than-exponential tail; a constant friction force (not in the simulation) would give a straight-line decrease.</p>
+<h3>Driven: harmonic balance</h3>
+<p>Matching the energy lost per cycle at drive frequency <var>ω</var> (<span class="m">π<var>bωA</var>²</span> for linear drag, <span class="m">(8/3)<var>cω</var>²<var>A</var>³</span> for quadratic) defines an equivalent linear coefficient <span class="m"><var>b</var><sub>eq</sub> = 8<var>cωA</var>/(3π)</span>, which depends on the amplitude itself. Putting it into <var>A</var>(<var>ω</var>) gives a quadratic equation in <var>A</var>²:</p>
+<div class="eq"><span class="nw"><var>q</var><var>A</var><sup>4</sup><span class="op">+</span>(<var>ω</var><sub>0</sub>² − <var>ω</var>²)²<var>A</var>²</span> <span class="nw"><span class="op">−</span>(<var>F</var><sub>0</sub>/<var>m</var>)²<span class="op">=</span>0,</span><span class="nw">&emsp;<var>q</var> = (8<var>cω</var>²/(3π<var>m</var>))²</span></div>
+<p>The simulation's resonance curve for quadratic drag is the positive root. It assumes the motion is a pure sinusoid, so it is approximate: compared with the full simulation it is within 0.1% for light damping and about 6% low for the honey preset driven hard. Unlike the linear case, the shape of the curve now depends on <var>F</var><sub>0</sub>.</p>
+<h3>Which law a real fluid follows</h3>
+<p>The Reynolds number <span class="m">Re = <var>ρvd</var>/<var>η</var></span> (fluid density <var>ρ</var>, speed <var>v</var>, object size <var>d</var>, viscosity <var>η</var>) compares inertial to viscous effects. For a sphere of radius <var>r</var>:</p>
+<ul>
+<li>Re well below 1: Stokes drag, linear, <span class="m"><var>b</var> = 6π<var>ηr</var></span>.</li>
+<li>Re from about 10<sup>3</sup> to 10<sup>5</sup>: drag <span class="m">½<var>C</var><sub>D</sub><var>ρAv</var>²</span> with <span class="m"><var>C</var><sub>D</sub> ≈ 0.47</span>, quadratic, <span class="m"><var>c</var> = ½<var>C</var><sub>D</sub><var>ρ</var>π<var>r</var>²</span>.</li>
+</ul>
+<p>Example: a sphere of radius 5.00 cm moving at 0.5 m/s in water (<var>ρ</var> = 1000 kg/m³, <var>η</var> ≈ 1.0 × 10<sup>−3</sup> Pa·s) has Re ≈ 5 × 10<sup>4</sup>, so its drag is quadratic with <span class="m"><var>c</var> ≈ 1.8 kg/m</span>, close to the water preset. In air (<var>ρ</var> ≈ 1.2 kg/m³) the same sphere has <span class="m"><var>c</var> ≈ 0.002 kg/m</span>, far below the air preset, which exaggerates air damping so it can be seen. Very viscous liquids such as honey put a slow block near the linear regime.</p>
+<p>A body accelerating through a liquid also has to accelerate some of the liquid. For a sphere this adds an effective mass of half the displaced fluid's mass, <span class="m">½<var>ρV</var></span>: about 0.26 kg for the 5.00 cm sphere in water, which would lengthen the period of a 1.00 kg block by about 12%. Buoyancy, <span class="m"><var>ρVg</var></span> upward, only shifts the equilibrium. The simulation leaves both out.</p>
+
+<h2 id="num">14. How the simulation computes the motion</h2>
+<ul>
+<li>The state (<var>x</var>, <var>v</var>, <var>W</var><sub>fluid</sub>, <var>W</var><sub>drive</sub>) is advanced with the classical fourth-order Runge-Kutta method. The step is at most 1 ms, at most 1/400 of the shorter of the natural and drive periods, and, for strong drag, at most 0.3<var>m</var>/<var>b</var> (or the quadratic equivalent), which keeps the method stable when the drag is stiff.</li>
+<li>Stepping backward restores the last stored state (stored at least every 0.01 s) and recomputes forward, so stepping back and forth always lands on the same values.</li>
+<li>Checks against the exact results in sections 11 and 12: free motion within 10<sup>−11</sup> m, energy bookkeeping within 10<sup>−9</sup> J, driven amplitudes within four digits.</li>
+</ul>
+
+<h2 id="refs">Further reading</h2>
+<ul>
+<li>A. P. French, <i>Vibrations and Waves</i>, chapters 3 and 4 (free and forced vibrations, resonance, <var>Q</var>).</li>
+<li>J. R. Taylor, <i>Classical Mechanics</i>, chapter 5, "Oscillations" (damped and driven oscillators, resonance).</li>
+<li>L. D. Landau and E. M. Lifshitz, <i>Mechanics</i>, chapter V, "Small oscillations" (forced and damped oscillations).</li>
+</ul>
+<p class="mut" style="margin-top:24px"><a href="spring-oscillator.html">Back to the simulation</a> · <a href="index.html">All demos</a></p>
+
+<script>
+{const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)'),btn=document.getElementById('theme');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),t=d?'Switch to light mode':'Switch to dark mode';
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  btn.title=t;btn.setAttribute('aria-label',t)};
+function load(){try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label()}
+btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
+mq.addEventListener('change',label);addEventListener('pageshow',load);load()}
+</script>
+</main></body></html>
