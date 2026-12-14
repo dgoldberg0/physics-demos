@@ -327,8 +327,8 @@ function drawScene(){
     el(g,'line',{x1:-24,x2:24,y1:0,y2:0,stroke:ink,'stroke-width':4,'stroke-linecap':'round'});
     [-15,-5,5,15].forEach(u=>el(g,'rect',{x:u-5,y:-17,width:10,height:22,rx:5}));
     /* thumb: folded across the front of the curled index and middle fingers */
-    el(g,'path',{d:'M-19 -23C-26 -20 -26 -5 -14 -4L2 -4C6.5 -4.2 7 -12 2.5 -12.3L-11 -13C-15 -13.3 -17.5 -16.5 -20 -19'});
-    el(g,'path',{d:'M0.5 -11.6C2.3 -9.8 2.3 -6.6 0.5 -4.8',fill:'none','stroke-width':1})}
+    el(g,'path',{d:'M-19 -23C-26 -20 -26 -5 -14 -4L-8 -4C-3.5 -4.2 -3 -12 -7.5 -12.3L-11 -13C-15 -13.3 -17.5 -16.5 -20 -19'});
+    el(g,'path',{d:'M-9.5 -11.6C-7.7 -9.8 -7.7 -6.6 -9.5 -4.8',fill:'none','stroke-width':1})}
   /* ruler beside the tank: x from equilibrium */
   const rc=hor?box/2+16:-tw-18,tk=ticks(-R,R,Math.max(2,Math.min(4,Math.floor(2*pxR/60))));
   const r1=P(pos(-R),rc),r2=P(pos(R),rc);el(svg,'line',{x1:r1[0],y1:r1[1],x2:r2[0],y2:r2[1],class:'ax'});
