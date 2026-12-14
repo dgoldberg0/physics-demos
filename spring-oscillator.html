@@ -78,6 +78,23 @@ body.calc .introOnly{display:none!important}
 #scene .massHit{cursor:grab;touch-action:none}
 #scene.dragging .massHit{cursor:grabbing}
 .note{font-size:.85rem;margin-top:6px}
+/* quick sliders: one compact line per quantity */
+#quick>summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:2px 18px;margin-top:6px}
+.qi{display:grid;grid-template-columns:2.7em auto minmax(60px,1fr) auto 3.7em 2.5em;gap:4px;align-items:center}
+.qi .ql{display:block;white-space:nowrap;font-size:.95rem}
+.qi button{padding:2px 5px;font-size:.75rem}
+.qi input[type=number]{width:100%;box-sizing:border-box;font:600 .95rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 2px;appearance:textfield;-moz-appearance:textfield}
+.qi input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.qi .qu{font-size:.75rem;white-space:nowrap}
+/* full-screen view of one graph card */
+h2.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.maxB{padding:3px 6px;flex:none;line-height:0}
+.card.max{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;overflow:auto;padding:12px 14px 96px}
+body.maxOn{overflow:hidden}
+#maxBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+#maxBar .row{margin:0;justify-content:center}
+#maxQ:empty{display:none}
 .notes li{margin-bottom:6px}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between;margin:0"><h1>Mass on a spring: damping and resonance</h1><button id="theme" type="button"></button></div>
@@ -93,10 +110,13 @@ body.calc .introOnly{display:none!important}
 <div class="eq calcOnly" id="eqSol"></div>
 </div>
 
+<details class="card" id="quick" open><summary>Quick sliders</summary><div class="qs" id="qs"></div></details>
+
 <div id="graphs">
-<div class="card gS"><h2 id="sceneTitle">The oscillator</h2>
+<div class="card gS"><h2 class="hd"><span id="sceneTitle">The oscillator</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cF" checked>Force arrows</label><label><input type="checkbox" id="cHand">Hand drives the top</label><label><input type="checkbox" id="cFlick" checked>Flick to push</label></div>
 <svg id="scene" role="img" aria-label="Block on a spring in a tank of fluid. Drag the block to set its starting position."></svg>
+<div class="chips" id="scFl" style="align-items:center"></div>
 <div class="row mut leg" id="legF"><span><span class="arr" style="color:var(--a)">→</span> <span id="legSp"></span></span><span><span class="arr" style="color:var(--r)">→</span> fluid drag</span><span id="legDr"><span class="arr" style="color:var(--p)">→</span> driving force</span><span id="legHand"><span class="arr" style="color:var(--p)">↕</span> hand travel ±<var>D</var>, <var>D</var> = <var>F</var><sub>0</sub>/<var>k</var></span><span><span class="key" style="border-color:var(--w)"></span> starting position <var>x</var><sub>0</sub></span></div>
 <div class="mut note" id="legFs"></div>
 <div class="mut note">Positive <var>x</var> is <span id="upDir">up</span>, measured from equilibrium. Drag the block to set where it starts. With "Flick to push" on, it leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step back and forward.</span></div>
@@ -108,7 +128,7 @@ body.calc .introOnly{display:none!important}
 <label>Speed <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option></select></label>
 <label>Step <select id="stepSz"><option value="0.01">0.01 s</option><option value="0.02" selected>0.02 s</option><option value="0.05">0.05 s</option><option value="0.1">0.1 s</option></select></label></div>
 
-<div class="card gM" id="motCard"><h2>Motion versus time</h2>
+<div class="card gM" id="motCard"><h2 class="hd"><span>Motion versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cX" checked>Position <var>x</var></label><label><input type="checkbox" id="cV">Velocity <var>v</var></label><label><input type="checkbox" id="cA">Acceleration <var>a</var></label><label><input type="checkbox" id="cEnv">Exponential envelope</label></div>
 <svg id="gx" role="img" aria-label="Position versus time"></svg>
 <div class="row mut leg" id="legEnv"><span><span class="key d" style="border-color:var(--mut)"></span> envelope ±<var>A</var>e<sup>−<var>γt</var></sup>, drawn ahead of time</span></div>
@@ -120,19 +140,19 @@ body.calc .introOnly{display:none!important}
 
 <div class="row gT" style="margin-top:12px"><span class="mut">More graphs:</span><label><input type="checkbox" id="cEn" checked>Energy</label><label><input type="checkbox" id="cPh">Phase space</label><label><input type="checkbox" id="cRes" checked>Resonance curve</label><button id="layout" type="button" aria-pressed="true">Graphs side by side</button></div>
 
-<div class="card gE" id="enCard"><h2>Energy versus time</h2>
+<div class="card gE" id="enCard"><h2 class="hd"><span>Energy versus time</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <svg id="ge" role="img" aria-label="Energy versus time"></svg>
 <div class="row mut leg" id="enKeys"><label><input type="checkbox" data-en="K" checked><span class="key" style="border-color:var(--a)"></span> kinetic <var>K</var></label><label><input type="checkbox" data-en="U" checked><span class="key" style="border-color:var(--acc)"></span> potential <var>U</var></label><label><input type="checkbox" data-en="E" checked><span class="key" style="border-color:var(--ink)"></span> total <var>E</var> = <var>K</var> + <var>U</var></label><label><input type="checkbox" data-en="Wf" checked><span class="key d" style="border-color:var(--r)"></span> lost to the fluid</label><label id="legW"><input type="checkbox" data-en="Wd" checked><span class="key d" style="border-color:var(--p)"></span> work done by the drive</label></div>
 <div class="mut note">Tick or untick a curve to show or hide it; the scale fits the curves shown. With a drive on, the energy lost and the work done keep growing, so hide them to watch <var>K</var>, <var>U</var> and <var>E</var>.</div>
 <div class="mut note"><var>U</var> = ½<var>kx</var>² combines spring and gravitational potential energy, measured from equilibrium.</div>
 </div>
 
-<div class="card gP" id="phCard"><h2>Phase space: <var>v</var> versus <var>x</var></h2>
+<div class="card gP" id="phCard"><h2 class="hd"><span>Phase space: <var>v</var> versus <var>x</var></span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <svg id="gp" role="img" aria-label="Velocity versus position"></svg>
 <div class="mut note">The trail shows the last 10.0 s. Undamped motion traces a closed ellipse; damping makes it spiral in toward the origin.</div>
 </div>
 
-<div class="card gR" id="resCard"><h2>Resonance: steady-state response versus drive frequency</h2>
+<div class="card gR" id="resCard"><h2 class="hd"><span>Resonance: steady-state response versus drive frequency</span><button type="button" class="maxB" aria-pressed="false"></button></h2>
 <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="cCmp">Compare fluids</label></div>
 <div class="resIn"><svg id="gra" role="img" aria-label="Steady-state amplitude versus drive angular frequency"></svg>
 <svg id="grp" role="img" aria-label="Phase lag versus drive angular frequency"></svg></div>
@@ -140,6 +160,8 @@ body.calc .introOnly{display:none!important}
 <div class="mut note" id="resNote"></div>
 </div>
 </div>
+
+<div id="maxBar" hidden><div id="maxQ" class="qs"></div><div class="row"><button type="button" id="mPlay" style="min-width:5.5em">Play</button><button type="button" id="mBack" aria-label="Step back">◀</button><button type="button" id="mFwd" aria-label="Step forward">▶</button><button type="button" id="mT0">Restart</button><span id="mRead" style="font-variant-numeric:tabular-nums;font-weight:600"></span><button type="button" id="mQ" aria-pressed="false">Sliders</button><button type="button" id="mExit">Exit full screen</button></div></div>
 
 <div class="ctrls">
 <div class="card f" id="cM"></div>
@@ -242,7 +264,7 @@ const fmt=(v,d)=>v===0?'0':v.toFixed(d).replace('-','−');
 function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
 let clipN=0;
 function frame(svg,o){
-  const W=Math.max(260,svg.clientWidth||600),H=o.H?o.H(W):clamp(Math.round(W*.42),190,300);
+  const W=Math.max(260,svg.clientWidth||600),room=maxRoom(svg),H=room?Math.round(Math.min(room,W*.75)):o.H?o.H(W):clamp(Math.round(W*.42),190,300);
   const l=58,r=14,tp=26,b=42,X=x=>l+(x-o.x0)/(o.x1-o.x0)*(W-l-r),Y=y=>tp+(o.y1-y)/(o.y1-o.y0)*(H-tp-b);
   svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const id='clip'+(++clipN);el(el(svg,'defs',{}),'clipPath',{id}).appendChild(Object.assign(document.createElementNS(NS,'rect'),{}));
@@ -282,7 +304,8 @@ function drawScene(){
   /* optional hand: it moves the top of the spring by yh = D cos(wt), D = F0/k, drawn to the same scale as x */
   const hand=$('cHand').checked,D=S.F0/S.k,yh=hand?D*Math.cos(S.w*sim.t):0,FIST=hand?34:0;
   let anc,pxD;
-  if(!hor){pxR=Math.min(130,(W-40)/2.4);pxD=hand?D/R*pxR:0;anc=26+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=Math.round(eq+pxR+box/2+24);const cx=W/2+20;P=(a,c)=>[cx+c,a]}
+  const room=maxRoom(svg);
+  if(!hor){pxR=Math.min(room?Math.max(130,(room-50-FIST-L0-box)/(2+(hand?2*D/R:0))):130,(W-40)/2.4);pxD=hand?D/R*pxR:0;anc=26+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=Math.round(eq+pxR+box/2+24);const cx=W/2+20;P=(a,c)=>[cx+c,a]}
   else{pxR=Math.min(130,(W-22-FIST-L0-box-34)/(2+(hand?2*D/R:0)));pxD=hand?D/R*pxR:0;anc=22+FIST+pxD;eq=anc+pxD+L0+pxR+box/2;H=202;const cy=112;P=(a,c)=>[a,cy+c]}
   const sgn=hor?1:-1,pos=xx=>eq+sgn*xx/R*pxR,mc=pos(x),ancA=anc+sgn*yh/R*pxR;
   svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -482,13 +505,14 @@ function drawText(){
   add(`Total ${V('E')}${O('=')}${V('K')}${O('+')}${V('U')}`,sig(s.E)+' J');add('Energy lost to the fluid',sig(s.Wf)+' J');
   if(S.F0>0||Math.abs(s.Wd)>1e-12)add('Work done by the drive',sig(s.Wd)+' J');
   $('stats').innerHTML=st.map(([a,b])=>`<div><span class=l>${a}</span><b>${b}</b></div>`).join('');
-  $('read').innerHTML=V('t')+' = '+sim.t.toFixed(2)+' s';
+  $('read').innerHTML=$('mRead').innerHTML=V('t')+' = '+sim.t.toFixed(2)+' s';
   const hnd=$('cHand').checked;$('legSp').innerHTML=hnd?'spring, −'+V('k')+'('+V('x')+' − '+V('y')+'<sub>h</sub>), with the top moved by the hand':(S.hor||S.g===0?'spring':'spring + gravity')+' (−'+V('kx')+')';
   $('legDr').hidden=!(S.F0>0)||hnd;$('legHand').hidden=!hnd;
   $('upDir').textContent=S.hor?'to the right':'up';
   /* fluid chips and critical button state */
   document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',fluidName()===b.textContent));
-  $('crit').hidden=quad;$('crit').setAttribute('aria-pressed',!quad&&Math.abs(S.b-bCrit())<1e-9);
+  document.querySelectorAll('[data-crit]').forEach(b=>{b.hidden=quad;b.setAttribute('aria-pressed',!quad&&Math.abs(S.b-bCrit())<1e-9)});
+  $('scFl').hidden=!((S.drag==='b'?S.b:S.c)>0);
   document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',!S.hor&&Math.abs(S.g-(+b.dataset.g))<1e-9));
   $('wEq').setAttribute('aria-pressed',Math.abs(S.w-w0v)<1e-9);
   $('envNote').innerHTML=$('cEnv').checked&&$('cX').checked&&!envelope()?'The envelope ±'+V('A')+'e<sup>−'+V('γ')+V('t')+'</sup> applies to linear drag below critical damping with the drive off.':'';
@@ -513,19 +537,19 @@ function draw(){
 /* kind: 'restart' starts the run again from x0, v0; 'seg' keeps the motion going from where it is */
 function setDrag(v){S[S.drag]=clamp(v,0,S.drag==='b'?30:50)}
 const SPEC={
- cM:{kind:'restart',modes:{m:{name:'Mass m',html:'Mass <var>m</var>',unit:'kg',min:.1,max:5,step:.01,get:()=>S.m,set:v=>S.m=clamp(v,.1,5)}}},
- cK:{kind:'restart',modes:{k:{name:'Spring constant k',html:'Spring constant <var>k</var>',unit:'N/m',min:1,max:100,step:.1,get:()=>S.k,set:v=>S.k=clamp(v,1,100)}}},
+ cM:{kind:'restart',modes:{m:{name:'Mass m',sym:'<var>m</var>',html:'Mass <var>m</var>',unit:'kg',min:.1,max:5,step:.01,get:()=>S.m,set:v=>S.m=clamp(v,.1,5)}}},
+ cK:{kind:'restart',modes:{k:{name:'Spring constant k',sym:'<var>k</var>',html:'Spring constant <var>k</var>',unit:'N/m',min:1,max:100,step:.1,get:()=>S.k,set:v=>S.k=clamp(v,1,100)}}},
  cG:{kind:'restart',modes:{g:{name:'Gravity g',html:'Gravity <var>g</var>',unit:'m/s²',min:0,max:25,step:.01,get:()=>S.g,set:v=>{S.g=clamp(v,0,25);S.hor=false}}},
    extra:`<div class="chips"><button type="button" data-g="9.81">Earth</button><button type="button" data-g="1.62">Moon</button><button type="button" data-g="0">None</button><button type="button" id="horB">Horizontal</button></div><div class="mut note" id="gNote"></div>`},
  cX0:{kind:'restart',modes:{x0:{name:'Starting position x0',html:'Starting position <var>x</var><sub>0</sub>',unit:'m',min:-XLIM,max:XLIM,step:.01,get:()=>S.x0,set:v=>S.x0=clamp(v,-XLIM,XLIM)}}},
  cV0:{kind:'restart',modes:{v0:{name:'Starting velocity v0',html:'Starting velocity <var>v</var><sub>0</sub>',unit:'m/s',min:-VLIM,max:VLIM,step:.01,get:()=>S.v0,set:v=>S.v0=clamp(v,-VLIM,VLIM)}}},
- cB:{kind:'seg',modes:{b:{name:'Linear drag, b',unit:'kg/s',min:0,max:30,step:.01,get:()=>S.b,set:setDrag},
-   c:{name:'Quadratic drag, c',unit:'kg/m',min:0,max:50,step:.01,get:()=>S.c,set:setDrag}},mode:()=>S.drag,setMode:m=>{S.drag=m},
-   extra:`<div class="chips">${FLUIDS.map((f,i)=>`<button type="button" data-fl="${i}">${f.name}</button>`).join('')}<button type="button" id="crit">Critical</button></div>`},
- cF0:{kind:'seg',modes:{F0:{name:'Drive amplitude F0',html:'Drive amplitude <var>F</var><sub>0</sub>',unit:'N',min:0,max:10,step:.1,get:()=>S.F0,set:v=>S.F0=clamp(v,0,10)}}},
- cW:{kind:'drive',modes:{r:{name:'Drive ratio ω/ω₀',unit:'',min:0,max:3,step:.01,get:()=>S.w/w0(),set:v=>S.w=clamp(v,0,3)*w0()},
-   w:{name:'Drive ω',unit:'rad/s',min:0,max:100,step:.01,get:()=>S.w,set:v=>S.w=clamp(v,0,100)},
-   f:{name:'Drive f',unit:'Hz',min:0,max:16,step:.001,get:()=>S.w/TAU,set:v=>S.w=clamp(v,0,16)*TAU}},mode:()=>wMode,setMode:m=>wMode=m,
+ cB:{kind:'seg',modes:{b:{name:'Linear drag, b',sym:'<var>b</var>',unit:'kg/s',min:0,max:30,step:.01,get:()=>S.b,set:setDrag},
+   c:{name:'Quadratic drag, c',sym:'<var>c</var>',unit:'kg/m',min:0,max:50,step:.01,get:()=>S.c,set:setDrag}},mode:()=>S.drag,setMode:m=>{S.drag=m},
+   extra:`<div class="chips">${FLUIDS.map((f,i)=>`<button type="button" data-fl="${i}">${f.name}</button>`).join('')}<button type="button" data-crit>Critical</button></div>`},
+ cF0:{kind:'seg',modes:{F0:{name:'Drive amplitude F0',sym:'<var>F</var><sub>0</sub>',html:'Drive amplitude <var>F</var><sub>0</sub>',unit:'N',min:0,max:10,step:.1,get:()=>S.F0,set:v=>S.F0=clamp(v,0,10)}}},
+ cW:{kind:'drive',modes:{r:{name:'Drive ratio ω/ω₀',sym:'<var>ω</var>/<var>ω</var><sub>0</sub>',unit:'',min:0,max:3,step:.01,get:()=>S.w/w0(),set:v=>S.w=clamp(v,0,3)*w0()},
+   w:{name:'Drive ω',sym:'<var>ω</var>',unit:'rad/s',min:0,max:100,step:.01,get:()=>S.w,set:v=>S.w=clamp(v,0,100)},
+   f:{name:'Drive f',sym:'<var>f</var>',unit:'Hz',min:0,max:16,step:.001,get:()=>S.w/TAU,set:v=>S.w=clamp(v,0,16)*TAU}},mode:()=>wMode,setMode:m=>wMode=m,
    extra:`<div class="chips"><button type="button" id="wEq">Set <var>ω</var> = <var>ω</var><sub>0</sub></button></div>`}};
 function changed(kind){
   if(kind==='restart'){restart()}
@@ -548,11 +572,24 @@ Object.entries(SPEC).forEach(([id,sp])=>{const box=$(id),keys=Object.keys(sp.mod
     r.min=c.min;r.max=c.max;r.step=c.step;r.value=c.get();num.value=sig(c.get()).replace('−','-').replace('∞','');
     num.title=`${c.min} to ${c.max} ${c.unit}`;dn.setAttribute('aria-label','Decrease '+c.name);up.setAttribute('aria-label','Increase '+c.name);
     r.setAttribute('aria-label',c.name+' slider');if(keys.length>1)$(id+'m').value=sp.mode()})});
+/* quick sliders: same quantities in one compact line each (mode follows the full control) */
+['cM','cK','cB','cF0','cW'].forEach(id=>{const sp=SPEC[id],keys=Object.keys(sp.modes),cur=()=>sp.modes[sp.mode?sp.mode():keys[0]];
+  const d=document.createElement('div');d.className='qi';
+  d.innerHTML=`<label class="ql" for="q${id}"></label><button type="button" data-d="-1">◀</button><input type="range"><button type="button" data-d="1">▶</button><input type="number" id="q${id}" step="any"><span class="mut qu"></span>`;
+  $('qs').appendChild(d);
+  const num=d.querySelector('input[type=number]'),r=d.querySelector('input[type=range]'),[dn,up]=d.querySelectorAll('button');
+  const set=v=>{if(Number.isFinite(v))cur().set(v);changed(sp.kind)};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  [dn,up].forEach(b=>b.onclick=()=>{const c=cur(),v=c.get(),dd=+b.dataset.d;set(Math.round(v/c.step+1e-6*dd)*c.step+dd*c.step)});
+  syncs.push(()=>{const c=cur();d.querySelector('.ql').innerHTML=c.sym;d.querySelector('.qu').textContent=c.unit;
+    r.min=c.min;r.max=c.max;r.step=c.step;r.value=c.get();if(document.activeElement!==num)num.value=sig(c.get()).replace('−','-').replace('∞','');
+    dn.setAttribute('aria-label','Decrease '+c.name);up.setAttribute('aria-label','Increase '+c.name);r.setAttribute('aria-label',c.name+' slider');num.setAttribute('aria-label',c.name)})});
 function refresh(){syncs.forEach(g=>g());
   $('gNote').innerHTML=S.hor?'Horizontal spring on a frictionless surface: gravity is at right angles to the motion and has no effect.':'Gravity shifts the equilibrium down by '+V('mg')+'/'+V('k')+' but does not change the motion about it.';
   $('horB').setAttribute('aria-pressed',S.hor);$('onDrag').checked=(S.drag==='b'?S.b:S.c)>0;$('onDrive').checked=S.F0>0;draw()}
+$('scFl').innerHTML='<span class="mut">Fluid:</span>'+FLUIDS.map((f,i)=>`<button type="button" data-fl="${i}">${f.name}</button>`).join('')+'<button type="button" data-crit>Critical</button>';
 document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{S[S.drag]=FLUIDS[+b.dataset.fl][S.drag];changed('seg')});
-$('crit').onclick=()=>{S.b=bCrit();changed('seg')};
+document.querySelectorAll('[data-crit]').forEach(b=>b.onclick=()=>{S.b=bCrit();changed('seg')});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=+b.dataset.g;S.hor=false;changed('restart')});
 $('horB').onclick=()=>{S.hor=!S.hor;changed('restart')};
 $('wEq').onclick=()=>{S.w=w0();changed('drive')};
@@ -585,8 +622,8 @@ function startDrag(e){e.preventDefault();stop();
 function restartQuiet(){sim.t=0;sim.Wf=0;sim.Wd=0;hist=[sample()];seg={t:0,x:sim.x,v:0};wChange=0}
 
 /* ---------- time ---------- */
-function stop(){playing=false;$('play').textContent='Play'}
-function play(){if(playing)return;playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
+function stop(){playing=false;$('play').textContent=$('mPlay').textContent='Play'}
+function play(){if(playing)return;playing=true;$('play').textContent=$('mPlay').textContent='Pause';last=performance.now();requestAnimationFrame(tick)}
 function tick(now){if(!playing)return;const dt=Math.min(.1,Math.max(0,(now-last)/1000))*+$('spd').value;last=now;if(dt>0)advance(dt);draw();requestAnimationFrame(tick)}
 $('play').onclick=()=>{playing?(stop(),draw()):play()};
 $('t0').onclick=()=>{restart();draw()};
@@ -603,6 +640,31 @@ $('back').onclick=()=>stepT(-1);$('fwd').onclick=()=>stepT(1);
 addEventListener('resize',()=>{if(!playing)draw()});
 /* the screen width picks the starting layout; the button overrides it for this visit */
 $('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);draw()};
+
+/* full-screen view of one card: the card covers the page, with time controls (and optional quick sliders) at the bottom */
+const ICON_MAX='<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const ICON_MIN='<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+let maxCard=null;
+function setMax(card){
+  if(maxCard){maxCard.classList.remove('max');maxCard.style.paddingBottom='';const b=maxCard.querySelector('.maxB');b.innerHTML=ICON_MAX;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Full screen');b.title='Full screen'}
+  if(maxCard&&!card){$('quick').appendChild($('qs'));$('mQ').setAttribute('aria-pressed','false');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
+  maxCard=card||null;document.body.classList.toggle('maxOn',!!maxCard);$('maxBar').hidden=!maxCard;
+  if(maxCard){maxCard.classList.add('max');const b=maxCard.querySelector('.maxB');b.innerHTML=ICON_MIN;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Exit full screen');b.title='Exit full screen';
+    maxCard.scrollTop=0;maxCard.style.paddingBottom=$('maxBar').offsetHeight+12+'px';const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen().catch(()=>{})}
+  draw()}
+document.querySelectorAll('.maxB').forEach(b=>{b.innerHTML=ICON_MAX;b.setAttribute('aria-label','Full screen');b.title='Full screen';
+  b.onclick=()=>{const c=b.closest('.card');setMax(maxCard===c?null:c)}});
+$('mExit').onclick=()=>setMax(null);
+$('mQ').onclick=()=>{const on=$('mQ').getAttribute('aria-pressed')!=='true';$('mQ').setAttribute('aria-pressed',on);(on?$('maxQ'):$('quick')).appendChild($('qs'));
+  if(maxCard)maxCard.style.paddingBottom=$('maxBar').offsetHeight+12+'px';draw()};
+$('mPlay').onclick=()=>$('play').click();$('mBack').onclick=()=>stepT(-1);$('mFwd').onclick=()=>stepT(1);$('mT0').onclick=()=>$('t0').click();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&maxCard)setMax(null)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&maxCard)setMax(null)});
+/* height available to each picture while a card is full screen */
+function maxRoom(svg){const c=svg.closest('.card.max');if(!c)return 0;
+  const vis=[...c.querySelectorAll('svg[id]')].filter(q=>!q.hasAttribute('hidden')&&q.getClientRects().length),rows=new Set(vis.map(q=>Math.round(q.getBoundingClientRect().top))).size||1;
+  let other=0;[...c.children].forEach(ch=>{if(!ch.querySelector('svg[id]')&&!(ch.matches&&ch.matches('svg')))other+=ch.offsetHeight});
+  return Math.max(180,(innerHeight-other-$('maxBar').offsetHeight-60)/rows)}
 
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
