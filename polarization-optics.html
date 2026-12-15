@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polarized Light Through Optical Elements</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Interactive 3D simulation of a light beam passing through a chain of optical elements: linear polarizers, quarter-wave plates, half-wave plates, general retarders and optical rotators. Start from unpolarized, linear, circular or elliptical light; add, remove and reorder elements; see the oscillating electric field, the polarization ellipse and the intensity after each element. Malus's law, Jones calculus and Stokes parameters.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--s:#1f6fd1;--p:#c2417a;--acc:#1a8a47;--fa:#7a4fd1;--on:#1d1d22;--onink:#fff;--m1:#cfe3f5;--m2:#9fc4e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--s:#6aaaf5;--p:#f07aae;--acc:#52c77e;--fa:#b598f5;--on:#eeeef2;--onink:#141418;--m1:#2b3d52;--m2:#3d6491;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--s:#6aaaf5;--p:#f07aae;--acc:#52c77e;--fa:#b598f5;--on:#eeeef2;--onink:#141418;--m1:#2b3d52;--m2:#3d6491;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}h3{font-size:.95rem;margin:0}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+select{max-width:100%}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#theme{white-space:nowrap}
+#layout{display:none}
+@media (min-width:720px){
+ #layout{display:inline-block}
+ main{max-width:1400px}
+ body:not(.stack) #graphs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 10px;align-items:start}}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0;font-style:normal}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;text-align:center;line-height:1.6;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 2.2em}
+.eq var{font-size:1em}
+.eqA{font-size:clamp(1.05rem,3.6vw,1.3rem)}
+.eqN{font-size:clamp(.95rem,3.3vw,1.15rem);margin-top:6px;gap:4px .2em}
+.eqL{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--mut);display:block;text-align:center;line-height:1.2}
+.nw{white-space:nowrap}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 10px}
+.f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.key{display:inline-block;width:20px;border-top:3px solid}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+[hidden]{display:none!important}
+#views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#views button{font-size:.9rem;padding:5px 10px}
+#stage{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 13px system-ui,sans-serif;color:var(--ink);white-space:nowrap;padding:0 3px;border-radius:4px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.lbl var{font-size:1.05em}
+#tip{position:absolute;right:8px;top:6px;font-size:.78rem;color:var(--mut);pointer-events:none}
+#nogl{padding:40px 16px;text-align:center}
+/* stage panels: field seen looking toward the source just after each element */
+#panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pn{border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.pn h3{font-size:.82rem;line-height:1.25;min-height:2.5em}
+.pn svg{display:block;width:100%;height:auto;max-width:200px;margin:0 auto}
+.pn .iv{font-weight:600;font-variant-numeric:tabular-nums;font-size:.9rem}
+.pn .st{font-size:.8rem;color:var(--mut);line-height:1.25;min-height:2.5em}
+.bar{height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--w)}
+.pn line.ax{stroke:var(--mut);stroke-width:1;opacity:.6}
+.pn text{fill:var(--mut);font:italic 13px "STIX Two Text","Times New Roman",serif}
+/* chain of elements */
+#chain{display:grid;gap:8px;margin-top:8px}
+.el{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.el .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.el .hd h3{flex:1;min-width:10em}
+.el .hd button{padding:3px 10px}
+.el .sub2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 12px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--on);color:var(--onink);font-size:.8rem;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{font-size:.8rem;padding:3px 8px}
+.ro{font-size:.85rem;margin:8px 0 0}
+.adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.adds button{font-size:.9rem;padding:5px 10px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px}
+.vals>div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.88rem}
+.vals b{font-variant-numeric:tabular-nums}
+.vals .t{font-weight:600;margin-bottom:2px}
+.mx{display:inline-grid;vertical-align:middle;gap:.15em .9em;padding:.15em .45em;margin:0 .2em;position:relative;text-align:center;font-family:"STIX Two Text","Times New Roman",serif;line-height:1.25}
+.mx::before,.mx::after{content:"";position:absolute;top:0;bottom:0;width:.35em;border:1.5px solid currentColor}
+.mx::before{left:0;border-right:0}.mx::after{right:0;border-left:0}
+.mx.c2{grid-template-columns:auto auto}.mx.c1{grid-template-columns:auto}
+.jg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px}
+.jg>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.jg .jt{font:600 .85rem system-ui,sans-serif;margin-bottom:4px}
+.jg .jf{font-family:"STIX Two Text","Times New Roman",serif;font-size:1.05rem;line-height:2.6}
+.jg .jf sub,.jg .jf sup{line-height:0}
+.mx{margin-top:.2em;margin-bottom:.2em}
+.jg .jn{font-size:.8rem;color:var(--mut);margin-top:4px}
+#jLive .jf{font-size:.95rem}
+.hideNums .hn{visibility:hidden}
+.hideNums .hn2{display:none}
+#predictNote{display:none}
+.hideNums #predictNote{display:block}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0"><h1>Polarized light through optical elements</h1><button id="theme" type="button"></button></div>
+<p class="mut" style="margin-top:4px">A beam of light passes through a chain of optical elements that you build. Polarizers pass only the part of the electric field along their transmission axis. Waveplates delay the field component along their slow axis relative to the fast axis, which changes the shape of the polarization (for example, linear into circular) without absorbing light. Rotators turn the polarization. Follow the field and the intensity after each element.</p>
+
+<div class="card">
+<div class="eq eqA">
+<span class=nw><span class=eqL>Malus's law</span><var>I</var><span class=op>=</span><var>I</var><sub>in</sub> cos<sup>2</sup><var>θ</var></span>
+<span class=nw><span class=eqL>Unpolarized light, any polarizer</span><var>I</var><span class=op>=</span><span class=fr><span>1</span><span>2</span></span><var>I</var><sub>in</sub></span>
+<span class=nw><span class=eqL>Waveplate retardance</span><var>δ</var><span class=op>=</span><span class=fr><span>2π</span><span><var>λ</var><sub>0</sub></span></span>(<var>n</var><sub>slow</sub><span class=op>−</span><var>n</var><sub>fast</sub>)<var>d</var></span>
+</div>
+<p class="mut" style="font-size:.85rem;text-align:center;margin:6px 0 0"><var>θ</var> is the angle between the incoming linear polarization and the transmission axis. Quarter-wave plate: <var>δ</var> = 90°. Half-wave plate: <var>δ</var> = 180°.</p>
+<div class="eq eqN hn" id="eqNum"></div>
+</div>
+
+<div class="row">
+<label><input type="checkbox" id="cComp">Components along <var>x</var> and <var>y</var></label>
+<label><input type="checkbox" id="cCurve" checked>Wave outline</label>
+<label><input type="checkbox" id="cFluct">Show fluctuations of real unpolarized light</label>
+<label><input type="checkbox" id="cHide">Hide numbers (predict first)</label>
+<button id="layout" type="button" aria-pressed="true">Side by side</button>
+</div>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem">Arrow length is the electric field at that point at this instant. Drag the 3D view to turn it, pinch or scroll to zoom, and right-drag, shift-drag or drag with two fingers to slide it sideways. The view buttons reset it. Angles are measured from the <var>x</var> axis, counterclockwise as seen looking toward the source (into the oncoming light), which is also how the small panels are drawn.</p>
+
+<div id="graphs">
+<div class="card">
+<div id="views" role="group" aria-label="View presets">
+<button data-v="iso" type="button">3D</button>
+<button data-v="side" type="button">Side</button>
+<button data-v="top" type="button">Top</button>
+<button data-v="end" type="button">Looking toward the source</button>
+</div>
+<div id="stage"><div id="labels"></div><div id="tip"></div></div>
+<div class="row mut" style="font-size:.9rem;margin-top:6px">
+<span id="legE"><span class="arr" style="color:var(--acc)">↑</span> electric field <var>E</var></span>
+<span id="legC" hidden><span class="arr" style="color:var(--s)">↑</span> <var>E<sub>x</sub></var> <span class="arr" style="color:var(--p)">↑</span> <var>E<sub>y</sub></var></span>
+<span><span class="key" style="border-color:var(--ink)"></span> polarizer transmission axis</span>
+<span><span class="key" style="border-color:var(--fa)"></span> waveplate fast axis</span>
+<span><span class="key" style="border-color:var(--w)"></span> beam</span>
+</div></div>
+
+<div class="card"><h2>Looking toward the source, just after each element</h2>
+<div id="panels"></div>
+<p class="mut" style="font-size:.82rem;margin:6px 0 0">Green: the field now and the path its tip traced over the last cycle. Solid gray line: polarizer transmission axis. Dashed purple line: waveplate fast axis. Orange bar: average intensity compared with <var>I</var><sub>0</sub>. Right-handed means the field turns clockwise in these panels.</p>
+</div>
+</div>
+
+<div class="row"><button id="play" style="min-width:6em">Pause</button>
+<label>Speed <select id="spd"><option value="0.15">very slow</option><option value="0.35" selected>slow</option><option value="0.7">medium</option><option value="1.4">fast</option></select></label>
+<span class="mut" style="font-size:.85rem">Real light oscillates about 10<sup>15</sup> times per second; this is slowed down enormously.</span></div>
+
+<div class="card"><h2>Light source</h2>
+<div class="row" style="margin-top:0"><label>Starting light <select id="srcType">
+<option value="unpol">Unpolarized</option><option value="lin">Linear</option><option value="rcp">Right circular</option><option value="lcp">Left circular</option><option value="ell">Elliptical</option></select></label>
+<label id="handBox">Handedness <select id="hand"><option value="R">right (clockwise)</option><option value="L">left (counterclockwise)</option></select></label></div>
+<div class="ctrls"><div class="f" id="cI0"></div><div class="f" id="cAng"></div><div class="f" id="cRat"></div><div class="f" id="cLam"></div></div>
+</div>
+
+<div class="card"><h2>Optical elements, in the order the light meets them</h2>
+<div class="row" style="margin-top:0"><label style="flex-wrap:wrap;min-width:0;max-width:100%">Load an example <select id="ex" style="min-width:0;width:22em;max-width:100%"></select></label></div>
+<div id="chain"></div>
+<div class="adds" id="adds"></div>
+<p class="mut" id="full" style="font-size:.85rem;margin:6px 0 0" hidden>Up to 6 elements. Remove one to add another.</p>
+</div>
+<div class="row"><button id="reset">Default values</button></div>
+
+<div class="card"><h2>Values</h2>
+<p class="mut" id="predictNote" style="font-size:.9rem">Numbers are hidden. Uncheck "Hide numbers" to see them.</p>
+<div class="vals hn2" id="vals"></div>
+<p class="mut hn2" style="font-size:.82rem;margin:8px 0 0">Normalized Stokes parameters: <var>S</var><sub>1</sub> = +1 for <var>x</var> polarized, −1 for <var>y</var> polarized; <var>S</var><sub>2</sub> = +1 for linear at +45°, −1 for −45°; <var>S</var><sub>3</sub> = +1 for right circular, −1 for left circular. All zero means unpolarized.</p>
+</div>
+
+<div class="card" id="jones"><h2>Jones matrices for this setup</h2>
+<p class="mut" style="font-size:.9rem">Only the matrices for the light and elements now in the chain are shown. Each element acts on the Jones vector by a 2 × 2 matrix, and the chain multiplies them with the first element on the right: <var>E</var><sub>out</sub> = <var>M</var><sub><var>n</var></sub> ⋯ <var>M</var><sub>2</sub><var>M</var><sub>1</sub><var>E</var><sub>in</sub>. For the background, derivations, worked examples and exercises, read <a href="jones-calculus.html">Jones calculus for polarized light</a>.</p><div class="jg" id="jRef"><div data-k="vec"><div class=jt>Jones vector of the light</div><div class=jf><var>E</var><span class=op>=</span><span class="mx c1"><span><var>E</var><sub><var>x</var></sub></span><span><var>E</var><sub><var>y</var></sub></span></span></div><div class=jn>The real field is Re[<var>E</var> e<sup><var>i</var>(<var>kz</var> − <var>ωt</var>)</sup>]; the two entries are complex amplitudes. Intensity ∝ |<var>E<sub>x</sub></var>|² + |<var>E<sub>y</sub></var>|².</div></div><div data-k="src"><div class=jt>Sources</div><div class=jf><span class=nw>linear at <var>θ</var>:&nbsp;<span class="mx c1"><span>cos<var>θ</var></span><span>sin<var>θ</var></span></span></span>&ensp; <span class=nw>right: <span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span>−<var>i</var></span></span></span>&ensp; <span class=nw>left: <span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span><var>i</var></span></span></span></div><div class=jn>Elliptical: rotate (cos<var>χ</var>, −<var>i</var> sin<var>χ</var>) by <var>θ</var>, with tan<var>χ</var> = <var>b</var>/<var>a</var> (right handed). Unpolarized light has no Jones vector; see below.</div></div><div data-k="turn"><div class=jt>Element turned to angle θ</div><div class=jf><var>M</var>(<var>θ</var>)<span class=op>=</span><var>R</var>(<var>θ</var>)<var>M</var><sub>0</sub><var>R</var>(−<var>θ</var>),&ensp;<var>R</var>(<var>θ</var>)<span class=op>=</span><span class="mx c2"><span>cos<var>θ</var></span><span>−sin<var>θ</var></span><span>sin<var>θ</var></span><span>cos<var>θ</var></span></span></div><div class=jn><var>M</var><sub>0</sub> is the matrix with the axis along <var>x</var>. Each matrix below is shown that way.</div></div><div data-k="pol"><div class=jt>Linear polarizer</div><div class=jf><var>M</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>0</span></span>&ensp;→&ensp;<span class="mx c2"><span>cos²<var>θ</var></span><span>sin<var>θ</var> cos<var>θ</var></span><span>sin<var>θ</var> cos<var>θ</var></span><span>sin²<var>θ</var></span></span></div><div class=jn>Keeps the component along the axis. With linear light at angle <var>θ</var> to the axis this gives Malus's law.</div></div><div data-k="qwp"><div class=jt>Quarter-wave plate</div><div class=jf><var>M</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span><var>i</var></span></span></div><div class=jn>Fast axis along <var>x</var>: the <var>y</var> part lags by a quarter cycle (δ = 90°).</div></div><div data-k="hwp"><div class=jt>Half-wave plate</div><div class=jf><var>M</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></div><div class=jn>δ = 180°. Turns linear light at angle <var>α</var> from the fast axis to −<var>α</var>.</div></div><div data-k="ret bir"><div class=jt>Retarder and birefringent plate</div><div class=jf><var>M</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>e<sup><var>iδ</var></sup></span></span>,&ensp;<var>δ</var><span class=op>=</span><span class=fr><span>2π|Δ<var>n</var>|<var>d</var></span><span><var>λ</var><sub>0</sub></span></span></div><div class=jn>For the thick plate, the field part way in uses the same matrix with <var>δ</var> for that depth.</div></div><div data-k="rot act"><div class=jt>Rotator and optically active slab</div><div class=jf><span class="mx c2"><span>cos<var>ρ</var></span><span>−sin<var>ρ</var></span><span>sin<var>ρ</var></span><span>cos<var>ρ</var></span></span>,&ensp;slab: <var>ρ</var><span class=op>=</span>−(rotatory power)<var>d</var></div><div class=jn>Positive <var>ρ</var> turns counterclockwise looking toward the source. The minus sign is because dextrorotatory (+) materials turn clockwise.</div></div><div data-k="nd"><div class=jt>Absorbing filter</div><div class=jf>10<sup>−OD/2</sup><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>1</span></span></div><div class=jn>Amplitudes fall by 10<sup>−OD/2</sup> so intensity falls by 10<sup>−OD</sup>; OD = (OD per mm) × <var>d</var>.</div></div><div data-k="dich"><div class=jt>Real dichroic polarizer</div><div class=jf><var>M</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>10<sup>−OD<sub>∥</sub>/2</sup></span><span>0</span><span>0</span><span>10<sup>−OD<sub>⊥</sub>/2</sup></span></span></div><div class=jn>An ideal polarizer is the limit OD<sub>∥</sub> = 0, OD<sub>⊥</sub> → ∞.</div></div></div>
+<p class="mut" style="font-size:.85rem;margin:8px 0 0">Unpolarized light has no Jones vector; this page uses the coherency matrix <var>J</var> → <var>M</var><var>J</var><var>M</var><sup>†</sup> for every intensity. Books differ in sign conventions; see <a href="jones-calculus.html#s7">section 7 of the Jones page</a>.</p>
+<h2 style="margin-top:12px">Your chain, in numbers</h2><div class="jg hn2" id="jLive"></div></div>
+<div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<p>A plane wave of one wavelength travels along <var>z</var>. The elements are ideal and very thin: a polarizer passes all of the field along its transmission axis and none across it, waveplates and rotators absorb nothing, and there are no reflections at the surfaces. Waveplates are treated as true zero-order plates with exactly the stated retardance. Wavelength and spacing in the picture are not to scale.</p>
+<p>Fully polarized light is tracked with Jones vectors and matrices. Intensities are worked out with the coherency matrix, which is equivalent to Stokes parameters and Mueller matrices, so unpolarized light is handled exactly: it is an equal mix of all polarizations, and any ideal polarizer passes half of it.</p>
+<p>Unpolarized light has no single field pattern. The animation draws it as a polarization that wanders at random from one stretch of the wave to the next. Real unpolarized light changes far faster than any eye or detector can follow, so only the average intensity is measured. Once a polarizer has made the light fully polarized, it is drawn as a steady wave with the average intensity (<var>I</var><sub>0</sub>/2 after the first polarizer). Check "Show fluctuations of real unpolarized light" to keep the random wandering through every element instead: after a polarizer the field then stays along the axis but its size and timing keep changing, as real thermal light does. Neither picture is complete; this model keeps the total field size fixed, while real thermal light fluctuates in size too.</p>
+<p>Thick elements are drawn as slabs so the field can be seen changing inside them. A slab gets wider as you make it thicker, but on a logarithmic scale (about one more width unit for every factor of 10), because real thicknesses run from micrometers for a quartz waveplate to tens of centimeters for a sugar tube; and the wavelength inside the material is not drawn shorter. A birefringent plate's retardance is <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub>, so it depends on wavelength; the quarter- and half-wave plates are ideal at every wavelength. Absorption follows the Beer–Lambert law: intensity is multiplied by 10<sup>−OD</sup>, with optical density OD proportional to thickness. A real dichroic polarizer (like polarizing film) absorbs strongly across its axis and a little along it, so it partly polarizes unpolarized light and leaks when crossed. The default optical densities are illustrative, not a particular product. Material values: quartz |Δ<var>n</var>| ≈ 0.0091 and calcite ≈ 0.172 (from <var>n</var><sub>o</sub> and <var>n</var><sub>e</sub> listed by HyperPhysics); quartz rotates about 21.7°/mm at 589 nm (sign depends on the crystal's handedness); sucrose has specific rotation +66.4° mL/(g dm) at 589 nm, so 0.20 g/mL gives about 0.133°/mm. Rotation of these materials also depends on wavelength, which is not modeled.</p>
+<p style="margin:0">Handedness: this page calls light right circular when the field turns clockwise as seen looking toward the source, the usual convention in optics textbooks. Some books and engineering fields use the opposite convention, so check which one your book uses. A thin rotator turns linear polarization counterclockwise (as seen looking toward the source) for a positive rotation angle, matching the angle convention used for the other elements. Optically active materials follow the chemistry convention instead: a positive (dextrorotatory) rotatory power turns the polarization clockwise as seen looking toward the source.</p></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id),PI=Math.PI,D2R=PI/180,NS='http://www.w3.org/2000/svg';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* three significant figures, no exponent notation */
+function sig(v,n=3){if(!Number.isFinite(v))return'';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+const deg=v=>(Math.abs(v)<.05?0:v).toFixed(1).replace('-','−')+'°';
+const mod=(a,m)=>((a%m)+m)%m;
+
+/* ---------- complex numbers and 2x2 matrices [m00,m01,m10,m11] ---------- */
+const C=(re,im=0)=>({re,im});
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im),cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),cconj=a=>C(a.re,-a.im),cexp=t=>C(Math.cos(t),Math.sin(t)),cs=(k,a)=>C(k*a.re,k*a.im);
+const mmul=(A,B)=>[cadd(cmul(A[0],B[0]),cmul(A[1],B[2])),cadd(cmul(A[0],B[1]),cmul(A[1],B[3])),cadd(cmul(A[2],B[0]),cmul(A[3],B[2])),cadd(cmul(A[2],B[1]),cmul(A[3],B[3]))];
+const mvec=(A,v)=>[cadd(cmul(A[0],v[0]),cmul(A[1],v[1])),cadd(cmul(A[2],v[0]),cmul(A[3],v[1]))];
+const mdag=A=>[cconj(A[0]),cconj(A[2]),cconj(A[1]),cconj(A[3])];
+const ID=[C(1),C(0),C(0),C(1)];
+
+/* ---------- physics ----------
+   Field E = Re[(Ex, Ey) e^{i(kz - wt)}]. With this sign, (1, -i)/sqrt2 turns clockwise as seen
+   looking toward the source: right circular in the optics-textbook convention. */
+const TYPES={
+ pol:{name:'Linear polarizer',short:'pol',ang:'Transmission axis angle'},
+ qwp:{name:'Quarter-wave plate',short:'λ/4',ang:'Fast axis angle'},
+ hwp:{name:'Half-wave plate',short:'λ/2',ang:'Fast axis angle'},
+ ret:{name:'Retarder (any retardance)',short:'δ',ang:'Fast axis angle'},
+ rot:{name:'Rotator (thin)',short:'rot',ang:'Rotation angle'},
+ bir:{name:'Birefringent plate (thick)',short:'Δn',ang:'Fast axis angle',thick:1},
+ act:{name:'Optically active slab (thick)',short:'act',thick:1},
+ nd:{name:'Absorbing filter (thick)',short:'OD',thick:1},
+ dich:{name:'Real dichroic polarizer (thick)',short:'dich',ang:'Transmission axis angle',thick:1}};
+const retOf=e=>e.t==='qwp'?90:e.t==='hwp'?180:e.t==='bir'?360*e.dn*e.th*1000/SRC.lam:e.d;
+/* rotation in this page's convention (counterclockwise looking toward the source is positive);
+   rotatory power follows chemistry: + (dextrorotatory) turns clockwise looking toward the source */
+const rotOf=e=>e.t==='act'?-e.rp*e.th:e.a;
+const rotM=r=>{const c=Math.cos(r),s=Math.sin(r);return[C(c),C(-s),C(s),C(c)]};
+/* R(θ) diag(p, q) R(−θ) for complex p, q */
+function axisM(th,p,q){const c=Math.cos(th),s=Math.sin(th),d=cadd(p,cs(-1,q));
+  return[cadd(cs(c*c,p),cs(s*s,q)),cs(c*s,d),cs(c*s,d),cadd(cs(s*s,p),cs(c*c,q))]}
+/* Jones matrix of an element, or of the first fraction f of a thick one */
+function jones(e,f=1){
+  if(e.t==='rot'||e.t==='act')return rotM(rotOf(e)*f*D2R);
+  if(e.t==='nd'){const t=10**(-e.od*e.th*f/2);return[C(t),C(0),C(0),C(t)]}
+  const th=e.a*D2R;
+  if(e.t==='pol')return axisM(th,C(1),C(0));
+  if(e.t==='dich')return axisM(th,C(10**(-e.odA*e.th*f/2)),C(10**(-e.odX*e.th*f/2)));
+  /* retarder: the slow component lags by δ */
+  return axisM(th,C(1),cexp(retOf(e)*f*D2R))}
+const rotV=(v,psi)=>{const c=Math.cos(psi),s=Math.sin(psi);return[cadd(cs(c,v[0]),cs(-s,v[1])),cadd(cs(s,v[0]),cs(c,v[1]))]};
+/* polarized state from major axis angle psi and ellipticity angle chi (chi > 0: right handed) */
+const ellJ=(psi,chi)=>rotV([C(Math.cos(chi)),C(0,-Math.sin(chi))],psi);
+function srcJones(){const t=SRC.type;
+  if(t==='lin')return ellJ(SRC.ang*D2R,0);
+  if(t==='rcp')return ellJ(0,PI/4);if(t==='lcp')return ellJ(0,-PI/4);
+  return ellJ(SRC.ang*D2R,(SRC.hand==='R'?1:-1)*Math.atan(SRC.ratio))}
+/* unpolarized light drawn as a state that wanders over all polarizations along the wave train (u in cycles) */
+function wander(u){
+  /* Built straight from four smooth signals (real and imaginary parts of Ex and Ey). Going through the
+     orientation angle instead would make the field jump to -E whenever that angle wraps around. */
+  const f=(a,b,c,d,e,g)=>Math.sin(a*u+b)+.7*Math.sin(c*u+d)+.5*Math.sin(e*u+g);
+  const xr=f(1.31,.4,.83,2.1,2.07,4.4),xi=f(1.13,1.9,.71,5.2,1.87,.9),yr=f(.97,3.3,1.53,.2,.61,2.6),yi=f(1.21,5.0,.67,1.4,1.73,3.7);
+  const n=Math.hypot(xr,xi,yr,yi)||1;return[C(xr/n,xi/n),C(yr/n,yi/n)]}
+const stokes=r=>{const S0=r[0].re+r[3].re;return{S0,S1:r[0].re-r[3].re,S2:2*r[1].re,S3:2*r[1].im}};
+/* stages: 0 = source, k = after element k */
+let ST=[];
+function compute(){ST=[];let M=ID,rho;
+  if(SRC.type==='unpol')rho=[C(SRC.I0/2),C(0),C(0),C(SRC.I0/2)];
+  else{const J=srcJones();rho=[cmul(J[0],cconj(J[0])),cmul(J[0],cconj(J[1])),cmul(J[1],cconj(J[0])),cmul(J[1],cconj(J[1]))].map(z=>cs(SRC.I0,z))}
+  ST.push({M,rho,St:stokes(rho)});
+  for(const e of CHAIN){const J=jones(e);M=mmul(J,M);rho=mmul(mmul(J,rho),mdag(J));ST.push({M,rho,St:stokes(rho),e})}
+  /* Drawn field. Polarized source: M times the source Jones vector. Unpolarized source: a wandering state while the
+     light is still unpolarized; once an element makes it fully polarized, a steady wave with the average intensity,
+     carried on through later elements by their Jones matrices. */
+  let Jfix=null;
+  ST.forEach((st,k)=>{if(SRC.type!=='unpol'){st.J=mvec(st.M,srcJones());return}
+    if(Jfix){Jfix=mvec(jones(st.e),Jfix);st.J=Jfix;return}
+    const r=st.rho,I=r[0].re+r[3].re,P=I>0?Math.hypot(st.St.S1,st.St.S2,st.St.S3)/I:0;
+    if(I<1e-9*SRC.I0&&k>0){Jfix=[C(0),C(0)];st.J=Jfix;return}
+    if(P>1-1e-6){/* pure state of the coherency matrix rho = J J†, scaled so |J|² = I/I0 */
+      const a=r[0].re,b=r[3].re;Jfix=a>=b?[C(Math.sqrt(a)),cs(1/Math.sqrt(a),r[2])]:[cs(1/Math.sqrt(b),r[1]),C(Math.sqrt(b))];
+      Jfix=Jfix.map(z=>cs(1/Math.sqrt(SRC.I0),z));st.J=Jfix;return}
+    st.J=null})}
+function describe(St){const I0=SRC.I0;
+  if(St.S0<1e-9*I0)return{k:'none',txt:'no light'};
+  const P=Math.hypot(St.S1,St.S2,St.S3)/St.S0;
+  if(P<1e-6)return{k:'unpol',txt:'unpolarized'};
+  const psi=mod(.5*Math.atan2(St.S2,St.S1)/D2R,180),ps=psi>179.95?0:psi,chi=.5*Math.asin(clamp(St.S3/(P*St.S0),-1,1));
+  const part=P<1-1e-6?`partially polarized (${sig(100*P)}%), `:'';
+  const q=St.S3/(P*St.S0),hand=q>0?'right':'left';
+  if(Math.abs(q)<1e-4)return{k:'lin',psi:ps,txt:part+'linear at '+deg(ps)};
+  if(Math.abs(q)>1-1e-6)return{k:'circ',txt:part+hand+' circular'};
+  return{k:'ell',psi:ps,txt:`${part}${hand}-handed elliptical, major axis at ${deg(ps)}, axis ratio ${sig(Math.abs(Math.tan(chi)))}`}}
+window.__pol={jones,stokes,ellJ,wander,ST:()=>ST,compute:()=>{compute();return ST}}; /* for checking */
+
+/* ---------- state ---------- */
+const DEF_SRC={type:'unpol',I0:100,ang:0,ratio:.5,hand:'R',lam:589};
+const DEF_CHAIN=[{t:'pol',a:0},{t:'qwp',a:45}];
+let SRC={...DEF_SRC},CHAIN=DEF_CHAIN.map(e=>({...e})),uid=0;
+const newEl=t=>({t,a:t==='rot'?45:t==='pol'||t==='dich'?0:45,d:60,id:++uid,
+  th:{bir:16.2,act:2,nd:1,dich:1}[t]??0,dn:.0091,rp:21.7,od:.3,odA:.1,odX:2});
+CHAIN.forEach(e=>e.id=++uid);
+const MAXN=6;
+const EX=[
+ ['Unpolarized light through one polarizer','unpol',[['pol',30]]],
+ ['Crossed polarizers: no light','unpol',[['pol',0],['pol',90]]],
+ ['Three polarizers: 0°, 45°, 90°','unpol',[['pol',0],['pol',45],['pol',90]]],
+ ["Malus's law: linear light and one polarizer",'lin',[['pol',30]]],
+ ['Linear to circular: quarter-wave plate at 45°','unpol',[['pol',0],['qwp',45]]],
+ ['Two quarter-wave plates act as a half-wave plate','unpol',[['pol',0],['qwp',45],['qwp',45]]],
+ ['Half-wave plate turns linear polarization','lin',[['hwp',30]]],
+ ['Circular light through a polarizer at any angle','rcp',[['pol',30]]],
+ ['Telling right from left circular light','rcp',[['qwp',0],['pol',45]]],
+ ['Rotator between crossed polarizers','unpol',[['pol',0],['rot',30],['pol',90]]],
+ ['Quartz plate: thickness sets the retardance','unpol',[['pol',0],['bir',45,{th:16.2,dn:.0091}],['pol',90]]],
+ ['Sugar water between crossed polarizers','unpol',[['pol',0],['act',0,{th:200,rp:.1327}],['pol',90]]],
+ ['Quartz crystal rotates polarization','lin',[['act',0,{th:2,rp:21.7}]]],
+ ['Real polarizers leak a little when crossed','unpol',[['dich',0],['dich',90]]],
+ ['Absorbing filter: optical density','unpol',[['nd',0,{od:.3,th:1}],['nd',0,{od:.3,th:2}]]]];
+$('ex').innerHTML='<option value="">Choose…</option>'+EX.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+$('ex').onchange=()=>{const x=EX[+$('ex').value];if(!x)return;
+  SRC.type=x[1];if(x[1]==='lin')SRC.ang=0;CHAIN=x[2].map(([t,a,o])=>({...newEl(t),a,...o}));$('ex').value='';syncSrc();rebuildChain()};
+
+/* ---------- slider + arrows + typed box ---------- */
+function ctrl(box,c){
+  box.innerHTML=`<div class="lab"><label for="${c.id}"><span>${c.html}</span></label><span class="mut">${c.unit}</span></div>
+  <div class="step"><button type="button" data-d="-1" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${c.id}" step="any" title="${c.min} to ${c.max}"><button type="button" data-d="1" aria-label="Increase ${c.name}">▶</button></div>
+  <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`;
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const sync=()=>{r.value=c.get();num.value=c.fmt(c.get())};
+  const set=v=>{if(Number.isFinite(v))c.set(v);sync();update()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
+  [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
+  if(c.chips){const ch=document.createElement('div');ch.className='chips';ch.innerHTML=c.chips.map(([l,v])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+    box.appendChild(ch);ch.querySelectorAll('button').forEach(b=>b.onclick=()=>set(+b.dataset.v))}
+  sync();return sync}
+/* axis angles repeat every 180°: 180° is the same axis as 0° */
+const wrap180=v=>{const m=mod(v,180);return m>179.9999?0:m};
+const srcSync=[
+ ctrl($('cI0'),{id:'nI0',name:'Source intensity I0',html:'Intensity <var>I</var><sub>0</sub>',unit:'W/m²',min:1,max:1000,step:1,fmt:v=>sig(v),get:()=>SRC.I0,set:v=>SRC.I0=clamp(v,1,1000)}),
+ ctrl($('cAng'),{id:'nAng',name:'Source polarization angle',html:'<span id="angLab">Polarization angle</span>',unit:'degrees',min:0,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>SRC.ang,set:v=>SRC.ang=v>=0&&v<=180?v:wrap180(v)}),
+ ctrl($('cLam'),{id:'nLam',name:'Vacuum wavelength',html:'Wavelength <var>λ</var><sub>0</sub> (sets the retardance of birefringent plates)',unit:'nm',min:380,max:750,step:1,fmt:v=>sig(v),get:()=>SRC.lam,set:v=>SRC.lam=clamp(v,380,750)}),
+ ctrl($('cRat'),{id:'nRat',name:'Axis ratio b/a',html:'Axis ratio <var>b</var>/<var>a</var> (minor/major)',unit:'',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>SRC.ratio,set:v=>SRC.ratio=clamp(v,0,1)})];
+function syncSrc(){$('srcType').value=SRC.type;$('hand').value=SRC.hand;srcSync.forEach(f=>f());
+  const t=SRC.type;$('cAng').hidden=!(t==='lin'||t==='ell');$('cRat').hidden=$('handBox').hidden=t!=='ell';
+  $('cLam').hidden=!CHAIN.some(e=>e.t==='bir');
+  $('angLab').textContent=t==='ell'?'Major axis angle':'Polarization angle'}
+$('srcType').onchange=()=>{SRC.type=$('srcType').value;syncSrc();update()};
+$('hand').onchange=()=>{SRC.hand=$('hand').value;update()};
+
+function rebuildChain(){const box=$('chain');box.innerHTML='';$('cLam').hidden=!CHAIN.some(e=>e.t==='bir');
+  CHAIN.forEach((e,i)=>{const T=TYPES[e.t],d=document.createElement('div');d.className='el';
+    d.innerHTML=`<div class="hd"><h3><span class="num">${i+1}</span>${T.name}</h3>
+      <button type="button" data-m="-1" aria-label="Move element ${i+1} earlier" ${i===0?'disabled':''}>▲</button>
+      <button type="button" data-m="1" aria-label="Move element ${i+1} later" ${i===CHAIN.length-1?'disabled':''}>▼</button>
+      <button type="button" data-x aria-label="Remove element ${i+1}">✕</button></div><div class="sub2"><div class="f"></div><div class="f"></div></div>`;
+    box.appendChild(d);const sub=d.querySelector('.sub2');sub.innerHTML='';
+    const F=()=>{const f=document.createElement('div');f.className='f';sub.appendChild(f);return f};
+    const note=h=>{const f=F();f.innerHTML=`<p class="mut" style="font-size:.85rem;margin:8px 0 0">${h}</p>`};
+    const N=i+1,angSpec={id:'ea'+e.id,name:`${(T.ang||'').toLowerCase()} of element ${N}`,html:T.ang+' <var>θ</var>',unit:'degrees from x',min:0,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=v>=0&&v<=180?v:wrap180(v)};
+    const thSpec=(unit,max,step)=>({id:'et'+e.id,name:`thickness of element ${N}`,html:'Thickness <var>d</var>',unit,min:0,max,step,fmt:v=>sig(v),get:()=>e.th,set:v=>e.th=clamp(v,0,max)});
+    if(e.t==='rot'){ctrl(F(),{id:'ea'+e.id,name:`rotation angle of element ${N}`,html:T.ang+' <var>ρ</var>',unit:'degrees',min:-180,max:180,step:1,fmt:v=>v.toFixed(1),get:()=>e.a,set:v=>e.a=clamp(v,-180,180)});
+      note('Turns any polarization by <var>ρ</var> with no thickness. Positive is counterclockwise looking toward the source.')}
+    else if(e.t==='bir'){ctrl(F(),angSpec);ctrl(F(),thSpec('µm',200,.1));
+      ctrl(F(),{id:'en'+e.id,name:`birefringence of element ${N}`,html:'Birefringence |<var>n</var><sub>slow</sub> − <var>n</var><sub>fast</sub>|',unit:'',min:0,max:.2,step:.0001,fmt:v=>sig(v),get:()=>e.dn,set:v=>e.dn=clamp(v,0,.2),chips:[['Quartz 0.0091',.0091],['Calcite 0.172',.172]]})}
+    else if(e.t==='act'){ctrl(F(),thSpec('mm',300,.1));
+      ctrl(F(),{id:'er'+e.id,name:`rotatory power of element ${N}`,html:'Rotatory power (+ = dextrorotatory)',unit:'degrees/mm',min:-30,max:30,step:.01,fmt:v=>sig(v),get:()=>e.rp,set:v=>e.rp=clamp(v,-30,30),chips:[['Quartz 21.7',21.7],['Sugar water 0.20 g/mL: 0.133',.1327]]})}
+    else if(e.t==='nd'){ctrl(F(),thSpec('mm',10,.01));
+      ctrl(F(),{id:'eo'+e.id,name:`optical density per mm of element ${N}`,html:'Optical density per mm',unit:'per mm',min:0,max:3,step:.01,fmt:v=>sig(v),get:()=>e.od,set:v=>e.od=clamp(v,0,3)})}
+    else if(e.t==='dich'){ctrl(F(),angSpec);ctrl(F(),thSpec('mm',5,.01));
+      ctrl(F(),{id:'eA'+e.id,name:`optical density along the axis of element ${N}`,html:'Optical density along the axis',unit:'per mm',min:0,max:3,step:.01,fmt:v=>sig(v),get:()=>e.odA,set:v=>e.odA=clamp(v,0,3)});
+      ctrl(F(),{id:'eX'+e.id,name:`optical density across the axis of element ${N}`,html:'Optical density across the axis',unit:'per mm',min:0,max:5,step:.01,fmt:v=>sig(v),get:()=>e.odX,set:v=>e.odX=clamp(v,0,5)})}
+    else{ctrl(F(),angSpec);
+      if(e.t==='ret')ctrl(F(),{id:'ed'+e.id,name:`retardance of element ${N}`,html:'Retardance <var>δ</var>',unit:'degrees',min:0,max:360,step:1,fmt:v=>v.toFixed(1),get:()=>e.d,set:v=>e.d=clamp(v,0,360)});
+      else if(e.t==='qwp'||e.t==='hwp')note(`Retardance <var>δ</var> = ${retOf(e)}°: the slow component lags by ${e.t==='qwp'?'a quarter':'half'} of a cycle.`);
+      else note('Passes the field component along the transmission axis and blocks the rest.')}
+    if(T.thick){const ro=document.createElement('p');ro.className='mut ro hn';ro.dataset.i=i;d.appendChild(ro)}
+    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.m;[CHAIN[i],CHAIN[j]]=[CHAIN[j],CHAIN[i]];rebuildChain()});
+    d.querySelector('[data-x]').onclick=()=>{CHAIN.splice(i,1);rebuildChain()}});
+  if(!CHAIN.length)box.innerHTML='<p class="mut" style="margin:0">No elements: the light goes straight through. Add one below.</p>';
+  $('adds').querySelectorAll('button').forEach(b=>b.disabled=CHAIN.length>=MAXN);$('full').hidden=CHAIN.length<MAXN;
+  rebuildScene();buildPanels();update()}
+$('adds').innerHTML=Object.entries(TYPES).map(([k,T])=>`<button type="button" data-t="${k}">+ ${T.name}</button>`).join('');
+$('adds').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(CHAIN.length<MAXN){CHAIN.push(newEl(b.dataset.t));rebuildChain()}});
+
+/* ---------- 3D scene ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const stage=$('stage');let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){renderer=null}
+if(!renderer)stage.innerHTML='<p id="nogl" class="mut">This browser could not start 3D graphics (WebGL). The panels and values below still work.</p>';
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1.6,.1,100);
+let controls=null,view='iso',camAnim=null,dirty=true;
+if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label','3D view of the light beam and its electric field passing through the optical elements');
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=1.5;controls.maxDistance=40;
+  controls.addEventListener('start',()=>{view=null;camAnim=null;markView()})}
+scene.add(new THREE.AmbientLight(0xffffff,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,8,6);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,.8);sun2.position.set(-5,-3,-4);scene.add(sun2);
+/* three.js axes: beam along +X; physical x is three.js -Z and physical y is +Y, so looking back along the beam shows x to the right and y up */
+let TL=12,X0=-TL/2;const LAM=1,KW=2*PI/LAM,AS=1.15,RD=1.4,UP=new THREE.Vector3(0,1,0);
+const physTo3=(ex,ey,v)=>v.set(0,ey,-ex);
+const beamMat=new THREE.MeshLambertMaterial();
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,TL+.6,10).rotateZ(-PI/2),beamMat);scene.add(beam);
+const beamHead=new THREE.Mesh(new THREE.ConeGeometry(.1,.3,16).rotateZ(-PI/2),beamMat);beamHead.position.x=TL/2+.45;scene.add(beamHead);
+const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),beamMat);lamp.position.x=X0-.3;scene.add(lamp);
+/* small x, y, z axis key near the source */
+const triad=new THREE.Group();scene.add(triad);triad.position.set(X0-.3,-1.9,0);
+const triMat=new THREE.LineBasicMaterial();
+for(const v of[[0,0,-.9],[0,.9,0],[.9,0,0]])triad.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(...v)]),triMat));
+
+/* field arrows: instanced shafts and heads */
+const NMAX=500;
+function makeArrows(){const m=new THREE.MeshLambertMaterial();
+  const sh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.022,.022,1,8).translate(0,.5,0),m,NMAX),hd=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,1,12).translate(0,.5,0),m,NMAX);
+  sh.frustumCulled=hd.frustumCulled=false;scene.add(sh,hd);return{sh,hd,m,n:0}}
+const arrows={e:makeArrows(),x:makeArrows(),y:makeArrows()};
+const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpV=new THREE.Vector3(),tmpS=new THREE.Vector3(),tmpD=new THREE.Vector3();
+function addArrow(A,base,vec){const len=vec.length();if(len<.012||A.n>=NMAX)return;
+  tmpD.copy(vec).divideScalar(len);tmpQ.setFromUnitVectors(UP,tmpD);
+  const hl=Math.min(.2,len*.5),k=Math.min(1,len/.25);
+  tmpS.set(1,len-hl,1);tmpM.compose(base,tmpQ,tmpS);A.sh.setMatrixAt(A.n,tmpM);
+  tmpV.copy(base).addScaledVector(tmpD,len-hl);tmpS.set(k,hl,k);tmpM.compose(tmpV,tmpQ,tmpS);A.hd.setMatrixAt(A.n,tmpM);A.n++}
+function finishArrows(A){A.sh.count=A.hd.count=A.n;A.sh.instanceMatrix.needsUpdate=A.hd.instanceMatrix.needsUpdate=true}
+/* wave outlines, one per segment and kind */
+const CPTS=240,curves=[];
+for(let s=0;s<=2*MAXN;s++){const o={};for(const c of['e','x','y']){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CPTS*3),3));
+  const l=new THREE.Line(geo,new THREE.LineBasicMaterial({transparent:true,opacity:.85}));l.frustumCulled=false;scene.add(l);o[c]=l}curves.push(o)}
+
+/* element positions along the beam */
+/* element i occupies [EA[i], EB[i]] along the beam; thin elements have EA = EB */
+/* Drawn width of a thick element grows with its thickness on a logarithmic scale (1 unit at its default
+   thickness, about 0.9 more for every factor of 10), so micrometer plates and 20 cm sugar tubes both fit. */
+const TH_REF={bir:16.2,act:2,nd:1,dich:1};
+const widthOf=e=>TYPES[e.t].thick?clamp(1+.9*Math.log10(Math.max(e.th,1e-9)/TH_REF[e.t]),.1,3):0;
+let EA=[],EB=[];
+function layout(){const w=CHAIN.map(widthOf),sw=w.reduce((a,b)=>a+b,0);
+  TL=Math.max(12,sw+.9*(CHAIN.length+1));X0=-TL/2;const gap=(TL-sw)/(CHAIN.length+1);
+  EA=[];EB=[];let x=X0;w.forEach((wi,i)=>{x+=gap;EA.push(x);x+=wi;EB.push(x)})}
+const layoutKey=()=>CHAIN.map(e=>widthOf(e).toFixed(3)+(e.t==='nd'?':'+(e.od*e.th).toFixed(2):'')).join(',');let lastKey='';
+const elX=i=>(EA[i]+EB[i])/2;
+/* k: elements fully passed at x; inside: index of the thick element containing x, with fraction f */
+function locate(x){let k=0;for(let i=0;i<CHAIN.length;i++){if(x>=EB[i]&&(EB[i]>EA[i]||x>=EA[i])){k=i+1;continue}
+  if(EB[i]>EA[i]&&x>EA[i])return{k,inside:i,f:(x-EA[i])/(EB[i]-EA[i])};break}return{k,inside:-1}}
+let elGroup=new THREE.Group();scene.add(elGroup);
+const LB={};
+function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.innerHTML=html;$('labels').appendChild(d);LB[id]={d,p:new THREE.Vector3(),on:true};return LB[id]}
+function rebuildScene(){layout();lastKey=layoutKey();if(!renderer)return;
+  beam.scale.x=(TL+.6)/12.6;beamHead.position.x=TL/2+.45;lamp.position.x=X0-.3;triad.position.x=X0-.3;
+  scene.remove(elGroup);elGroup.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});elGroup=new THREE.Group();scene.add(elGroup);
+  for(const k in LB){LB[k].d.remove();delete LB[k]}
+  const ls=lbl('src','source');ls.p.set(X0-.3,.55,0);ls.pTop=new THREE.Vector3(X0-.3,0,-.6);
+  lbl('tx','<var>x</var>').p.set(X0-.3,-1.9,-1.15);lbl('ty','<var>y</var>').p.set(X0-.3,-.8,0);LB.tx.hideIn='side';LB.ty.hideIn='top';ls.pTop.set(X0-.9,0,.5);lbl('tz','<var>z</var>').p.set(X0+.85,-1.9,0);
+  const ink=css('--ink'),fa=css('--fa'),mut=css('--mut');
+  CHAIN.forEach((e,i)=>{const g=new THREE.Group();g.position.x=elX(i);const W=EB[i]-EA[i],rotLike=e.t==='rot'||e.t==='act';
+    const tint=e.t==='pol'||e.t==='dich'||e.t==='nd'?mut:rotLike?css('--p'):css('--m2');
+    const op=e.t==='nd'?clamp(.12+.18*e.od*e.th,.12,.6):e.t==='pol'?.22:W?.18:.28;
+    const disk=new THREE.Mesh(new THREE.CylinderGeometry(RD,RD,Math.max(.04,W),48,1,!!W).rotateZ(PI/2),new THREE.MeshBasicMaterial({color:tint,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
+    g.add(disk);
+    for(const xo of W?[-W/2,W/2]:[0]){const rim=[];for(let j=0;j<=64;j++){const a=2*PI*j/64;rim.push(new THREE.Vector3(xo,RD*Math.cos(a),RD*Math.sin(a)))}
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),new THREE.LineBasicMaterial({color:tint})))}
+    const ax=new THREE.Group();ax.rotation.x=rotLike||e.t==='nd'?0:e.a*D2R;g.add(ax); /* local -Z is the element's axis */
+    if(rotLike&&W)ax.position.x=W/2;
+    const bar=(len,off,w,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,W),w,len),new THREE.MeshLambertMaterial({color:col,transparent:!!W,opacity:W?.32:1,depthWrite:!W}));m.position.y=off;ax.add(m)};
+    if(e.t==='nd'){}
+    else if(e.t==='pol'||e.t==='dich'){bar(2*RD,0,.07,ink);for(const o of W?[-.75,.75]:[-.95,-.5,.5,.95])bar(2*Math.sqrt(RD*RD-o*o),o,W?.02:.025,ink)}
+    else if(!rotLike){bar(2*RD,0,.07,fa);
+      const sl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-RD,0),new THREE.Vector3(0,RD,0)]),new THREE.LineDashedMaterial({color:mut,dashSize:.12,gapSize:.1}));sl.computeLineDistances();ax.add(sl)}
+    else{/* curved arrow showing the sense of rotation */
+      const r=.95,sg=rotOf(e)>=0?1:-1,pts=[];for(let j=0;j<=30;j++){const a=(-50+100*j/30)*D2R*sg;pts.push(physTo3(r*Math.cos(a),r*Math.sin(a),new THREE.Vector3()))}
+      ax.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.035,6),new THREE.MeshLambertMaterial({color:fa})));
+      const end=pts[30],tan=pts[30].clone().sub(pts[29]).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(.11,.3,14),new THREE.MeshLambertMaterial({color:fa}));
+      cone.position.copy(end);cone.quaternion.setFromUnitVectors(UP,tan);ax.add(cone)}
+    elGroup.add(g);
+    const L=lbl('e'+i,`${i+1} ${TYPES[e.t].short}`);L.p.set(elX(i),RD+.35,0);L.pTop=new THREE.Vector3(elX(i),0,-RD-.4);g.userData.last=i===CHAIN.length-1});
+  markView()}
+function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;
+  /* looking down the beam every label would pile up in the middle, so hide them there */
+  for(const k in LB){const o=LB[k];if(!o.on||view==='end'||o.hideIn===view){o.d.style.display='none';continue}
+    tmpV.copy(view==='top'&&o.pTop?o.pTop:o.p).project(camera);
+    if(tmpV.z>1||tmpV.z<-1||Math.abs(tmpV.x)>1.05||Math.abs(tmpV.y)>1.05){o.d.style.display='none';continue}
+    o.d.style.display='';o.d.style.left=((tmpV.x+1)/2*w).toFixed(1)+'px';o.d.style.top=((1-tmpV.y)/2*h).toFixed(1)+'px'}}
+
+/* complex field amplitude (Jones vector, relative to the source field) at position x along the beam */
+let phase=0;
+function fieldAt(x,ph){const L=locate(x),st=ST[L.inside>=0?L.inside:L.k],arg=KW*x-ph;
+  /* the source Jones vector has length 1, which stands for intensity I0. With "fluctuations" on, unpolarized
+     light keeps its random wandering through every element instead of being drawn as its steady average. */
+  const steady=st.J&&!(FLUCT&&SRC.type==='unpol');
+  let E=steady?st.J:mvec(st.M,wander(arg/(2*PI)));
+  if(L.inside>=0)E=mvec(jones(CHAIN[L.inside],L.f),E);
+  const c=Math.cos(arg),sn=Math.sin(arg);return[E[0].re*c-E[0].im*sn,E[1].re*c-E[1].im*sn]}
+function buildFields(){for(const k in arrows)arrows[k].n=0;
+  const comp=$('cComp').checked,showCurve=$('cCurve').checked,n=CHAIN.length,ds=LAM/8;
+  const base=new THREE.Vector3(),v=new THREE.Vector3();
+  for(const o of curves)for(const c in o)o[c].visible=false;
+  /* pieces of beam between element faces; the field is drawn inside thick elements too */
+  const cuts=[X0];for(let i=0;i<n;i++){cuts.push(EA[i]);if(EB[i]>EA[i])cuts.push(EB[i])}cuts.push(TL/2);
+  for(let s=0;s<cuts.length-1;s++){const a=cuts[s],b=cuts[s+1];if(b-a<1e-6||(view==='end'&&n&&a<EB[n-1]-1e-9))continue;
+    for(let j=Math.ceil((a+1e-6)/ds);j*ds<b-1e-6;j++){const x=j*ds,[ex,ey]=fieldAt(Math.max(x,a+1e-9),phase);base.set(x,0,0);
+      if(comp){addArrow(arrows.x,base,physTo3(ex*AS,0,v));addArrow(arrows.y,base,physTo3(0,ey*AS,v))}
+      else addArrow(arrows.e,base,physTo3(ex*AS,ey*AS,v))}
+    if(!showCurve)continue;
+    for(const c of comp?['x','y']:['e']){const cv=curves[s][c],pa=cv.geometry.attributes.position;cv.visible=true;
+      for(let j=0;j<CPTS;j++){const x=a+1e-6+(b-a-2e-6)*j/(CPTS-1),[ex,ey]=fieldAt(x,phase);
+        physTo3(c==='y'?0:ex*AS,c==='x'?0:ey*AS,v);pa.setXYZ(j,x+v.x,v.y,v.z)}
+      pa.needsUpdate=true}}
+  for(const k in arrows)finishArrows(arrows[k])}
+function applyTheme(){scene.background=new THREE.Color(css('--card'));beamMat.color.set(css('--w'));triMat.color.set(css('--mut'));
+  arrows.e.m.color.set(css('--acc'));arrows.x.m.color.set(css('--s'));arrows.y.m.color.set(css('--p'));
+  for(const o of curves){o.e.material.color.set(css('--acc'));o.x.material.color.set(css('--s'));o.y.material.color.set(css('--p'))}
+  rebuildScene();buildPanels();update()}
+
+/* ---------- camera presets ---------- */
+/* closest camera distance along a direction that keeps the whole apparatus in view */
+const tmpCam=new THREE.PerspectiveCamera();
+function fitDist(dir,tx=0){tmpCam.copy(camera);const tg=new THREE.Vector3(tx,0,0);const pts=[];for(const x of[X0-.5,TL/2+.6])for(let j=0;j<12;j++){const t=2*PI*j/12;pts.push(new THREE.Vector3(x,1.2*Math.cos(t)+(j===0?.4:0),1.2*Math.sin(t)))}
+  for(let d=6;d<40;d+=.25){tmpCam.position.copy(dir).setLength(d).add(tg);tmpCam.lookAt(tg);tmpCam.updateMatrixWorld();
+    if(pts.every(p=>{tmpV.copy(p).project(tmpCam);return Math.abs(tmpV.x)<.96&&Math.abs(tmpV.y)<.92}))return d}return 40}
+/* returns camera position and orbit target; the target slides along the beam so the nearer end does not crowd the frame */
+function viewPos(v){if(v==='end')return{p:new THREE.Vector3(TL/2+6.5,0,.001),t:new THREE.Vector3()};
+  const d=v==='iso'?new THREE.Vector3(6.5,4,8):v==='side'?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,.002);
+  let best={dist:1e9,tx:0};for(let tx=-3;tx<=.01;tx+=.25){const f=fitDist(d,tx);if(f<best.dist-1e-6)best={dist:f,tx}}
+  const t=new THREE.Vector3(best.tx,0,0);return{p:d.clone().setLength(best.dist*(v==='iso'?.9:1)).add(t),t}}
+function setView(v,instant){view=v;markView();const to=viewPos(v);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches||!renderer){camera.position.copy(to.p);controls&&(controls.target.copy(to.t),controls.update());dirty=true;return}
+  camAnim={from:camera.position.clone(),tf:controls.target.clone(),to,t0:performance.now(),dur:650}}
+function markView(){elGroup.children.forEach(g=>g.visible=view!=='end'||g.userData.last);triad.visible=lamp.visible=view!=='end';document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('tip').textContent=view==='end'?'only the light leaving the last element is shown':'';dirty=true}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- panels: field seen looking toward the source ---------- */
+const PR=60,PC=80;let PN=[];
+function el(p,tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function buildPanels(){const box=$('panels');box.innerHTML='';PN=[];
+  for(let k=0;k<=CHAIN.length;k++){const e=CHAIN[k-1],d=document.createElement('div');d.className='pn';
+    d.innerHTML=`<h3>${k===0?'Source':`After <span class="num">${k}</span>${TYPES[e.t].name.replace(/ \(.*\)/,'')}`}</h3>`;
+    const svg=el(d,'svg',{viewBox:'0 0 160 160',role:'img','aria-label':k===0?'Field of the source light':`Field after element ${k}`});
+    el(svg,'line',{class:'ax',x1:PC-PR-10,x2:PC+PR+10,y1:PC,y2:PC});el(svg,'line',{class:'ax',x1:PC,x2:PC,y1:PC-PR-10,y2:PC+PR+10});
+    const tx=el(svg,'text',{x:PC+PR+4,y:PC-5});tx.textContent='x';const ty=el(svg,'text',{x:PC+5,y:PC-PR-2});ty.textContent='y';
+    el(svg,'circle',{cx:PC,cy:PC,r:PR,fill:'none',style:'stroke:var(--grid)'});
+    if(e&&TYPES[e.t].ang&&e.t!=='rot'){const a=e.a*D2R,dx=Math.cos(a)*PR,dy=-Math.sin(a)*PR;
+      el(svg,'line',{x1:PC-dx,y1:PC-dy,x2:PC+dx,y2:PC+dy,style:`stroke:var(${e.t==='pol'||e.t==='dich'?'--ink':'--fa'})`,'stroke-width':2,'stroke-dasharray':e.t==='pol'||e.t==='dich'?'':'7 4',opacity:e.t==='pol'||e.t==='dich'?.45:.7})}
+    const trace=el(svg,'path',{fill:'none',style:'stroke:var(--acc)','stroke-width':2.5,opacity:.75});
+    const vec=el(svg,'line',{style:'stroke:var(--acc)','stroke-width':3,'stroke-linecap':'round'});
+    const tip=el(svg,'circle',{r:4,style:'fill:var(--acc)'});
+    const iv=document.createElement('div');iv.className='iv hn';const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';
+    const st=document.createElement('div');st.className='st hn';d.append(iv,bar,st);box.appendChild(d);
+    PN.push({trace,vec,tip,iv,bar:bar.firstChild,st,x:k===0?X0+.001:EB[k-1]+.001})}}
+function drawPanels(){PN.forEach(p=>{let d='';
+  for(let j=0;j<=64;j++){const[ex,ey]=fieldAt(p.x,phase-2*PI*j/64);d+=(j?'L':'M')+(PC+ex*PR).toFixed(1)+' '+(PC-ey*PR).toFixed(1)}
+  p.trace.setAttribute('d',d);const[ex,ey]=fieldAt(p.x,phase),X=PC+ex*PR,Y=PC-ey*PR;
+  p.vec.setAttribute('x1',PC);p.vec.setAttribute('y1',PC);p.vec.setAttribute('x2',X);p.vec.setAttribute('y2',Y);p.tip.setAttribute('cx',X);p.tip.setAttribute('cy',Y)})}
+
+/* ---------- text and values ---------- */
+const clean=(v)=>v<1e-9*SRC.I0?0:v;
+function drawText(){const O=c=>`<span class=op>${c}</span>`;
+  $('eqNum').innerHTML=ST.map((s,k)=>`<span class=nw>${k?O('→'):''}${k?`<span class=num>${k}</span>`:'<var>I</var><sub>0</sub>'+O('=')}${sig(clean(s.St.S0))} W/m²</span>`).join('');
+  ST.forEach((s,k)=>{const p=PN[k],I=clean(s.St.S0);if(!p)return;p.iv.textContent=`I = ${sig(I)} W/m²`;p.bar.style.width=(100*I/SRC.I0).toFixed(1)+'%';p.st.textContent=describe(s.St).txt+(k===0&&SRC.type==='unpol'?' (drawn as a wandering state)':'')});
+  $('vals').innerHTML=ST.map((s,k)=>{const I=clean(s.St.S0),D=describe(s.St),n=I>0?I:1;
+    const t=k?s.e.t:'',hd={rot:()=>'<var>ρ</var> = '+deg(s.e.a),act:()=>sig(s.e.th)+' mm',nd:()=>sig(s.e.th)+' mm',pol:()=>'axis at '+deg(s.e.a),dich:()=>'axis at '+deg(s.e.a)+', '+sig(s.e.th)+' mm',
+      bir:()=>'fast axis at '+deg(s.e.a)+', '+sig(s.e.th)+' µm',ret:()=>'fast axis at '+deg(s.e.a)+', <var>δ</var> = '+deg(s.e.d)};
+    let head=k===0?'Source':`<span class=num>${k}</span>${TYPES[t].name}, ${(hd[t]||(()=>'fast axis at '+deg(s.e.a)))()}`;
+    let why='';
+    if(k>0){const Iin=clean(ST[k-1].St.S0),Din=describe(ST[k-1].St);
+      if(Iin===0)why='No light reaches this element.';
+      else{const f=I/Iin;why=`Passes ${sig(f)} of the intensity reaching it`;
+        if(s.e.t==='pol'){if(Din.k==='unpol')why+=' (unpolarized light: ½)';
+          else if(Din.k==='circ')why+=' (circular light: ½ at any axis angle)';
+          else if(Din.k==='lin'){let dt=mod(s.e.a-Din.psi,180);if(dt>90)dt=180-dt;why+=`: cos²(${deg(dt)}) = ${sig(Math.cos(dt*D2R)**2)} (Malus's law)`}}
+        else if(t==='nd')why+=`: 10<sup>−OD</sup> with OD = ${sig(s.e.od*s.e.th)}`;
+        else if(t!=='dich')why+=' (plates and rotators here absorb nothing)';why+='.'}}
+    return`<div><div class=t>${head}</div>Intensity <b>${sig(I)} W/m²</b> (${sig(100*I/SRC.I0)}% of <var>I</var><sub>0</sub>)<br>State: <b>${D.txt}</b><br>`+
+      (I>0?`Stokes (<var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>, <var>S</var><sub>3</sub>)/<var>S</var><sub>0</sub> = (${[s.St.S1,s.St.S2,s.St.S3].map(v=>sig(v/n)).join(', ')})<br>`:'')+(why?`<span class=mut>${why}</span>`:'')+'</div>'}).join('')}
+
+/* live readouts on the thick element cards */
+function infoOf(e){
+  if(e.t==='bir'){const d=retOf(e);return`Retardance <var>δ</var> = 2π|Δ<var>n</var>|<var>d</var>/<var>λ</var><sub>0</sub> = ${sig(d)}° = ${sig(d/360)} wavelengths at ${sig(SRC.lam)} nm`+(Math.abs(d%360-90)<.5?' (quarter-wave)':Math.abs(d%360-180)<.5?' (half-wave)':'')+'.'}
+  if(e.t==='act'){const r=e.rp*e.th;return`Rotation = ${sig(Math.abs(r))}° ${r>0?'clockwise (dextrorotatory)':r<0?'counterclockwise (levorotatory)':''} looking toward the source.`}
+  if(e.t==='nd'){const od=e.od*e.th;return`Total optical density OD = ${sig(od)}, so it passes 10<sup>−OD</sup> = ${sig(10**-od)} of the intensity, whatever the polarization.`}
+  if(e.t==='dich'){const a=10**(-e.odA*e.th),x=10**(-e.odX*e.th);return`Passes ${sig(a)} of light polarized along the axis and ${sig(x)} across it (extinction ratio ${sig(a/x)}).`}
+  return''}
+/* complex number and matrices as text, three significant figures */
+function fc(z){const r=Math.abs(z.re)<5e-4?0:z.re,m=Math.abs(z.im)<5e-4?0:z.im;
+  const im=a=>(Math.abs(Math.abs(a)-1)<5e-4?'':sig(Math.abs(a)))+'<var>i</var>';
+  if(!m)return sig(r);if(!r)return(m<0?'−':'')+im(m);return sig(r)+(m<0?' − ':' + ')+im(m)}
+const mxT=A=>`<span class="mx c2">${A.map(z=>`<span>${fc(z)}</span>`).join('')}</span>`,vT=v=>`<span class="mx c1">${v.map(z=>`<span>${fc(z)}</span>`).join('')}</span>`;
+function drawJones(){const out=[];const pol=SRC.type!=='unpol';
+  /* reference cards: only for the light and element types in the current setup */
+  const have=new Set(CHAIN.map(e=>e.t));if(pol)have.add('src');have.add('vec');if(CHAIN.some(e=>TYPES[e.t].ang&&e.t!=='rot'))have.add('turn');
+  document.querySelectorAll('#jRef>[data-k]').forEach(d=>d.hidden=!d.dataset.k.split(' ').some(k=>have.has(k)));
+  out.push(`<div><div class=jt>Source</div><div class=jf>${pol?'<var>E</var><sub>in</sub><span class=op>=</span>'+vT(srcJones()):'Unpolarized: no Jones vector.&ensp;<var>J</var><span class=op>=</span><span class=fr><span><var>I</var><sub>0</sub></span><span>2</span></span>'+mxT([C(1),C(0),C(0),C(1)])}</div></div>`);
+  CHAIN.forEach((e,i)=>out.push(`<div><div class=jt><span class=num>${i+1}</span>${TYPES[e.t].name}</div><div class=jf><var>M</var><sub>${i+1}</sub><span class=op>=</span>${mxT(jones(e))}</div></div>`));
+  if(CHAIN.length){const last=ST[ST.length-1];
+    out.push(`<div><div class=jt>Whole chain</div><div class=jf><var>M</var><span class=op>=</span>${CHAIN.length>1?CHAIN.map((e,i)=>'<var>M</var><sub>'+(CHAIN.length-i)+'</sub>').join('')+'<span class=op>=</span>':''}${mxT(last.M)}</div>`+
+      (pol?`<div class=jf style="margin-top:6px"><var>E</var><sub>out</sub><span class=op>=</span><var>M</var><var>E</var><sub>in</sub><span class=op>=</span>${vT(mvec(last.M,srcJones()))}</div><div class=jn>|<var>E</var><sub>out</sub>|² = ${sig(clean(last.St.S0)/SRC.I0)}, so <var>I</var> = ${sig(clean(last.St.S0))} W/m².</div>`:
+       `<div class=jn>For unpolarized light, <var>J</var><sub>out</sub> = <var>M</var><var>J</var><var>M</var><sup>†</sup> gives <var>I</var> = tr <var>J</var><sub>out</sub> = ${sig(clean(last.St.S0))} W/m².</div>`)+'</div>')}
+  $('jLive').innerHTML=out.join('')}
+function update(){compute();
+  /* a thickness change moves the element faces: redraw the scene and refit a preset view */
+  if(layoutKey()!==lastKey){const oldTL=TL;rebuildScene();buildPanels();if(view&&TL!==oldTL&&!camAnim)setView(view,true)}
+  drawText();drawJones();document.querySelectorAll('.ro').forEach(p=>{const e=CHAIN[+p.dataset.i];if(e)p.innerHTML=infoOf(e)});dirty=true}
+
+/* ---------- controls ---------- */
+$('reset').onclick=()=>{SRC={...DEF_SRC};CHAIN=DEF_CHAIN.map(e=>({...newEl(e.t),a:e.a}));syncSrc();rebuildChain();setView('iso')};
+$('cComp').onchange=()=>{$('legE').hidden=$('cComp').checked;$('legC').hidden=!$('cComp').checked;dirty=true};
+$('cCurve').onchange=()=>dirty=true;
+let FLUCT=false;$('cFluct').onchange=()=>{FLUCT=$('cFluct').checked;dirty=true};
+$('cHide').onchange=()=>document.body.classList.toggle('hideNums',$('cHide').checked);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()};
+let playing=true,last=performance.now();
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){playing=false;$('play').textContent='Play'}
+$('layout').onclick=()=>{const st=document.body.classList.toggle('stack');$('layout').setAttribute('aria-pressed',!st);resize()};
+
+/* ---------- sizing and animation loop ---------- */
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(clamp(w*(w<560?.68:.46),240,Math.max(300,Math.min(560,innerHeight*.62))));
+  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.3?30:24;camera.updateProjectionMatrix();if(view)setView(view,true);dirty=true}
+addEventListener('resize',resize);
+function loop(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  if(playing){phase+=2*PI*dt*+$('spd').value;dirty=true}
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+    camera.position.lerpVectors(camAnim.from,camAnim.to.p,e);controls.target.lerpVectors(camAnim.tf,camAnim.to.t,e);
+    if(u>=1)camAnim=null;dirty=true}
+  const moved=controls?controls.update():false;
+  if(dirty||moved){if(renderer){buildFields();renderer.render(scene,camera);placeLabels()}if(dirty)drawPanels();dirty=false}
+  requestAnimationFrame(loop)}
+
+/* ---------- theme (shared 'theme' key) ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();applyTheme()};
+mq.addEventListener('change',()=>{label();applyTheme()});label();
+
+syncSrc();resize();applyTheme();rebuildChain();setView('iso',true);requestAnimationFrame(loop);
+/* hooks for testing */
+window.__sim={cam:()=>camera,ctl:()=>controls,SRC:()=>SRC,CHAIN:()=>CHAIN,setPhase:p=>{phase=p;dirty=true},pause:()=>{playing=false;$('play').textContent='Play'},setView:v=>setView(v,true),
+  load:(src,ch)=>{Object.assign(SRC,src);CHAIN=ch.map(([t,a,o])=>({...newEl(t),a,...(typeof o==='number'?{d:o}:o)}));syncSrc();rebuildChain()},fieldAt};
+</script>
+</main></body></html>
