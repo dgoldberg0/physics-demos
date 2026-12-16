@@ -58,6 +58,10 @@ sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 .lbl var{font-size:1.1em}
 #tip{position:absolute;right:8px;top:6px;font-size:.78rem;color:var(--mut);pointer-events:none;text-align:right}
 @media (max-width:560px){.lbl{font-size:11px;padding:0 2px}}
+#tbar{position:sticky;top:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#tbar button,#tbar select{padding:6px 11px}
+#tnow{font-variant-numeric:tabular-nums;font-size:.95rem;margin-left:auto}
+@media (max-width:420px){#tbar{gap:6px}#tbar button,#tbar select{padding:6px 8px}}
 #nogl{padding:40px 16px;text-align:center}
 .opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-top:6px}
@@ -109,6 +113,14 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 <div class="legend mut" id="legend"></div>
 </div>
 
+<div id="tbar" role="group" aria-label="Time controls">
+<button id="play" style="min-width:5.2em">Pause</button>
+<button id="restart" title="Release again from the starting position">↺ Release</button>
+<button id="back" title="Step back 0.02 s" aria-label="Step back 0.02 s">◀</button>
+<button id="fwd" title="Step forward 0.02 s" aria-label="Step forward 0.02 s">▶</button>
+<select id="spd" aria-label="Playback speed"><option value="1">real time</option><option value="0.5" selected>½× speed</option><option value="0.25">¼× speed</option><option value="0.1">1/10× speed</option></select>
+<span id="tnow" class="mut"></span>
+</div>
 <div id="lower">
 <div class="card"><h2>Position of the center of mass</h2>
 <svg id="graph" role="img" aria-label="Position of the center of mass versus time"></svg>
@@ -120,13 +132,6 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 </div>
 </div>
 
-<div class="row">
-<button id="play" style="min-width:6em">Pause</button>
-<button id="restart">Release again</button>
-<button id="back" aria-label="Step back 0.02 s">◀ step</button>
-<button id="fwd" aria-label="Step forward 0.02 s">step ▶</button>
-<label>Speed <select id="spd"><option value="1">real time</option><option value="0.5" selected>½× slow motion</option><option value="0.25">¼×</option><option value="0.1">1/10×</option></select></label>
-</div>
 
 <div class="ctrls">
 <div class="card f" id="cM"></div>
@@ -365,7 +370,7 @@ function drawEnergy(s){const svg=$('energy'),W=Math.max(260,svg.clientWidth||400
     el(svg,'text',{x:W-4,y:y+21,'text-anchor':'end',style:'fill:var(--ink)'},sig(v)+' J')})}
 
 /* ---------- values ---------- */
-function drawStats(s){const r=rolling(),u=(v,un)=>sig(v)+' '+un;
+function drawStats(s){$('tnow').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';const r=rolling(),u=(v,un)=>sig(v)+' '+un;
   const st=[['Time <var>t</var>',u(t,'s')],['Position <var>x</var>',u(s.x,'m')],['Velocity <var>v</var>',u(s.v,'m/s')],['Acceleration <var>a</var>',u(s.a,'m/s²')],
     ['Angular velocity <var>ω</var><sub>rot</sub>',r?u(Math.abs(s.Om),'rad/s')+(Math.abs(s.Om)>1e-9?(s.Om>0?' counterclockwise':' clockwise'):''):'0 (no turning)'],
     ['Turns since release',r?sig(Math.abs(s.phi)/(2*PI)):'0'],
