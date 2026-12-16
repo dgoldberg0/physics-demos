@@ -78,14 +78,7 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 <div class="row" style="justify-content:space-between;margin:0"><h1>Rolling cylinders on a spring</h1><button id="theme" type="button"></button></div>
 
 <div class="card">
-<h2>The setup</h2>
-<p>Two identical solid cylinders, each of radius <var>R</var>, sit on a level table with a short, very light rod joining them along their shared axis. Together they have mass <var>M</var>. A spring of force constant <var>k</var> hooks onto a frictionless ring at the middle of the rod, and its other end is fixed to a post. The pair is pulled a distance <var>x</var><sub>0</sub> away from equilibrium, stretching the spring, and let go from rest. Friction from the table keeps them rolling without slipping.</p>
-<ol class="parts" type="a">
-<li>Show that the center of mass moves in simple harmonic motion.</li>
-<li>Find the period.</li>
-<li>Find the period if the table were frictionless so the cylinders slide without turning. Is it longer or shorter than in (b), and does that make sense?</li>
-</ol>
-<p class="mut" style="margin:8px 0 0;font-size:.92rem">Useful fact: a uniform solid cylinder has moment of inertia ½<var>MR</var><sup>2</sup> about its axis, so the pair has <var>I</var><sub>cm</sub> = ½<var>MR</var><sup>2</sup> in total. Predict first, then watch, then open the answers at the bottom.</p>
+<p style="margin:0">Two solid cylinders joined by a light rod (radius <var>R</var>, total mass <var>M</var>) roll back and forth on a table. A spring of force constant <var>k</var> pulls on a frictionless ring at the middle of the rod. Friction makes them roll without slipping, so they both move along the table and spin. Compare with a frictionless table, where they slide without turning.</p>
 </div>
 
 <div class="card">
@@ -139,15 +132,15 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 <div class="card f" id="cK"></div>
 <div class="card f" id="cX"></div>
 </div>
-<div class="row"><button id="reset">Default values</button><span class="mut" style="font-size:.88rem">The problem is stated with symbols only, so these are sample values.</span></div>
+<div class="row"><button id="reset">Default values</button></div>
 
 <div class="card"><h2>Values now</h2><div class="stats" id="stats"></div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Force, velocity and acceleration are components along +<var>x</var>; a negative value points back toward the post.</p></div>
 
-<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">Answers</h2><button id="ansBtn" aria-expanded="false">Show answers</button></div>
+<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">The math</h2><button id="ansBtn" aria-expanded="false">Show the math</button></div>
 <div id="ans" hidden></div></div>
 
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
-<p>The cylinders are rigid and uniform, the rod and spring are massless, and the spring obeys Hooke's law with equilibrium where it is unstretched. The table is level and rigid, there is no rolling resistance or air drag, so the motion never dies out. In the rolling case static friction is assumed to be large enough at every instant to prevent slipping; the answers section gives the smallest coefficient that works. The ring lets the rod turn freely inside it, so the spring pulls straight along the line of motion through the axis and exerts no torque.</p>
+<p>The cylinders are rigid and uniform, the rod and spring are massless, and the spring obeys Hooke's law with equilibrium where it is unstretched. The table is level and rigid, there is no rolling resistance or air drag, so the motion never dies out. In the rolling case static friction is assumed to be large enough at every instant to prevent slipping; the math section gives the smallest coefficient that works. The ring lets the rod turn freely inside it, so the spring pulls straight along the line of motion through the axis and exerts no torque.</p>
 <p>The position <var>x</var> is measured along the direction the cylinders were pulled (to the left in the picture), starting from equilibrium. A negative starting position means they were pushed toward the post instead. Normal force and friction act along each cylinder's line of contact with the table; each cylinder carries half of the total, so each of those arrows shows half. Arrow lengths use one scale for all forces and a separate scale for velocities (given in the legend). Spring coils are drawn for looks: real coil spacing and the solid length of the spring are not modeled.</p>
 <p style="margin:0">g = 9.81 m/s².</p></div>
 
@@ -381,16 +374,16 @@ function drawStats(s){$('tnow').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';co
 /* ---------- answers (hidden until asked for) ---------- */
 function drawAnswers(){const w=omegaOf(P,true),T=2*PI/w,Ts=2*PI/omegaOf(P,false),O=c=>`<span class=op>${c}</span>`,mu=P.k*Math.abs(P.x0)/(3*P.M*G);
   $('ans').innerHTML=`
-<p><b>(a)</b> Take +<var>x</var> in the direction of the pull and call <var>f</var> the total friction force along +<var>x</var> (its sign comes out of the math). Translation of the center of mass, then rotation about it (counterclockwise in the front view is the way the cylinders turn when they roll toward +<var>x</var>):</p>
+<p><b>Why it is simple harmonic.</b> Take +<var>x</var> in the direction of the pull and call <var>f</var> the total friction force along +<var>x</var> (its sign comes out of the math). Translation of the center of mass, then rotation about it (counterclockwise in the front view is the way the cylinders turn when they roll toward +<var>x</var>):</p>
 <div class="eq"><span class=nw><var>Ma</var>${O('=')}−<var>kx</var>${O('+')}<var>f</var></span><span class=nw>½<var>MR</var><sup>2</sup><var>α</var>${O('=')}−<var>fR</var></span><span class=nw><var>α</var>${O('=')}<span class=fr><span><var>a</var></span><span><var>R</var></span></span></span></div>
 <p>The last two give <var>f</var> = −½<var>Ma</var>. Put that into the first:</p>
 <div class="eq"><span class=nw><span class=fr><span>3</span><span>2</span></span><var>Ma</var>${O('=')}−<var>kx</var></span><span class=nw><span class=fr><span><var>d</var><sup>2</sup><var>x</var></span><span><var>dt</var><sup>2</sup></span></span>${O('=')}−<span class=fr><span>2<var>k</var></span><span>3<var>M</var></span></span><var>x</var></span></div>
 <p>That is the simple harmonic motion equation with <var>ω</var><sup>2</sup> = 2<var>k</var>/(3<var>M</var>). Along the way, friction is <var>f</var> = <var>kx</var>/3: it points away from equilibrium and holds back one third of the spring force, which is what spins the cylinders up and down.</p>
-<p><b>(b)</b></p>
+<p><b>Period when rolling.</b></p>
 <div class="eq"><span class=nw><var>T</var>${O('=')}2<var>π</var><span class=sq>√<span class=fr><span>3<var>M</var></span><span>2<var>k</var></span></span></span>${O('=')}${sig(T)} s</span></div>
-<p><b>(c)</b> With no friction there is no torque, so the cylinders never start turning and <var>Ma</var> = −<var>kx</var>:</p>
+<p><b>Period when sliding.</b> With no friction there is no torque, so the cylinders never start turning and <var>Ma</var> = −<var>kx</var>:</p>
 <div class="eq"><span class=nw><var>T</var><sub>slide</sub>${O('=')}2<var>π</var><span class=sq>√<span class=fr><span><var>M</var></span><span><var>k</var></span></span></span>${O('=')}${sig(Ts)} s</span></div>
-<p>The sliding period is shorter by a factor of √(2/3) = 0.816. That makes sense: a rolling cylinder stores kinetic energy in spinning as well as in moving, with ½<var>I</var><var>ω</var><sub>rot</sub><sup>2</sup> = ¼<var>Mv</var><sup>2</sup>, so its total kinetic energy is ¾<var>Mv</var><sup>2</sup>. It behaves like a mass of 3<var>M</var>/2 on the same spring, and a heavier mass oscillates more slowly. Watch the energy bars: rotational <var>K</var> is always half of translational <var>K</var>.</p>
+<p>The sliding period is shorter by a factor of √(2/3) = 0.816, because a rolling cylinder stores kinetic energy in spinning as well as in moving, with ½<var>I</var><var>ω</var><sub>rot</sub><sup>2</sup> = ¼<var>Mv</var><sup>2</sup>, so its total kinetic energy is ¾<var>Mv</var><sup>2</sup>. It behaves like a mass of 3<var>M</var>/2 on the same spring, and a heavier mass oscillates more slowly. Watch the energy bars: rotational <var>K</var> is always half of translational <var>K</var>.</p>
 <p><b>How much friction is needed?</b> The largest friction is <var>k</var>|<var>x</var><sub>0</sub>|/3 at the turning points, and it must not exceed <var>μ</var><sub>s</sub><var>Mg</var>, so <var>μ</var><sub>s</sub> ≥ <var>k</var>|<var>x</var><sub>0</sub>|/(3<var>Mg</var>) = ${sig(mu)} for the values now.</p>`}
 
 /* ---------- controls: slider, arrow buttons and typed box ---------- */
@@ -434,7 +427,7 @@ $('play').onclick=()=>setPlay(!playing);
 $('restart').onclick=()=>{t=0;refresh();setPlay(true)};
 $('back').onclick=()=>{setPlay(false);t=Math.max(0,t-.02);refresh()};
 $('fwd').onclick=()=>{setPlay(false);t+=.02;refresh()};
-$('ansBtn').onclick=()=>{const h=!$('ans').hidden;$('ans').hidden=h;$('ansBtn').textContent=h?'Show answers':'Hide answers';$('ansBtn').setAttribute('aria-expanded',!h);if(!h)drawAnswers()};
+$('ansBtn').onclick=()=>{const h=!$('ans').hidden;$('ans').hidden=h;$('ansBtn').textContent=h?'Show the math':'Hide the math';$('ansBtn').setAttribute('aria-expanded',!h);if(!h)drawAnswers()};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
 
 /* ---------- drag the cylinders to set the starting position ---------- */
