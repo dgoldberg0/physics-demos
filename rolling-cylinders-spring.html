@@ -8,11 +8,11 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <style>
 :root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--on:#1d1d22;--onink:#fff;
- --cyl:#e8893a;--twin:#4f86c6;--fs:#8a46d6;--fr:#d92d20;--wg:#1f8a3a;--fn:#1f63d1;--net:#1d1d22;--vel:#0b9a9a;--ut:#8a46d6;--kt:#e8893a;--kr:#c2417a;color-scheme:light}
+ --cyl:#e8893a;--twin:#4f86c6;--fs:#8a46d6;--fr:#d92d20;--wg:#1f8a3a;--fn:#1f63d1;--net:#1d1d22;--vel:#0b9a9a;--ut:#8a46d6;--kt:#e8893a;--kr:#c2417a;--om:#b07800;--al:#c2185b;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--on:#eeeef2;--onink:#141418;
- --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;color-scheme:dark}}
+ --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;--om:#f2b632;--al:#ff6fa8;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--on:#eeeef2;--onink:#141418;
- --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;color-scheme:dark}
+ --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;--om:#f2b632;--al:#ff6fa8;color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -99,6 +99,8 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 <label><input type="checkbox" id="cFn"><span class="arr" style="color:var(--fn)">↑</span>Normal force</label>
 <label><input type="checkbox" id="cNet"><span class="arr" style="color:var(--net)">→</span>Net force</label>
 <label><input type="checkbox" id="cVel"><span class="arr" style="color:var(--vel)">→</span>Velocities</label>
+<label><input type="checkbox" id="cOm"><span class="arr" style="color:var(--om)">↺</span>Angular velocity</label>
+<label><input type="checkbox" id="cAl"><span class="arr" style="color:var(--al)">↺</span>Angular acceleration</label>
 <label><input type="checkbox" id="cLbl" checked>Vector labels</label>
 </div>
 <div id="stage"><div id="labels"></div></div>
@@ -170,7 +172,7 @@ function makeModel(p,mode){
   /* gravitational energy measured from the lowest point the center of mass can reach */
   const xb=2*xe-p.x0,xlow=sn>=0?Math.max(p.x0,xb):Math.min(p.x0,xb),Ug=x=>p.M*G*sn*(xlow-x),E0=.5*p.k*p.x0*p.x0+Ug(p.x0);
   function pack(t,x,v,W,phi,f,slip){const a=(-p.k*x+p.M*G*sn+f)/p.M,Kt=.5*p.M*v*v,Kr=.5*I*W*W,U=.5*p.k*x*x,Ugr=Ug(x),E=Kt+Kr+U+Ugr;
-    return{t,x,v,a,W,phi,f,slip,N,xe,Fs:-p.k*x,Fg:p.M*G*sn,Fnet:p.M*a,Kt,Kr,U,Ug:Ugr,E,E0,Q:Math.max(0,E0-E),vtop:v+p.R*W,vcon:v-p.R*W}}
+    return{t,x,v,a,W,al:-f*p.R/I,phi,f,slip,N,xe,Fs:-p.k*x,Fg:p.M*G*sn,Fnet:p.M*a,Kt,Kr,U,Ug:Ugr,E,E0,Q:Math.max(0,E0-E),vtop:v+p.R*W,vcon:v-p.R*W}}
   if(mode!=='mu'){const roll=mode==='roll',w=roll?wr:ws,A=p.x0-xe;
     return{xe,E0,T:2*PI/w,at(t){const x=xe+A*Math.cos(w*t),v=-A*w*Math.sin(w*t);
       return pack(t,x,v,roll?v/p.R:0,roll?(x-p.x0)/p.R:0,roll?p.k*(x-xe)/3:0,false)}}}
@@ -295,6 +297,19 @@ function makeArrow(parent,cssVar){const m=new THREE.MeshBasicMaterial({depthTest
     hide(){A.on=false;grp.visible=false}};
   arrowsAll.push(A);return A}
 const arrowsAll=[];
+/* curved arrow around the axle on the front face: the arc's sweep shows the size, its direction the sense of turning */
+function makeArc(parent,cssVar){const m=new THREE.MeshBasicMaterial({depthTest:false,depthWrite:false,transparent:true,toneMapped:false});
+  const tube=new THREE.Mesh(new THREE.BufferGeometry(),m),hd=new THREE.Mesh(HEAD,m);tube.renderOrder=hd.renderOrder=12;parent.add(tube,hd);
+  const A={m,cssVar,on:false,tip:new THREE.Vector3(),
+    set(cx,cy,z,r,sweep){const n=Math.abs(sweep);A.on=n>.06;tube.visible=hd.visible=A.on;if(!A.on)return;
+      const sg=Math.sign(sweep),a0=PI/2,hl=Math.min(.035,r*n*.5),aEnd=a0+sg*(n-hl/r),pts=[];
+      for(let i=0;i<=48;i++){const a=a0+(aEnd-a0)*i/48;pts.push(new THREE.Vector3(cx+r*Math.cos(a),cy+r*Math.sin(a),z))}
+      tube.geometry.dispose();tube.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.0042,8,false);
+      const e=pts[48],tg=new THREE.Vector3(-Math.sin(aEnd),Math.cos(aEnd),0).multiplyScalar(sg);
+      hd.position.copy(e);hd.quaternion.setFromUnitVectors(UP,tg);hd.scale.set(.0125,hl,.0125);
+      const am=a0+sg*n*.5;A.tip.set(cx+(r+.03)*Math.cos(am),cy+(r+.03)*Math.sin(am),z)},
+    hide(){A.on=false;tube.visible=hd.visible=false}};
+  arrowsAll.push(A);return A}
 
 /* one rig: two cylinders, rod, ring, spring and post */
 const GAP=.08,WID=.06,ZC=GAP/2+WID/2,ZF=GAP/2+WID+.003;
@@ -313,7 +328,7 @@ function makeRig(zOff,colA,colB){const root=new THREE.Group();root.position.z=zO
   const hook=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.02,14).rotateZ(PI/2),postM);root.add(hook);
   const ar={fs:makeArrow(root,'--fs'),wg:makeArrow(root,'--wg'),net:makeArrow(root,'--net'),
     fr:[makeArrow(root,'--fr'),makeArrow(root,'--fr')],fn:[makeArrow(root,'--fn'),makeArrow(root,'--fn')],
-    vc:makeArrow(root,'--vel'),vt:makeArrow(root,'--vel'),vb:makeArrow(root,'--vel')};
+    vc:makeArrow(root,'--vel'),vt:makeArrow(root,'--vel'),vb:makeArrow(root,'--vel'),om:makeArc(root,'--om'),al:makeArc(root,'--al')};
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.007,16,12),new THREE.MeshBasicMaterial({depthTest:false,transparent:true,toneMapped:false}));dot.renderOrder=11;root.add(dot);
   return{root,body,spin,cyls,spring,post,hook,ar,dot,mSide,mCap,setR(R){cyls.forEach(c=>c.scale.set(R,R,1));post.scale.y=Math.max(1,(2*R+.08)/.30);post.position.set(XW+.009,post.scale.y*.15,0);hook.position.set(XW-.008,R,0)}}}
 const main=makeRig(0,'#e8893a','#b8551b'),twin=makeRig(TWZ,'#5b8fcc','#2c5a92');
@@ -325,7 +340,7 @@ function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.
 const V=s=>`<span class="vec"><var>${s}</var></span>`;
 lbl('eq','equilibrium');lbl('slip','slipping');LB.slip.d.style.color='var(--fr)';lbl('k','<var>k</var>');lbl('rig0','');lbl('rig1','');
 lbl('fs',V('F')+'<sub>s</sub>');lbl('fr','½'+V('f'));lbl('wg','<var>M</var>'+V('g'));lbl('fn','½'+V('F')+'<sub>N</sub>');lbl('net',V('F')+'<sub>net</sub>');
-lbl('vc',V('v')+'<sub>cm</sub>');lbl('vt',V('v')+'<sub>top</sub>');lbl('vb','<var>v</var><sub>contact</sub> = 0');
+lbl('om','<var>ω</var>');lbl('alp','<var>α</var>');lbl('vc',V('v')+'<sub>cm</sub>');lbl('vt',V('v')+'<sub>top</sub>');lbl('vb','<var>v</var><sub>contact</sub> = 0');
 const tmpV=new THREE.Vector3(),tmpW=new THREE.Vector3();
 function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;
   for(const k in LB){const o=LB[k];if(!o.on){o.d.style.display='none';continue}
@@ -334,9 +349,11 @@ function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.cli
     o.d.style.display='';o.d.style.left=((tmpV.x+1)/2*w).toFixed(1)+'px';o.d.style.top=((1-tmpV.y)/2*h).toFixed(1)+'px'}}
 
 /* ---------- arrow scales ---------- */
-let FS=.01,VS=.1;
+let FS=.01,VS=.1,WS=1,AS=1;
 function scales(){const xe=P.M*G*Math.sin(P.th*PI/180)/P.k,xm=Math.max(Math.abs(P.x0),Math.abs(2*xe-P.x0));
-  FS=.17/Math.max(P.M*G,P.k*xm,1e-6);VS=.14/Math.max(Math.abs(P.x0-xe)*Math.sqrt(P.k/P.M),1e-6)}
+  FS=.17/Math.max(P.M*G,P.k*xm,1e-6);VS=.14/Math.max(Math.abs(P.x0-xe)*Math.sqrt(P.k/P.M),1e-6);
+  /* an arc of 0.8 of a circle stands for the largest spin rate or angular acceleration reached in ideal rolling */
+  const A0=Math.max(Math.abs(P.x0-xe),1e-4),w2=2*P.k/(3*P.M);WS=1.6*PI/(A0*Math.sqrt(w2)/P.R);AS=1.6*PI/(A0*w2/P.R)}
 
 /* ---------- place everything for time t ---------- */
 function updateRig(rig,mode,st,showArrows){const Xc=-st.x,R=P.R,th=P.th*PI/180;
@@ -354,7 +371,11 @@ function updateRig(rig,mode,st,showArrows){const Xc=-st.x,R=P.R,th=P.th*PI/180;
   if(vOn){A.vc.set(new THREE.Vector3(Xc,R,ZF),new THREE.Vector3(-st.v*VS,0,0));A.vt.set(new THREE.Vector3(Xc,2*R,ZF),new THREE.Vector3(-st.vtop*VS,0,0));
     if(conMoves)A.vb.set(new THREE.Vector3(Xc,.002,ZF),new THREE.Vector3(-st.vcon*VS,0,0));else A.vb.hide()}
   else{A.vc.hide();A.vt.hide();A.vb.hide()}
-  rig.dot.visible=vOn&&!conMoves;rig.dot.position.set(Xc,.002,ZF)}
+  rig.dot.visible=vOn&&!conMoves;rig.dot.position.set(Xc,.002,ZF);
+  /* angular quantities: positive is counterclockwise in the front view, which is +z here */
+  const zf=ZF+.006,cap=v=>clamp(v,-1.9*PI,1.9*PI);
+  if(on('cOm'))A.om.set(Xc,R,zf,R*.62,cap(st.W*WS));else A.om.hide();
+  if(on('cAl'))A.al.set(Xc,R,zf,R+.022,cap(st.al*AS));else A.al.hide()}
 function updateScene(){const m0=MODE(),m1=TWIN(),twinOn=$('cTwin').checked;
   const s0=model(m0).at(t),s1=model(m1).at(t);
   updateRig(main,m0,s0,true);twin.root.visible=twinOn;if(twinOn)updateRig(twin,m1,s1,true);
@@ -367,6 +388,7 @@ function updateScene(){const m0=MODE(),m1=TWIN(),twinOn=$('cTwin').checked;
   put('vc',A.vc,Math.sign(-s0.v)*.03,.0,0);put('vt',A.vt,Math.sign(-s0.vtop)*.03,.0,0);
   if(A.vb.on){LB.vb.d.innerHTML=V('v')+'<sub>contact</sub>';LB.vb.on=lab;LB.vb.p.copy(A.vb.tip).add(tmpW.set(Math.sign(-s0.vcon)*.03,-.012,.03))}
   else{LB.vb.d.innerHTML='<var>v</var><sub>contact</sub> = 0';LB.vb.on=lab&&main.dot.visible;LB.vb.p.set(-s0.x,-.012,ZF+.05)}
+  put('om',A.om,0,0,0);put('alp',A.al,0,0,0);
   LB.eq.on=true;LB.eq.p.set(-s0.xe,.002,.29);
   LB.slip.on=s0.slip;LB.slip.p.set(-s0.x,2*P.R+.04,ZC);
   LB.k.on=true;LB.k.p.set((-s0.x+XW)/2,P.R+.05,0);
@@ -412,7 +434,8 @@ function drawEnergy(s){const svg=$('energy'),W=Math.max(260,svg.clientWidth||400
 function drawStats(s){$('tnow').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';const m=MODE(),u=(v,un)=>sig(v)+' '+un,turn=m!=='slide';
   const st=[['Time <var>t</var>',u(t,'s')],['Position <var>x</var>',u(s.x,'m')],['Velocity <var>v</var>',u(s.v,'m/s')],['Acceleration <var>a</var>',u(s.a,'m/s²')]];
   if(m==='mu')st.push(['Contact with the table',s.slip?'slipping':'rolling, no slip']);
-  st.push(['Angular velocity <var>ω</var><sub>rot</sub>',turn?u(Math.abs(s.W),'rad/s')+(Math.abs(s.W)>1e-9?(s.W>0?' counterclockwise':' clockwise'):''):'0 (no turning)'],
+  st.push(['Angular velocity <var>ω</var>',turn?u(Math.abs(s.W),'rad/s')+(Math.abs(s.W)>1e-9?(s.W>0?' counterclockwise':' clockwise'):''):'0 (no turning)'],
+    ['Angular acceleration <var>α</var>',turn?u(Math.abs(s.al),'rad/s²')+(Math.abs(s.al)>1e-9?(s.al>0?' counterclockwise':' clockwise'):''):'0'],
     ['Turns since release',turn?sig(Math.abs(s.phi)/(2*PI)):'0'],
     ['Spring force <var>F</var><sub>s</sub>',u(s.Fs,'N')]);
   if(Math.abs(P.th)>1e-9)st.push(['Weight along the slope',u(s.Fg,'N')]);
@@ -480,13 +503,16 @@ function legend(){const L=[],on=id=>$(id).checked,m=MODE(),r=m!=='slide',a=(c,tx
   if(on('cNet'))a('--net','net force, drawn above the center of mass');
   if(on('cFs')||on('cFr')||on('cWg')||on('cFn')||on('cNet'))L.push(`<span>Force scale: 1 N is ${sig(FS*100)} cm</span>`);
   if(on('cVel')){a('--vel','velocity of the center and of the top of the front cylinder; at the contact point a dot means it is momentarily at rest, an arrow means it is sliding');L.push(`<span>Velocity scale: 1 m/s is ${sig(VS*100)} cm</span>`)}
+  if(on('cOm')||on('cAl')){if(on('cOm'))L.push('<span><span class="arr" style="color:var(--om)">↺</span> angular velocity <var>ω</var> (inner arc)</span>');
+    if(on('cAl'))L.push('<span><span class="arr" style="color:var(--al)">↺</span> angular acceleration <var>α</var> (outer arc)</span>');
+    L.push('<span>Arc direction is the sense of turning seen from the front; a full circle is '+[on('cOm')&&sig(2*PI/WS)+' rad/s',on('cAl')&&sig(2*PI/AS)+' rad/s²'].filter(Boolean).join(' or ')+'</span>')}
   if($('cTwin').checked)L.push(`<span><span class="key" style="border-color:var(--twin)"></span> back pair: ${r?'frictionless, slides':'always rolls'}</span>`);
   L.push('<span><span class="key" style="border-color:#1f8a3a"></span> equilibrium'+(Math.abs(P.th)>1e-9?' on the slope':', <var>x</var> = 0')+'</span><span><span class="key" style="border-color:#555;border-top-style:dashed"></span> starting position</span>');
   $('legend').innerHTML=L.join('')}
 function refresh(){$('twinTxt').textContent=MODE()==='slide'?'Rolling twin for comparison':'Frictionless twin for comparison';$('cMs').hidden=$('cMk').hidden=MODE()!=='mu';sizeTable();
   const s=updateScene();legend();drawGraph();drawEnergy(s);drawStats(s);if(!$('ans').hidden)drawAnswers()}
 $('reset').onclick=()=>{P={...DEF};$('mode').value='roll';changed();setView('iso')};
-['cFs','cFr','cWg','cFn','cNet','cVel','cLbl'].forEach(i=>$(i).onchange=refresh);
+['cFs','cFr','cWg','cFn','cNet','cVel','cOm','cAl','cLbl'].forEach(i=>$(i).onchange=refresh);
 $('mode').onchange=()=>{t=0;models={};refresh()};
 $('cTwin').onchange=()=>{t=0;refresh();if(view)setView(view)};
 const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play';last=performance.now()};
