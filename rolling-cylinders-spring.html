@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolling Cylinders on a Spring</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Interactive 3D simulation of two solid cylinders joined by a light rod (a barbell) on a tabletop, attached at the middle of the rod to a coiled spring. The cylinders roll without slipping and oscillate in simple harmonic motion with period T = 2 pi sqrt(3M/2k). Toggle force vectors (spring force, static friction, weight, normal force, net force) and velocity vectors, compare with a frictionless twin that slides with period 2 pi sqrt(M/k), see translational and rotational kinetic energy, and reveal the solution.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--on:#1d1d22;--onink:#fff;
+ --cyl:#e8893a;--twin:#4f86c6;--fs:#8a46d6;--fr:#d92d20;--wg:#1f8a3a;--fn:#1f63d1;--net:#1d1d22;--vel:#0b9a9a;--ut:#8a46d6;--kt:#e8893a;--kr:#c2417a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--on:#eeeef2;--onink:#141418;
+ --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--on:#eeeef2;--onink:#141418;
+ --cyl:#f0964a;--twin:#6fa3e0;--fs:#b07cf5;--fr:#ff5a4d;--wg:#45c46a;--fn:#5c9bff;--net:#eeeef2;--vel:#2fd0d0;--ut:#b07cf5;--kt:#f0964a;--kr:#f07aae;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 10px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+input[type=range]{width:100%;accent-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+var{padding-right:.06em;font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:1.1em;line-height:1}
+sub{font-size:.75em;vertical-align:-.25em;line-height:0}
+.vec{position:relative;display:inline-block}
+.vec::after{content:"\2192";position:absolute;left:0;right:0;top:-.62em;text-align:center;font-style:normal;font-size:.75em;line-height:1}
+.eq{font-family:"STIX Two Text","STIX Two Math","Times New Roman",serif;text-align:center;line-height:1.7;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 2.2em;font-size:clamp(1rem,3.4vw,1.2rem);margin:8px 0}
+.eq var{font-size:1em}
+.nw{white-space:nowrap}
+.op{margin:0 .28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.sq{border-top:1px solid currentColor;padding:0 .1em;margin-left:-.05em;display:inline-flex;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.stats div{font-size:.85rem;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}
+.stats b{display:block;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 10px}
+.f>.lab{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:2.2em}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle}
+.arr{font-weight:800;font-size:1.1rem;line-height:1}
+[hidden]{display:none!important}
+#views{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#views button{font-size:.9rem;padding:5px 10px}
+#stage{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:600 13px system-ui,sans-serif;color:var(--ink);white-space:nowrap;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--card) 72%,transparent)}
+.lbl var{font-size:1.1em}
+#tip{position:absolute;right:8px;top:6px;font-size:.78rem;color:var(--mut);pointer-events:none;text-align:right}
+@media (max-width:560px){.lbl{font-size:11px;padding:0 2px}}
+#tbar{position:sticky;top:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#tbar button,#tbar select{padding:6px 11px}
+#tnow{font-variant-numeric:tabular-nums;font-size:.95rem;margin-left:auto}
+@media (max-width:420px){#tbar{gap:6px}#tbar button,#tbar select{padding:6px 8px}}
+#nogl{padding:40px 16px;text-align:center}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-top:6px}
+#lower{display:grid;gap:0 10px}
+@media (min-width:720px){#lower{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+svg{display:block;width:100%;height:auto}
+.g{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mut);stroke-width:1}
+svg text{fill:var(--mut);font:13px system-ui,sans-serif}
+svg .mi{font-family:'STIX Two Text','STIX Two Math','Times New Roman',serif;font-style:italic;font-size:15px}
+#ans .eq{justify-content:flex-start}
+#ans p{margin:6px 0}
+ol.parts{margin:4px 0 0;padding-left:1.6em}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin:0"><h1>Rolling cylinders on a spring</h1><button id="theme" type="button"></button></div>
+
+<div class="card">
+<p style="margin:0">Two solid cylinders joined by a light rod (radius <var>R</var>, total mass <var>M</var>) roll back and forth on a table. A spring of force constant <var>k</var> pulls on a frictionless ring at the middle of the rod. Friction makes them roll without slipping, so they both move along the table and spin. Compare with a frictionless table, where they slide without turning.</p>
+</div>
+
+<div class="card">
+<div id="views" role="group" aria-label="View presets">
+<button data-v="iso" type="button">3D</button>
+<button data-v="front" type="button">Front (watch it roll)</button>
+<button data-v="top" type="button">Top</button>
+<button data-v="low" type="button">Low angle</button>
+</div>
+<div class="opts">
+<label>Table <select id="mode"><option value="roll" selected>ideal: always rolls</option><option value="mu">friction coefficients μ<sub>s</sub>, μ<sub>k</sub></option><option value="slide">frictionless: slides</option></select></label>
+<label><input type="checkbox" id="cTwin"><span id="twinTxt">Frictionless twin for comparison</span></label>
+</div>
+<div class="opts" role="group" aria-label="Vectors to show">
+<label><input type="checkbox" id="cFs" checked><span class="arr" style="color:var(--fs)">→</span>Spring force</label>
+<label><input type="checkbox" id="cFr" checked><span class="arr" style="color:var(--fr)">→</span>Friction</label>
+<label><input type="checkbox" id="cWg"><span class="arr" style="color:var(--wg)">↓</span>Weight</label>
+<label><input type="checkbox" id="cFn"><span class="arr" style="color:var(--fn)">↑</span>Normal force</label>
+<label><input type="checkbox" id="cNet"><span class="arr" style="color:var(--net)">→</span>Net force</label>
+<label><input type="checkbox" id="cVel"><span class="arr" style="color:var(--vel)">→</span>Velocities</label>
+<label><input type="checkbox" id="cLbl" checked>Vector labels</label>
+</div>
+<div id="stage"><div id="labels"></div></div>
+<p class="mut" style="font-size:.85rem;margin:6px 0 0">Drag the background to turn the view, scroll or pinch to zoom, right-drag or two fingers to pan. Drag the orange cylinders to set the starting position.</p>
+<div class="legend mut" id="legend"></div>
+</div>
+
+<div id="tbar" role="group" aria-label="Time controls">
+<button id="play" style="min-width:5.2em">Pause</button>
+<button id="restart" title="Release again from the starting position">↺ Release</button>
+<button id="back" title="Step back 0.02 s" aria-label="Step back 0.02 s">◀</button>
+<button id="fwd" title="Step forward 0.02 s" aria-label="Step forward 0.02 s">▶</button>
+<select id="spd" aria-label="Playback speed"><option value="1">real time</option><option value="0.5" selected>½× speed</option><option value="0.25">¼× speed</option><option value="0.1">1/10× speed</option></select>
+<span id="tnow" class="mut"></span>
+</div>
+<div id="lower">
+<div class="card"><h2>Position of the center of mass</h2>
+<svg id="graph" role="img" aria-label="Position of the center of mass versus time"></svg>
+<div class="legend mut" id="gLeg"></div>
+</div>
+<div class="card"><h2>Energy</h2>
+<svg id="energy" role="img" aria-label="Bars showing spring potential energy, translational and rotational kinetic energy"></svg>
+<p class="mut" id="eNote" style="font-size:.85rem;margin:6px 0 0"></p>
+</div>
+</div>
+
+
+<div class="ctrls">
+<div class="card f" id="cM"></div>
+<div class="card f" id="cR"></div>
+<div class="card f" id="cK"></div>
+<div class="card f" id="cX"></div>
+<div class="card f" id="cTh"></div>
+<div class="card f" id="cMs"></div>
+<div class="card f" id="cMk"></div>
+</div>
+<p class="mut" id="thNote" style="font-size:.88rem;margin:6px 0 0" hidden></p>
+<div class="row"><button id="reset">Default values</button></div>
+
+<div class="card"><h2>Values now</h2><div class="stats" id="stats"></div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Force, velocity and acceleration are components along +<var>x</var>; a negative value points back toward the post.</p></div>
+
+<div class="card"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">The math</h2><button id="ansBtn" aria-expanded="false">Show the math</button></div>
+<div id="ans" hidden></div></div>
+
+<div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
+<p>The cylinders are rigid and uniform, the rod and spring are massless, and the spring obeys Hooke's law with equilibrium where it is unstretched. The table is level and rigid, there is no rolling resistance or air drag, so the motion never dies out. In the rolling case static friction is assumed to be large enough at every instant to prevent slipping; the math section gives the smallest coefficient that works. The ring lets the rod turn freely inside it, so the spring pulls straight along the line of motion through the axis and exerts no torque.</p>
+<p>The position <var>x</var> is measured along the direction the cylinders were pulled (to the left in the picture), starting from equilibrium. A negative starting position means they were pushed toward the post instead. Normal force and friction act along each cylinder's line of contact with the table; each cylinder carries half of the total, so each of those arrows shows half. Arrow lengths use one scale for all forces and a separate scale for velocities (given in the legend). Spring coils are drawn for looks: real coil spacing and the solid length of the spring are not modeled.</p>
+<p style="margin:0">g = 9.81 m/s².</p></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id),PI=Math.PI,NS='http://www.w3.org/2000/svg';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function sig(v,n=3){if(!Number.isFinite(v))return'';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+const G=9.81;
+
+/*PHYS-START*/
+/* x: center-of-mass displacement along the track, positive in the direction the cylinders were pulled (down the slope when th > 0).
+   W: spin rate, positive in the sense of rolling toward +x, so rolling without slipping means v = R W.
+   Forces along +x: spring -k x, gravity M g sin(th), friction f. Torque about the axis: I dW/dt = -f R, I = M R^2/2.
+   Rolling: (3/2) M a = -k (x - xe) with xe = M g sin(th)/k, friction f = k (x - xe)/3, omega^2 = 2k/(3M).
+   Sliding (no friction): omega^2 = k/M. With coefficients: roll while |f| <= mus N, otherwise slip with f = muk N against the slip. */
+function makeModel(p,mode){
+  const th=p.th*PI/180,sn=Math.sin(th),cs=Math.cos(th),N=p.M*G*cs,I=.5*p.M*p.R*p.R,xe=p.M*G*sn/p.k;
+  const wr=Math.sqrt(2*p.k/(3*p.M)),ws=Math.sqrt(p.k/p.M);
+  /* gravitational energy measured from the lowest point the center of mass can reach */
+  const xb=2*xe-p.x0,xlow=sn>=0?Math.max(p.x0,xb):Math.min(p.x0,xb),Ug=x=>p.M*G*sn*(xlow-x),E0=.5*p.k*p.x0*p.x0+Ug(p.x0);
+  function pack(t,x,v,W,phi,f,slip){const a=(-p.k*x+p.M*G*sn+f)/p.M,Kt=.5*p.M*v*v,Kr=.5*I*W*W,U=.5*p.k*x*x,Ugr=Ug(x),E=Kt+Kr+U+Ugr;
+    return{t,x,v,a,W,phi,f,slip,N,xe,Fs:-p.k*x,Fg:p.M*G*sn,Fnet:p.M*a,Kt,Kr,U,Ug:Ugr,E,E0,Q:Math.max(0,E0-E),vtop:v+p.R*W,vcon:v-p.R*W}}
+  if(mode!=='mu'){const roll=mode==='roll',w=roll?wr:ws,A=p.x0-xe;
+    return{xe,E0,T:2*PI/w,at(t){const x=xe+A*Math.cos(w*t),v=-A*w*Math.sin(w*t);
+      return pack(t,x,v,roll?v/p.R:0,roll?(x-p.x0)/p.R:0,roll?p.k*(x-xe)/3:0,false)}}}
+  const mus=p.mus,muk=Math.min(p.muk,p.mus),DT=1e-4,SUB=20,H=DT*SUB,TMAX=900;
+  let x=p.x0,v=0,W=0,phi=0,f=0,slip=false;
+  const fReq=()=>p.k*(x-xe)/3;
+  function decide(){const fr=fReq();if(Math.abs(fr)<=mus*N+1e-12){slip=false;f=fr;W=v/p.R}else{slip=true;f=muk*N*Math.sign(fr)}}
+  function step(){
+    if(!slip){/* rolling: exact SHM step about xe */
+      const A=x-xe,c=Math.cos(wr*DT),s=Math.sin(wr*DT),xn=xe+A*c+v/wr*s;v=-A*wr*s+v*c;phi+=(xn-x)/p.R;x=xn;W=v/p.R;
+      const fr=fReq();if(Math.abs(fr)>mus*N){slip=true;f=muk*N*Math.sign(fr)}else f=fr}
+    else{/* slipping: constant friction, so SHM about a shifted center and steady angular acceleration */
+      const xs=xe+f/p.k,A=x-xs,c=Math.cos(ws*DT),s=Math.sin(ws*DT),al=-f*p.R/I,u0=v-p.R*W;
+      x=xs+A*c+v/ws*s;v=-A*ws*s+v*c;phi+=W*DT+.5*al*DT*DT;W+=al*DT;
+      const u1=v-p.R*W;if(u1===0||Math.sign(u1)!==Math.sign(u0))decide()}}
+  decide();
+  const S=[[x,v,W,phi,f,slip]];
+  function extend(n){while(S.length<=n&&S.length*H<TMAX){for(let i=0;i<SUB;i++)step();S.push([x,v,W,phi,f,slip])}}
+  return{xe,E0,T:2*PI/wr,at(t){const u=Math.max(0,t)/H,i=Math.floor(u);extend(i+1);
+    if(i+1>=S.length){const a=S[S.length-1];return pack(t,...a)}
+    const a=S[i],b=S[i+1],r=u-i,L=(j)=>a[j]+(b[j]-a[j])*r;return pack(t,L(0),L(1),L(2),L(3),a[4],a[5])}}}
+/*PHYS-END*/
+window.__phys={makeModel};
+
+const DEF={M:1.00,R:0.0800,k:50.0,x0:0.250,th:0,mus:.300,muk:.200};
+let P={...DEF},t=0,playing=true,last=performance.now(),dirty=true;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MODE=()=>$('mode').value,TWIN=()=>MODE()==='slide'?'roll':'slide';
+let models={};const model=m=>models[m]||(models[m]=makeModel(P,m));
+const MNAME={roll:'rolls',mu:'μ<sub>s</sub>, μ<sub>k</sub>',slide:'slides'};
+
+/* ---------- 3D scene ---------- */
+const stage=$('stage');let renderer=null;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){renderer=null}
+if(!renderer){stage.innerHTML='<p id="nogl" class="mut">This browser could not start 3D graphics (WebGL). The graph, energy bars and values still work.</p>'}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1.6,.01,20);
+let controls=null;
+if(renderer){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  stage.prepend(renderer.domElement);renderer.domElement.setAttribute('aria-label','3D view of the two cylinders, the rod and the spring on the table');
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=.25;controls.maxDistance=5;controls.maxPolarAngle=PI*.495;
+  controls.addEventListener('start',()=>{view=null;camAnim=null;markView()})}
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,.9));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-.7,1.7,1.0);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-1.2,right:1.2,top:1.2,bottom:-1.2,near:.2,far:5});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.radius=4;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,.6);fill.position.set(1,.6,-1);scene.add(fill);
+/* everything on the table lives in "world", which tilts with the table */
+const world=new THREE.Group();scene.add(world);
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+/* wood table top */
+const woodTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#c79a63';g.fillRect(0,0,w,h);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<140;i++){const y0=rnd()*h,a=2+rnd()*6,f=.003+rnd()*.006,ph=rnd()*6;g.strokeStyle=`rgba(${110+rnd()*40|0},${70+rnd()*30|0},${35+rnd()*20|0},${.10+rnd()*.18})`;g.lineWidth=.6+rnd()*2.2;
+    g.beginPath();for(let x=0;x<=w;x+=8){const y=y0+a*Math.sin(x*f+ph)+2*Math.sin(x*.02+ph*3);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}});
+const TX0=-.86,TX1=.76,TZF=.30,XW=.60,TWZ=-.44;
+const tableMat=[new THREE.MeshStandardMaterial({color:0x9c7447,roughness:.8}),new THREE.MeshStandardMaterial({color:0x9c7447,roughness:.8}),
+  new THREE.MeshStandardMaterial({map:woodTex,roughness:.62}),new THREE.MeshStandardMaterial({color:0x7d5c38}),
+  new THREE.MeshStandardMaterial({color:0x8f6a40,roughness:.8}),new THREE.MeshStandardMaterial({color:0x8f6a40,roughness:.8})];
+const table=new THREE.Mesh(new THREE.BoxGeometry(1,.04,1),tableMat);table.receiveShadow=true;world.add(table);
+const wedge=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0x8c8f96,roughness:.7,metalness:.1,flatShading:true}));wedge.castShadow=wedge.receiveShadow=true;scene.add(wedge);
+function sizeTable(){const zb=$('cTwin').checked?TWZ-.26:-.26;table.scale.set(TX1-TX0,1,TZF-zb);table.position.set((TX0+TX1)/2,-.02,(TZF+zb)/2);
+  const th=P.th*PI/180;world.rotation.z=th;world.updateMatrixWorld(true);
+  wedge.visible=Math.abs(P.th)>=.25;
+  if(wedge.visible){const pt=X=>new THREE.Vector3(X*Math.cos(th)+.04*Math.sin(th),X*Math.sin(th)-.04*Math.cos(th),0);
+    const a=pt(TX0),b=pt(TX1),lo=a.y<b.y?a:b,hi=a.y<b.y?b:a,c=new THREE.Vector2(hi.x,lo.y);
+    const sh=new THREE.Shape([new THREE.Vector2(lo.x,lo.y),new THREE.Vector2(hi.x,hi.y),c]);
+    wedge.geometry.dispose();wedge.geometry=new THREE.ExtrudeGeometry(sh,{depth:TZF-zb,bevelEnabled:false});wedge.position.z=zb}
+  dirty=true}
+/* ruler along the front edge; numbers are x, which is positive to the left */
+const RX0=-.60,RX1=.60;
+const rulerTex=canvasTex(2400,120,(g,w,h)=>{g.fillStyle='rgba(250,246,236,.93)';g.fillRect(0,0,w,h);g.fillStyle='#2a2a2a';g.strokeStyle='#2a2a2a';
+  const X=x=>(-x-RX0)/(RX1-RX0)*w;g.textAlign='center';g.font='600 34px system-ui,sans-serif';
+  for(let i=-60;i<=60;i++){const x=i/100,px=X(x),L=i%10===0?54:i%5===0?36:20;g.lineWidth=i%10===0?4:2;g.beginPath();g.moveTo(px,0);g.lineTo(px,L);g.stroke();
+    if(i%10===0&&Math.abs(i)<60)g.fillText((x<0?'−':'')+Math.abs(x).toFixed(1),px,96)}
+  g.font='italic 600 38px "STIX Two Text","Times New Roman",serif';g.textAlign='left';g.fillText('x (m)',X(.585),104)});
+const ruler=new THREE.Mesh(new THREE.PlaneGeometry(RX1-RX0,.06).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:rulerTex,roughness:.7}));
+ruler.position.set(0,.0008,.245);ruler.receiveShadow=true;world.add(ruler);
+/* equilibrium and start markers */
+function zLine(color,dashed){const m=dashed?new THREE.LineDashedMaterial({color,dashSize:.02,gapSize:.012}):new THREE.LineBasicMaterial({color});
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.001,-.22),new THREE.Vector3(0,.001,.215)]),m);l.computeLineDistances();world.add(l);return l}
+const eqLine=zLine(0x1f8a3a,false),startLine=zLine(0x555555,true);
+/* "+x" arrow on the table, as in the figure */
+const xArrow=new THREE.ArrowHelper(new THREE.Vector3(-1,0,0),new THREE.Vector3(-.52,.002,.185),.16,0x333333,.03,.016);world.add(xArrow);
+
+/* cylinder textures: spokes and one light stripe so the turning is easy to see */
+function capTex(base,dark){return canvasTex(512,512,(g,w)=>{const c=w/2;const gr=g.createRadialGradient(c,c,10,c,c,c);gr.addColorStop(0,base);gr.addColorStop(1,dark);g.fillStyle=gr;g.fillRect(0,0,w,w);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=7;g.beginPath();g.arc(c,c,c-14,0,2*PI);g.stroke();g.beginPath();g.arc(c,c,c*.22,0,2*PI);g.stroke();
+  for(let i=0;i<6;i++){const a=i*PI/3;g.lineWidth=12;g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(c+c*.24*Math.cos(a),c+c*.24*Math.sin(a));g.lineTo(c+(c-16)*Math.cos(a),c+(c-16)*Math.sin(a));g.stroke()}
+  g.lineWidth=26;g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';g.beginPath();g.moveTo(c,c-c*.24);g.lineTo(c,26);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(c,34,20,0,2*PI);g.fill()})}
+function sideTex(base){return canvasTex(1024,64,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.18)';
+  for(let i=0;i<24;i++)g.fillRect(i*w/24,0,5,h);g.fillStyle='rgba(255,255,255,.92)';g.fillRect(w*.75-14,0,28,h)})}
+
+/* coiled spring: a tube along a helix, rebuilt in place each frame */
+const NC=15,SEG=NC*32,RAD=10,COILR=.019,WIRE=.0029;
+function makeSpringGeo(){const g=new THREE.BufferGeometry(),n=(SEG+1)*(RAD+1);
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  const idx=[];for(let i=0;i<SEG;i++)for(let j=0;j<RAD;j++){const a=i*(RAD+1)+j,b=a+RAD+1;idx.push(a,b,a+1,b,b+1,a+1)}g.setIndex(idx);return g}
+const _c=new THREE.Vector3(),_cn=new THREE.Vector3(),_T=new THREE.Vector3(),_N=new THREE.Vector3(),_B=new THREE.Vector3(),_n0=new THREE.Vector3();
+function springPt(out,s,xa,len,y){const ramp=.045,r=COILR*(s<ramp?(s/ramp)**.7:s>1-ramp?((1-s)/ramp)**.7:1),ph=2*PI*NC*s;
+  return out.set(xa+s*len,y+r*Math.cos(ph),r*Math.sin(ph))}
+function updateSpring(geo,xa,xb,y){const len=xb-xa,pos=geo.attributes.position,nor=geo.attributes.normal;
+  for(let i=0;i<=SEG;i++){const s=i/SEG;springPt(_c,s,xa,len,y);springPt(_cn,Math.min(1,s+1e-3),xa,len,y);
+    if(s>=1){springPt(_cn,s-1e-3,xa,len,y);_T.subVectors(_c,_cn)}else _T.subVectors(_cn,_c);_T.normalize();
+    const ph=2*PI*NC*s;_n0.set(0,Math.cos(ph),Math.sin(ph));_N.copy(_n0).addScaledVector(_T,-_n0.dot(_T)).normalize();_B.crossVectors(_T,_N);
+    for(let j=0;j<=RAD;j++){const a=2*PI*j/RAD,ca=Math.cos(a),sa=Math.sin(a),k=i*(RAD+1)+j;
+      const nx=ca*_N.x+sa*_B.x,ny=ca*_N.y+sa*_B.y,nz=ca*_N.z+sa*_B.z;
+      pos.setXYZ(k,_c.x+WIRE*nx,_c.y+WIRE*ny,_c.z+WIRE*nz);nor.setXYZ(k,nx,ny,nz)}}
+  pos.needsUpdate=nor.needsUpdate=true;geo.computeBoundingSphere()}
+
+/* arrows drawn on top of everything so they stay visible through the cylinders */
+const UP=new THREE.Vector3(0,1,0),SHAFT=new THREE.CylinderGeometry(1,1,1,12).translate(0,.5,0),HEAD=new THREE.ConeGeometry(1,1,18).translate(0,.5,0);
+function makeArrow(parent,cssVar){const m=new THREE.MeshBasicMaterial({depthTest:false,depthWrite:false,transparent:true,toneMapped:false});
+  const grp=new THREE.Group(),sh=new THREE.Mesh(SHAFT,m),hd=new THREE.Mesh(HEAD,m);sh.renderOrder=hd.renderOrder=10;grp.add(sh,hd);parent.add(grp);
+  const A={grp,m,cssVar,tip:new THREE.Vector3(),on:false,
+    set(from,vec){const len=vec.length();A.on=len>.004;grp.visible=A.on;if(!A.on)return;
+      const hl=Math.min(.034,len*.5),dir=vec.clone().divideScalar(len);grp.position.copy(from);grp.quaternion.setFromUnitVectors(UP,dir);
+      sh.scale.set(.0042,Math.max(1e-4,len-hl),.0042);hd.position.set(0,len-hl,0);hd.scale.set(.0125,hl,.0125);A.tip.copy(from).add(vec)},
+    hide(){A.on=false;grp.visible=false}};
+  arrowsAll.push(A);return A}
+const arrowsAll=[];
+
+/* one rig: two cylinders, rod, ring, spring and post */
+const GAP=.08,WID=.06,ZC=GAP/2+WID/2,ZF=GAP/2+WID+.003;
+function makeRig(zOff,colA,colB){const root=new THREE.Group();root.position.z=zOff;world.add(root);
+  const body=new THREE.Group(),spin=new THREE.Group();root.add(body);body.add(spin);
+  const cap=capTex(colA,colB),side=sideTex(colA);
+  const mSide=new THREE.MeshStandardMaterial({map:side,roughness:.42,metalness:.05}),mCap=new THREE.MeshStandardMaterial({map:cap,roughness:.38,metalness:.05});
+  const cylGeo=new THREE.CylinderGeometry(1,1,WID,72,1).rotateX(PI/2);
+  const cyls=[ZC,-ZC].map(z=>{const c=new THREE.Mesh(cylGeo,[mSide,mCap,mCap]);c.position.z=z;c.castShadow=true;c.receiveShadow=true;spin.add(c);return c});
+  const metal=new THREE.MeshStandardMaterial({color:0xd8dbe0,roughness:.25,metalness:.95});
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0055,GAP+.004,20).rotateX(PI/2),metal);rod.castShadow=true;spin.add(rod);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.0105,.0032,14,36),new THREE.MeshStandardMaterial({color:0xb8892c,roughness:.3,metalness:.9}));ring.castShadow=true;body.add(ring);
+  const spring=new THREE.Mesh(makeSpringGeo(),new THREE.MeshStandardMaterial({color:0xc9ced6,roughness:.22,metalness:1}));spring.castShadow=true;spring.frustumCulled=false;root.add(spring);
+  const postM=new THREE.MeshStandardMaterial({color:0x8d939c,roughness:.45,metalness:.6});
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.018,.30,.20),postM);post.castShadow=true;post.receiveShadow=true;root.add(post);
+  const hook=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.02,14).rotateZ(PI/2),postM);root.add(hook);
+  const ar={fs:makeArrow(root,'--fs'),wg:makeArrow(root,'--wg'),net:makeArrow(root,'--net'),
+    fr:[makeArrow(root,'--fr'),makeArrow(root,'--fr')],fn:[makeArrow(root,'--fn'),makeArrow(root,'--fn')],
+    vc:makeArrow(root,'--vel'),vt:makeArrow(root,'--vel'),vb:makeArrow(root,'--vel')};
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.007,16,12),new THREE.MeshBasicMaterial({depthTest:false,transparent:true,toneMapped:false}));dot.renderOrder=11;root.add(dot);
+  return{root,body,spin,cyls,spring,post,hook,ar,dot,mSide,mCap,setR(R){cyls.forEach(c=>c.scale.set(R,R,1));post.scale.y=Math.max(1,(2*R+.08)/.30);post.position.set(XW+.009,post.scale.y*.15,0);hook.position.set(XW-.008,R,0)}}}
+const main=makeRig(0,'#e8893a','#b8551b'),twin=makeRig(TWZ,'#5b8fcc','#2c5a92');
+const rigs=[main,twin];
+
+/* HTML labels that follow points in the scene */
+const LB={};
+function lbl(id,html){const d=document.createElement('div');d.className='lbl';d.innerHTML=html;$('labels').appendChild(d);LB[id]={d,p:new THREE.Vector3(),on:false};return LB[id]}
+const V=s=>`<span class="vec"><var>${s}</var></span>`;
+lbl('eq','equilibrium');lbl('slip','slipping');LB.slip.d.style.color='var(--fr)';lbl('k','<var>k</var>');lbl('rig0','');lbl('rig1','');
+lbl('fs',V('F')+'<sub>s</sub>');lbl('fr','½'+V('f'));lbl('wg','<var>M</var>'+V('g'));lbl('fn','½'+V('F')+'<sub>N</sub>');lbl('net',V('F')+'<sub>net</sub>');
+lbl('vc',V('v')+'<sub>cm</sub>');lbl('vt',V('v')+'<sub>top</sub>');lbl('vb','<var>v</var><sub>contact</sub> = 0');
+const tmpV=new THREE.Vector3(),tmpW=new THREE.Vector3();
+function placeLabels(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;
+  for(const k in LB){const o=LB[k];if(!o.on){o.d.style.display='none';continue}
+    tmpV.copy(o.p);world.localToWorld(tmpV);tmpV.project(camera);
+    if(tmpV.z>1||tmpV.z<-1||Math.abs(tmpV.x)>1.02||Math.abs(tmpV.y)>1.02){o.d.style.display='none';continue}
+    o.d.style.display='';o.d.style.left=((tmpV.x+1)/2*w).toFixed(1)+'px';o.d.style.top=((1-tmpV.y)/2*h).toFixed(1)+'px'}}
+
+/* ---------- arrow scales ---------- */
+let FS=.01,VS=.1;
+function scales(){const xe=P.M*G*Math.sin(P.th*PI/180)/P.k,xm=Math.max(Math.abs(P.x0),Math.abs(2*xe-P.x0));
+  FS=.17/Math.max(P.M*G,P.k*xm,1e-6);VS=.14/Math.max(Math.abs(P.x0-xe)*Math.sqrt(P.k/P.M),1e-6)}
+
+/* ---------- place everything for time t ---------- */
+function updateRig(rig,mode,st,showArrows){const Xc=-st.x,R=P.R,th=P.th*PI/180;
+  rig.body.position.set(Xc,R,0);rig.spin.rotation.z=st.phi;
+  updateSpring(rig.spring.geometry,Xc+.0135,XW-.016,R);
+  const A=rig.ar,on=id=>showArrows&&$(id).checked;
+  /* table +X is -x, so a component F along x becomes -F along X; weight points straight down in the room */
+  if(on('cFs'))A.fs.set(new THREE.Vector3(Xc+.012,R,0),new THREE.Vector3(-st.Fs*FS,0,0));else A.fs.hide();
+  if(on('cWg'))A.wg.set(new THREE.Vector3(Xc,R,0),new THREE.Vector3(-Math.sin(th),-Math.cos(th),0).multiplyScalar(P.M*G*FS));else A.wg.hide();
+  if(on('cNet'))A.net.set(new THREE.Vector3(Xc,2*R+.035,0),new THREE.Vector3(-st.Fnet*FS,0,0));else A.net.hide();
+  [ZF,-ZF].forEach((z,i)=>{
+    if(on('cFr')&&mode!=='slide')A.fr[i].set(new THREE.Vector3(Xc,.004,z),new THREE.Vector3(-st.f/2*FS,0,0));else A.fr[i].hide();
+    if(on('cFn'))A.fn[i].set(new THREE.Vector3(Xc,0,z+(i?-.012:.012)),new THREE.Vector3(0,st.N/2*FS,0));else A.fn[i].hide()});
+  const vOn=on('cVel'),conMoves=Math.abs(st.vcon)*VS>.004;
+  if(vOn){A.vc.set(new THREE.Vector3(Xc,R,ZF),new THREE.Vector3(-st.v*VS,0,0));A.vt.set(new THREE.Vector3(Xc,2*R,ZF),new THREE.Vector3(-st.vtop*VS,0,0));
+    if(conMoves)A.vb.set(new THREE.Vector3(Xc,.002,ZF),new THREE.Vector3(-st.vcon*VS,0,0));else A.vb.hide()}
+  else{A.vc.hide();A.vt.hide();A.vb.hide()}
+  rig.dot.visible=vOn&&!conMoves;rig.dot.position.set(Xc,.002,ZF)}
+function updateScene(){const m0=MODE(),m1=TWIN(),twinOn=$('cTwin').checked;
+  const s0=model(m0).at(t),s1=model(m1).at(t);
+  updateRig(main,m0,s0,true);twin.root.visible=twinOn;if(twinOn)updateRig(twin,m1,s1,true);
+  startLine.position.x=-P.x0;startLine.visible=Math.abs(P.x0-s0.xe)>.004;eqLine.position.x=-s0.xe;
+  const lab=$('cLbl').checked;
+  const put=(id,A,dx,dy,dz)=>{LB[id].on=lab&&A.on;if(A.on)LB[id].p.copy(A.tip).add(tmpW.set(dx,dy,dz))};
+  const A=main.ar;
+  put('fs',A.fs,Math.sign(A.fs.tip.x-(-s0.x))*.03,.025,0);put('wg',A.wg,.03,-.01,0);put('net',A.net,Math.sign(A.net.tip.x+s0.x)*.035,.01,0);
+  put('fr',A.fr[0],Math.sign(-s0.f)*.025,.0,.04);put('fn',A.fn[0],0,.02,.03);
+  put('vc',A.vc,Math.sign(-s0.v)*.03,.0,0);put('vt',A.vt,Math.sign(-s0.vtop)*.03,.0,0);
+  if(A.vb.on){LB.vb.d.innerHTML=V('v')+'<sub>contact</sub>';LB.vb.on=lab;LB.vb.p.copy(A.vb.tip).add(tmpW.set(Math.sign(-s0.vcon)*.03,-.012,.03))}
+  else{LB.vb.d.innerHTML='<var>v</var><sub>contact</sub> = 0';LB.vb.on=lab&&main.dot.visible;LB.vb.p.set(-s0.x,-.012,ZF+.05)}
+  LB.eq.on=true;LB.eq.p.set(-s0.xe,.002,.29);
+  LB.slip.on=s0.slip;LB.slip.p.set(-s0.x,2*P.R+.04,ZC);
+  LB.k.on=true;LB.k.p.set((-s0.x+XW)/2,P.R+.05,0);
+  LB.rig0.on=LB.rig1.on=twinOn;LB.rig0.d.innerHTML=MNAME[m0];LB.rig1.d.innerHTML=MNAME[m1];
+  LB.rig0.p.set(-s0.x-P.R-.07,.005,0);LB.rig1.p.set(-s1.x-P.R-.07,.005,TWZ);
+  dirty=true;return s0}
+
+/* ---------- graph of x(t) ---------- */
+function el(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const IT=c=>`<tspan class="mi">${c}</tspan>`;
+const WIN=6;
+function niceStep(range,n){const raw=range/n,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function drawGraph(){const svg=$('graph'),W=Math.max(280,svg.clientWidth||600),H=clamp(Math.round(W*.5),200,300),l=54,r=12,tp=24,b=40;
+  const xe=model(MODE()).xe,t0=Math.max(0,t-WIN*.85),t1=t0+WIN,A=Math.max(Math.abs(P.x0),Math.abs(2*xe-P.x0),.01)*1.12;
+  const X=s=>l+(s-t0)/(t1-t0)*(W-l-r),Y=v=>tp+(A-v)/(2*A)*(H-tp-b);
+  svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ys=niceStep(2*A,4);for(let v=-Math.floor(A/ys)*ys;v<=A+1e-9;v+=ys){el(svg,'line',{class:Math.abs(v)<1e-9?'ax':'g',x1:l,x2:W-r,y1:Y(v),y2:Y(v)});el(svg,'text',{x:l-6,y:Y(v)+4,'text-anchor':'end'},sig(v,2).replace(/^(−?)0\.0+$/,'0'))}
+  for(let s=Math.ceil(t0);s<=t1+1e-9;s++){el(svg,'line',{class:'g',x1:X(s),x2:X(s),y1:tp,y2:H-b});el(svg,'text',{x:X(s),y:H-b+18,'text-anchor':'middle'},s)}
+  el(svg,'text',{x:(l+W-r)/2,y:H-4,'text-anchor':'middle'}).innerHTML=IT('t')+' (s)';
+  el(svg,'text',{x:l-6,y:13,'text-anchor':'end'}).innerHTML=IT('x')+' (m)';
+  if(Math.abs(xe)>1e-4){el(svg,'line',{x1:l,x2:W-r,y1:Y(xe),y2:Y(xe),style:'stroke:#1f8a3a','stroke-width':1.5,'stroke-dasharray':'6 4'})}
+  const list=[[MODE(),'--cyl']];if($('cTwin').checked)list.push([TWIN(),'--twin']);
+  for(const[ro,cv]of list){let d='';const n=300,M=model(ro);for(let i=0;i<=n;i++){const s=t0+(Math.min(t,t1)-t0)*i/n;d+=(i?'L':'M')+X(s).toFixed(1)+' '+Y(M.at(s).x).toFixed(1)}
+    el(svg,'path',{d,fill:'none',style:`stroke:var(${cv})`,'stroke-width':3,'stroke-linejoin':'round'});
+    el(svg,'circle',{cx:X(t),cy:Y(model(ro).at(t).x),r:6,style:`fill:var(${cv});stroke:var(--card);stroke-width:2`})}
+  $('gLeg').innerHTML=list.map(([ro,cv])=>`<span><span class="key" style="border-color:var(${cv})"></span> ${{roll:'rolling',mu:'with μ<sub>s</sub> and μ<sub>k</sub>',slide:'sliding (frictionless)'}[ro]}${list.length>1?(cv==='--cyl'?', front':', back'):''}</span>`).join('')+
+    (Math.abs(xe)>1e-4?'<span><span class="key" style="border-color:#1f8a3a;border-top-style:dashed"></span> equilibrium on the slope</span>':'')+
+    '<span>Positive <var>x</var> is the direction the cylinders were pulled; <var>x</var> = 0 is where the spring is relaxed.</span>'}
+
+/* ---------- energy bars ---------- */
+function drawEnergy(s){const svg=$('energy'),W=Math.max(260,svg.clientWidth||400),rowH=38,l=126,r=62,tilt=Math.abs(P.th)>1e-9,mu=MODE()==='mu';
+  const rows=[['Spring <tspan class="mi">U</tspan>',s.U,'--ut']];if(tilt)rows.push(['Gravitational <tspan class="mi">U</tspan>',s.Ug,'--wg']);
+  rows.push(['Translational <tspan class="mi">K</tspan>',s.Kt,'--kt'],['Rotational <tspan class="mi">K</tspan>',s.Kr,'--kr']);if(mu)rows.push(['Heat (friction)',s.Q,'--fr']);
+  rows.push([mu?'Mechanical <tspan class="mi">E</tspan>':'Total <tspan class="mi">E</tspan>',s.E,'--ink']);
+  const H=rows.length*rowH+8;svg.textContent='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const E=Math.max(s.E0,1e-12),bw=W-l-r;
+  rows.forEach(([name,v,c],i)=>{const y=4+i*rowH;el(svg,'text',{x:l-8,y:y+20,'text-anchor':'end'}).innerHTML=name;
+    el(svg,'rect',{x:l,y:y+5,width:bw,height:22,rx:4,style:'fill:var(--grid)'});
+    el(svg,'rect',{x:l,y:y+5,width:Math.max(0,Math.min(1,v/E)*bw),height:22,rx:4,style:`fill:var(${c})`});
+    el(svg,'text',{x:W-4,y:y+21,'text-anchor':'end',style:'fill:var(--ink)'},sig(v)+' J')});
+  $('eNote').innerHTML='Bars are fractions of the starting energy'+(tilt?'. Gravitational <var>U</var> is measured from the lowest point the center of mass reaches.':', ½<var>k</var><var>x</var><sub>0</sub><sup>2</sup>.')}
+
+/* ---------- values ---------- */
+function drawStats(s){$('tnow').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';const m=MODE(),u=(v,un)=>sig(v)+' '+un,turn=m!=='slide';
+  const st=[['Time <var>t</var>',u(t,'s')],['Position <var>x</var>',u(s.x,'m')],['Velocity <var>v</var>',u(s.v,'m/s')],['Acceleration <var>a</var>',u(s.a,'m/s²')]];
+  if(m==='mu')st.push(['Contact with the table',s.slip?'slipping':'rolling, no slip']);
+  st.push(['Angular velocity <var>ω</var><sub>rot</sub>',turn?u(Math.abs(s.W),'rad/s')+(Math.abs(s.W)>1e-9?(s.W>0?' counterclockwise':' clockwise'):''):'0 (no turning)'],
+    ['Turns since release',turn?sig(Math.abs(s.phi)/(2*PI)):'0'],
+    ['Spring force <var>F</var><sub>s</sub>',u(s.Fs,'N')]);
+  if(Math.abs(P.th)>1e-9)st.push(['Weight along the slope',u(s.Fg,'N')]);
+  st.push(['Friction <var>f</var> (both cylinders)',m!=='slide'?u(s.f,'N'):'0 (frictionless)'],['Net force',u(s.Fnet,'N')],['Normal force <var>F</var><sub>N</sub> (total)',u(s.N,'N')]);
+  if(m==='mu')st.push(['Most static friction available, <var>μ</var><sub>s</sub><var>F</var><sub>N</sub>',u(P.mus*s.N,'N')]);
+  st.push(['Translational <var>K</var>',u(s.Kt,'J')],['Rotational <var>K</var>',u(s.Kr,'J')],['Spring <var>U</var>',u(s.U,'J')]);
+  if(Math.abs(P.th)>1e-9)st.push(['Gravitational <var>U</var>',u(s.Ug,'J')]);
+  if(m==='mu')st.push(['Heat from friction',u(s.Q,'J')]);
+  st.push(['Mechanical <var>E</var>',u(s.E,'J')]);
+  $('stats').innerHTML=st.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+
+/* ---------- the math (hidden until asked for) ---------- */
+function drawAnswers(){const wr=Math.sqrt(2*P.k/(3*P.M)),T=2*PI/wr,Ts=2*PI*Math.sqrt(P.M/P.k),O=c=>`<span class=op>${c}</span>`,th=P.th*PI/180,xe=P.M*G*Math.sin(th)/P.k,
+  mu=P.k*Math.abs(P.x0-xe)/(3*P.M*G*Math.cos(th));
+  $('ans').innerHTML=`
+<p><b>Why it is simple harmonic.</b> Take +<var>x</var> in the direction of the pull and call <var>f</var> the total friction force along +<var>x</var> (its sign comes out of the math). Translation of the center of mass, then rotation about it (counterclockwise in the front view is the way the cylinders turn when they roll toward +<var>x</var>):</p>
+<div class="eq"><span class=nw><var>Ma</var>${O('=')}−<var>kx</var>${O('+')}<var>f</var></span><span class=nw>½<var>MR</var><sup>2</sup><var>α</var>${O('=')}−<var>fR</var></span><span class=nw><var>α</var>${O('=')}<span class=fr><span><var>a</var></span><span><var>R</var></span></span></span></div>
+<p>The last two give <var>f</var> = −½<var>Ma</var>. Put that into the first:</p>
+<div class="eq"><span class=nw><span class=fr><span>3</span><span>2</span></span><var>Ma</var>${O('=')}−<var>kx</var></span><span class=nw><span class=fr><span><var>d</var><sup>2</sup><var>x</var></span><span><var>dt</var><sup>2</sup></span></span>${O('=')}−<span class=fr><span>2<var>k</var></span><span>3<var>M</var></span></span><var>x</var></span></div>
+<p>That is the simple harmonic motion equation with <var>ω</var><sup>2</sup> = 2<var>k</var>/(3<var>M</var>). Along the way, friction is <var>f</var> = <var>kx</var>/3: it points away from equilibrium and holds back one third of the spring force, which is what spins the cylinders up and down.</p>
+<p><b>Period when rolling.</b></p>
+<div class="eq"><span class=nw><var>T</var>${O('=')}2<var>π</var><span class=sq>√<span class=fr><span>3<var>M</var></span><span>2<var>k</var></span></span></span>${O('=')}${sig(T)} s</span></div>
+<p><b>Period when sliding.</b> With no friction there is no torque, so the cylinders never start turning and <var>Ma</var> = −<var>kx</var>:</p>
+<div class="eq"><span class=nw><var>T</var><sub>slide</sub>${O('=')}2<var>π</var><span class=sq>√<span class=fr><span><var>M</var></span><span><var>k</var></span></span></span>${O('=')}${sig(Ts)} s</span></div>
+<p>The sliding period is shorter by a factor of √(2/3) = 0.816, because a rolling cylinder stores kinetic energy in spinning as well as in moving, with ½<var>I</var><var>ω</var><sub>rot</sub><sup>2</sup> = ¼<var>Mv</var><sup>2</sup>, so its total kinetic energy is ¾<var>Mv</var><sup>2</sup>. It behaves like a mass of 3<var>M</var>/2 on the same spring, and a heavier mass oscillates more slowly. Watch the energy bars: rotational <var>K</var> is always half of translational <var>K</var>.</p>
+<p><b>On a slope.</b> Tilt the table by <var>θ</var> (positive tips the pulled side down). Gravity adds a steady force <var>Mg</var> sin <var>θ</var> along +<var>x</var>, and the normal force drops to <var>F</var><sub>N</sub> = <var>Mg</var> cos <var>θ</var>. A steady force only moves the center of the oscillation to where the spring balances it:</p>
+<div class="eq"><span class=nw><var>x</var><sub>eq</sub>${O('=')}<span class=fr><span><var>Mg</var> sin <var>θ</var></span><span><var>k</var></span></span>${O('=')}${sig(xe)} m</span><span class=nw><span class=fr><span>3</span><span>2</span></span><var>Ma</var>${O('=')}−<var>k</var>(<var>x</var>${O('−')}<var>x</var><sub>eq</sub>)</span></div>
+<p>so the period is the same as on the level. The energy now trades among four forms (spring, gravity, translation, rotation), and friction is <var>k</var>(<var>x</var> − <var>x</var><sub>eq</sub>)/3.</p>
+<p><b>How much friction is needed?</b> The largest friction is <var>k</var>|<var>x</var><sub>0</sub> − <var>x</var><sub>eq</sub>|/3 at the turning points, and it must not exceed <var>μ</var><sub>s</sub><var>F</var><sub>N</sub>, so</p>
+<div class="eq"><span class=nw><var>μ</var><sub>s</sub>${O('≥')}<span class=fr><span><var>k</var>|<var>x</var><sub>0</sub>${O('−')}<var>x</var><sub>eq</sub>|</span><span>3<var>Mg</var> cos <var>θ</var></span></span>${O('=')}${sig(mu)}</span></div>
+<p>for the values now. With a smaller <var>μ</var><sub>s</sub>, choose "friction coefficients" for the table: near the ends of each swing the cylinders slip, kinetic friction <var>μ</var><sub>k</sub><var>F</var><sub>N</sub> acts against the slipping, and the spin falls out of step with the motion. Kinetic friction turns some energy into heat, the swings shrink, and once the largest friction needed drops below <var>μ</var><sub>s</sub><var>F</var><sub>N</sub> the cylinders roll cleanly from then on.</p>`}
+
+/* ---------- controls: slider, arrow buttons and typed box ---------- */
+const SPEC={
+ cM:{name:'Total mass M',html:'Total mass <var>M</var>',unit:'kg',min:.2,max:5,step:.01,fmt:v=>sig(v),get:()=>P.M,set:v=>P.M=clamp(v,.2,5)},
+ cR:{name:'Radius R',html:'Radius <var>R</var>',unit:'m',min:.03,max:.2,step:.001,fmt:v=>sig(v),get:()=>P.R,set:v=>P.R=clamp(v,.03,.2)},
+ cK:{name:'Force constant k',html:'Force constant <var>k</var>',unit:'N/m',min:5,max:200,step:.5,fmt:v=>sig(v),get:()=>P.k,set:v=>P.k=clamp(v,5,200)},
+ cX:{name:'Starting position x0',html:'Starting position <var>x</var><sub>0</sub>',unit:'m',min:-.35,max:.35,step:.005,fmt:v=>sig(v),get:()=>P.x0,set:v=>P.x0=clamp(v,-.35,.35)},
+ cTh:{name:'Tilt angle',html:'Tilt <var>θ</var> (+ tips the pulled side down)',unit:'degrees',min:-30,max:30,step:.5,fmt:v=>v.toFixed(1),get:()=>P.th,set:v=>P.th=clamp(v,-30,30)},
+ cMs:{name:'Coefficient of static friction',html:'Static friction <var>μ</var><sub>s</sub>',unit:'',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>P.mus,set:v=>{P.mus=clamp(v,0,1);if(P.muk>P.mus)P.muk=P.mus}},
+ cMk:{name:'Coefficient of kinetic friction',html:'Kinetic friction <var>μ</var><sub>k</sub> (≤ <var>μ</var><sub>s</sub>)',unit:'',min:0,max:1,step:.01,fmt:v=>v.toFixed(2),get:()=>P.muk,set:v=>{P.muk=clamp(v,0,1);if(P.muk>P.mus)P.mus=P.muk}}};
+const syncs=[];
+Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
+  box.innerHTML=`<div class="lab"><label for="${id}n"><span>${c.html}</span></label><span class="mut">${c.unit}</span></div>
+  <div class="step"><button type="button" data-d="-1" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${id}n" step="any" title="${c.min} to ${c.max}"><button type="button" data-d="1" aria-label="Increase ${c.name}">▶</button></div>
+  <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`;
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const set=v=>{if(Number.isFinite(v))c.set(v);changed()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(num.value===''?NaN:+num.value);
+  num.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();set(c.get()+(e.key==='ArrowUp'?1:-1)*c.step)}};
+  [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
+  syncs.push(()=>{r.value=c.get();if(document.activeElement!==num)num.value=c.fmt(c.get())})});
+/* any change of a quantity releases the cylinders again from x0 */
+function limitTilt(){/* keep the motion on the table: equilibrium shift at most 0.2 m and the far turning point inside -0.45 m to 0.55 m */
+  const lo=Math.max(-.2,(P.x0-.45)/2),hi=Math.min(.2,(P.x0+.55)/2),k=P.k/(P.M*G),sLo=Math.max(-1,lo*k),sHi=Math.min(1,hi*k);
+  const tLo=Math.asin(sLo)*180/PI,tHi=Math.asin(sHi)*180/PI,was=P.th;P.th=clamp(P.th,Math.max(-30,Math.ceil(tLo*2)/2),Math.min(30,Math.floor(tHi*2)/2));
+  const n=$('thNote');n.hidden=Math.abs(was-P.th)<1e-9;if(!n.hidden)n.textContent='Tilt limited to '+P.th.toFixed(1)+'° with these values so the cylinders stay on the table.'}
+let lastTh=0;
+function changed(){t=0;limitTilt();models={};syncs.forEach(g=>g());rigs.forEach(r=>r.setR(P.R));scales();refresh();if(P.th!==lastTh){lastTh=P.th;if(view&&!drag)setView(view,true)}}
+function legend(){const L=[],on=id=>$(id).checked,m=MODE(),r=m!=='slide',a=(c,txt)=>L.push(`<span><span class="arr" style="color:var(${c})">→</span> ${txt}</span>`);
+  if(on('cFs'))a('--fs','spring force '+V('F')+'<sub>s</sub> on the ring');
+  if(on('cFr'))a('--fr',m==='roll'?'static friction on each cylinder (half the total '+V('f')+')':m==='mu'?'friction on each cylinder (half the total '+V('f')+'); static while rolling, kinetic while slipping':'friction: none on a frictionless table');
+  if(on('cWg'))a('--wg','weight <var>M</var>'+V('g')+' at the center of mass, straight down');
+  if(on('cFn'))a('--fn','normal force on each cylinder (half of '+V('F')+'<sub>N</sub>)');
+  if(on('cNet'))a('--net','net force, drawn above the center of mass');
+  if(on('cFs')||on('cFr')||on('cWg')||on('cFn')||on('cNet'))L.push(`<span>Force scale: 1 N is ${sig(FS*100)} cm</span>`);
+  if(on('cVel')){a('--vel','velocity of the center and of the top of the front cylinder; at the contact point a dot means it is momentarily at rest, an arrow means it is sliding');L.push(`<span>Velocity scale: 1 m/s is ${sig(VS*100)} cm</span>`)}
+  if($('cTwin').checked)L.push(`<span><span class="key" style="border-color:var(--twin)"></span> back pair: ${r?'frictionless, slides':'always rolls'}</span>`);
+  L.push('<span><span class="key" style="border-color:#1f8a3a"></span> equilibrium'+(Math.abs(P.th)>1e-9?' on the slope':', <var>x</var> = 0')+'</span><span><span class="key" style="border-color:#555;border-top-style:dashed"></span> starting position</span>');
+  $('legend').innerHTML=L.join('')}
+function refresh(){$('twinTxt').textContent=MODE()==='slide'?'Rolling twin for comparison':'Frictionless twin for comparison';$('cMs').hidden=$('cMk').hidden=MODE()!=='mu';sizeTable();
+  const s=updateScene();legend();drawGraph();drawEnergy(s);drawStats(s);if(!$('ans').hidden)drawAnswers()}
+$('reset').onclick=()=>{P={...DEF};$('mode').value='roll';changed();setView('iso')};
+['cFs','cFr','cWg','cFn','cNet','cVel','cLbl'].forEach(i=>$(i).onchange=refresh);
+$('mode').onchange=()=>{t=0;models={};refresh()};
+$('cTwin').onchange=()=>{t=0;refresh();if(view)setView(view)};
+const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play';last=performance.now()};
+$('play').onclick=()=>setPlay(!playing);
+$('restart').onclick=()=>{t=0;refresh();setPlay(true)};
+$('back').onclick=()=>{setPlay(false);t=Math.max(0,t-.02);refresh()};
+$('fwd').onclick=()=>{setPlay(false);t+=.02;refresh()};
+$('ansBtn').onclick=()=>{const h=!$('ans').hidden;$('ans').hidden=h;$('ansBtn').textContent=h?'Show the math':'Hide the math';$('ansBtn').setAttribute('aria-expanded',!h);if(!h)drawAnswers()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+
+/* ---------- drag the cylinders to set the starting position ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(),hit=new THREE.Vector3();let drag=null;
+function toNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
+if(renderer){
+  stage.addEventListener('pointerdown',e=>{if(e.button!==0)return;toNdc(e);if(!ray.intersectObjects(main.cyls,false).length)return;
+    e.stopPropagation();e.preventDefault();const th=P.th*PI/180;plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(-Math.sin(th),Math.cos(th),0),world.localToWorld(new THREE.Vector3(0,P.R,0)));
+    if(!ray.ray.intersectPlane(plane,hit))return;world.worldToLocal(hit);drag={off:-hit.x-model(MODE()).at(t).x,id:e.pointerId};setPlay(false);stage.style.cursor='grabbing'},{capture:true});
+  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;toNdc(e);if(!ray.ray.intersectPlane(plane,hit))return;world.worldToLocal(hit);
+    P.x0=Math.round(clamp(-hit.x-drag.off,-.35,.35)*200)/200;changed()});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;stage.style.cursor='';setPlay(true)};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+
+/* ---------- camera presets ---------- */
+let view='iso',camAnim=null;
+function viewOf(v){const tw=$('cTwin').checked,zc=tw?TWZ/2:0,tg=new THREE.Vector3(.02,.04,zc),d=tw?1.2:1,nar=innerWidth<560;
+  const off=v==='front'?new THREE.Vector3(0,.05,.95):v==='top'?new THREE.Vector3(0,1.25,.02):v==='low'?new THREE.Vector3(-.62,.05,.42):new THREE.Vector3(-.44,.47,.84);
+  off.multiplyScalar(d*(nar?1.15:1));if(v==='low')tg.set(-.08,.07,0);
+  /* aim at the same spot on the table when it is tilted; the camera itself stays level so the slope shows */
+  world.updateMatrixWorld(true);world.localToWorld(tg);
+  return{p:off.add(tg),tg}}
+function setView(v,instant){view=v;markView();const{p,tg}=viewOf(v);
+  if(instant||!controls||matchMedia('(prefers-reduced-motion:reduce)').matches){camera.position.copy(p);if(controls){controls.target.copy(tg);controls.update()}dirty=true;return}
+  camAnim={fp:camera.position.clone(),ft:controls.target.clone(),tp:p,tt:tg,t0:performance.now(),dur:700}}
+function markView(){document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));dirty=true}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- theme colors in the scene ---------- */
+function applyTheme(){scene.background=new THREE.Color(css('--card'));
+  for(const A of arrowsAll)A.m.color.set(css(A.cssVar));rigs.forEach(r=>r.dot.material.color.set(css('--vel')));dirty=true}
+
+/* ---------- sizing and animation loop ---------- */
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=Math.round(clamp(w*(w<560?.95:.52),300,Math.max(320,Math.min(640,innerHeight*.66))));
+  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.1?50:36;camera.updateProjectionMatrix();dirty=true}
+addEventListener('resize',()=>{resize();drawGraph();drawEnergy(model(MODE()).at(t))});
+let gAcc=0;
+function loop(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  if(playing&&!drag){t+=dt*+$('spd').value;const s=updateScene();gAcc+=dt;
+    if(gAcc>1/30){gAcc=0;drawGraph();drawEnergy(s);drawStats(s)}}
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+    camera.position.lerpVectors(camAnim.fp,camAnim.tp,e);controls.target.lerpVectors(camAnim.ft,camAnim.tt,e);if(u>=1)camAnim=null;dirty=true}
+  const moved=controls?controls.update():false;
+  if(renderer&&(dirty||moved)){renderer.render(scene,camera);placeLabels();dirty=false}
+  requestAnimationFrame(loop)}
+
+/* ---------- theme (shared 'theme' key) ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),tt=d?'Switch to light mode':'Switch to dark mode';
+  $('theme').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  $('theme').title=tt;$('theme').setAttribute('aria-label',tt)};
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label();applyTheme()};
+mq.addEventListener('change',()=>{label();applyTheme()});
+addEventListener('pageshow',()=>{try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label();applyTheme()});
+label();
+resize();applyTheme();changed();setView('iso',true);requestAnimationFrame(loop);
+/* hooks for testing */
+window.__sim={P:()=>P,setT:v=>{t=v;refresh()},pause:()=>setPlay(false),setView:v=>setView(v,true),render:()=>{renderer.render(scene,camera);placeLabels()}};
+</script>
+</main></body></html>
