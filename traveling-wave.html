@@ -82,7 +82,7 @@ var sub,.sub{font-size:.75em;vertical-align:-.25em;line-height:0}
 <p class="mut" style="margin:8px 0 0;font-size:.9rem">Each particle arrow is drawn at full length at its maximum: <var>Aω</var> for velocity, <var>Aω</var>² for acceleration. To have students predict the history graph, leave "Draw history ahead of time" unchecked.<span class="keys"> Keys: space plays, left and right arrows step 0.1 s.</span></p>
 
 <div id="graphs">
-<div class="card gS"><h2 id="snapTitle">Snapshot of the string</h2><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
+<div class="card gS"><h2 id="snapTitle">Snapshot of the string</h2><p class="mut" id="longWave" hidden>The 4 m window shows only part of one wavelength. Increase the wave number to fit a full cycle.</p><svg id="snap" role="img" aria-label="Shape of the string at the current time"></svg>
 <div class="row mut" style="font-size:.9rem;margin-top:4px">
 <span><span class="key" style="border-color:var(--w)"></span> string</span>
 <span><span class="key" style="border-color:var(--b)"></span> tracked particle at <var>x<sub>0</sub></var></span>
@@ -157,6 +157,7 @@ function arrowH(svg,x1,x2,yp,txt,color){ /* horizontal double arrow with a label
   const tx=el(svg,'text',{x:(x1+x2)/2,y:yp-6,'text-anchor':'middle',style:`fill:${color};font-weight:600`});tx.innerHTML=txt}
 
 function drawSnap(){
+  $('longWave').hidden=lam()<=XMAX+1e-9||!$('cMark').checked||!S.A;
   $('legC').hidden=!$('cCrest').checked;$('legV').hidden=!$('cVel').checked;$('legA').hidden=!$('cAcc').checked;
   const svg=$('snap'),{X,Y,W,tp}=frame(svg,XMAX,.5,{t:IT('x')+' (m)',off:''},IT('y')+' (m)');
   const C=getComputedStyle(document.documentElement),cw=C.getPropertyValue('--w').trim(),ca=C.getPropertyValue('--a').trim(),cb=C.getPropertyValue('--b').trim();
