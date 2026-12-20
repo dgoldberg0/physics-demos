@@ -175,7 +175,7 @@ $$\ddot x + 2\gamma\,\dot x + \omega_0^2\, x = \frac{F_0}{m}\cos\omega t$$
 $$\frac{d}{dt}\Big(\tfrac12 m\dot x^2 + \tfrac12 k x^2\Big) = F_\text{d}\,\dot x + F_0\,\dot x\cos\omega t$$
 <p>The drag term, \(-b\dot x^2\) or \(-c|\dot x|^3\), is never positive. The simulation integrates the running totals</p>
 $$\begin{gathered}W_\text{fluid} = \int_0^t |F_\text{d}\,\dot x|\,dt' \\[4pt] W_\text{drive} = \int_0^t F_0\,\dot x\cos\omega t'\,dt'\end{gathered}$$
-<p>alongside the motion, so that \(E(t) + W_\text{fluid} - W_\text{drive} = E(0)\); numerically this holds to better than \(10^{-9}\) J.</p>
+<p>alongside the motion, so that \(E(t) + W_\text{fluid} - W_\text{drive} = E(0)\). Numerical accuracy depends on the settings and elapsed time (see section 17).</p>
 
 <h2 id="free">13. Free damped motion</h2>
 <p>With \(F_0 = 0\), try \(x = e^{rt}\). The equation becomes \(r^2 + 2\gamma r + \omega_0^2 = 0\), so</p>
@@ -187,11 +187,11 @@ $$\begin{gathered}x = e^{-\gamma t}\Big[x_0\cos\omega_\text{d}t + \frac{v_0 + \g
 $$x = \big[x_0 + (v_0 + \gamma x_0)\,t\big]\,e^{-\gamma t}$$
 <p><b>Overdamped</b>, \(\gamma > \omega_0\): two real roots \(r_{1,2} = -\gamma \pm \beta\) with \(\beta = \sqrt{\gamma^2 - \omega_0^2}\), and</p>
 $$\begin{gathered}x = C_1 e^{r_1 t} + C_2 e^{r_2 t} \\[4pt] C_2 = \frac{v_0 - r_1 x_0}{r_2 - r_1}, \qquad C_1 = x_0 - C_2\end{gathered}$$
-<p>The simulation reproduces all three to within \(10^{-11}\) m.</p>
+<p>Use these solutions to check the simulation with the drive off and linear drag only.</p>
 <h3>Envelope, energy decay and Q</h3>
 <p>The underdamped solution can be written \(x = A\,e^{-\gamma t}\cos(\omega_\text{d}t + \varphi)\) with</p>
 $$A = \sqrt{x_0^2 + \Big(\frac{v_0 + \gamma x_0}{\omega_\text{d}}\Big)^2}$$
-<p>The dashed envelope in the simulation is \(\pm A e^{-\gamma t}\), restarted from the current state whenever you change the fluid. The amplitude falls by a factor e in time \(1/\gamma = 2m/b\) (the time used in section 5), and the energy, which goes as amplitude squared, in time \(1/(2\gamma)\). Successive peaks have the ratio \(e^{2\pi\gamma/\omega_\text{d}}\). The quality factor</p>
+<p>The dashed envelope in the simulation is \(\pm A e^{-\gamma t}\), restarted from the current state whenever you change the fluid. The amplitude falls by a factor e in time \(1/\gamma = 2m/b\) (the time used in section 5). For free motion with linear damping, \(dE/dt=-b v^2\). At a turning point the instantaneous loss rate vanishes. Energy at successive turning points follows an exponential with time constant \(1/(2\gamma)\). Successive peaks have the ratio \(e^{2\pi\gamma/\omega_\text{d}}\). The quality factor</p>
 $$Q = \frac{\omega_0}{2\gamma}$$
 <p>is, for light damping, \(2\pi\) times the stored energy divided by the energy lost per cycle.</p>
 <h3>Why critical damping is fastest</h3>
@@ -243,7 +243,7 @@ $$\begin{gathered}q\,A^4 + (\omega_0^2 - \omega^2)^2 A^2 - \Big(\frac{F_0}{m}\Bi
 <ul>
 <li>The state \((x, v, W_\text{fluid}, W_\text{drive})\) is advanced with the classical fourth-order Runge-Kutta method. The step is at most 1 ms, at most 1/400 of the shorter of the natural and drive periods, and, for strong drag, at most \(0.3\,m/b\) (or the quadratic equivalent), which keeps the method stable when the drag is stiff.</li>
 <li>Stepping backward restores the last stored state (stored at least every 0.01 s) and recomputes forward, so stepping back and forth lands on the same values.</li>
-<li>Checks against the exact results above: free motion within \(10^{-11}\) m, energy bookkeeping within \(10^{-9}\) J, driven amplitudes within four digits.</li>
+<li>For a 10 s undamped test from rest at 0.20 m with a 1 kg mass and a 10 N/m spring, the position error stayed below \(10^{-11}\) m and the energy error below \(10^{-9}\) J. Higher frequencies can increase both errors at the same step size.</li>
 </ul>
 
 <h2 id="refs">Further reading</h2>
