@@ -1,8 +1,12 @@
 # Physics Demos handoff
 
-## Where to resume
+## Simulation audit
 
-The latest simulation change on main was [#12](https://github.com/dgoldberg0/physics-demos/pull/12), which added angular velocity and angular acceleration indicators to [rolling cylinders on a spring](rolling-cylinders-spring.html). The [demo index](index.html) lists six simulations and a companion explanation for the mass on a spring.
+Branch `fix/simulation-audit` follows #12 and #13. The rolling cylinders demo evaluates exact intervals of rolling and slipping, integrates frictional heat, and supports seeking past 900 s. The gravity probe follows the allowed separation range. The Brewster shortcut disables for equal indices. The traveling wave explains a wavelength longer than the plot. The oscillator pauses on nonfinite states and its companion page qualifies energy decay and precision.
+
+Checked 229,824 coefficient-model states through 901 s, including backward seeks, with maximum energy residual below 3e-13 J and no decrease in accumulated heat. Reviewed all six changed pages in Chromium at 375 and 1280 px with locally served Three.js and KaTeX and fallback fonts. Verified probe clamping at contact, equal indices, the wavelength hint and forced integration failure with restart. Physical devices and live CDN loading remain unchecked.
+
+Review before merging. After publication, check the live pages on a phone and verify 3D loading.
 
 ## Shared instructions pilot
 
