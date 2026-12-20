@@ -405,8 +405,8 @@ function drawAll(){buildStatic();drawGraph();drawText()}
 /* ---------- controls: slider, arrow buttons and typed box ---------- */
 const SPEC={
  cT:{name:'Angle of incidence θi',html:'Angle of incidence <var>θ</var><sub>i</sub>',unit:'degrees',min:0,max:89.9,step:.1,fmt:v=>v.toFixed(1),get:()=>S.th,set:v=>S.th=clamp(v,0,89.9)},
- cN1:{name:'Index of refraction n1 (top medium)',html:'Index <var>n</var><sub>1</sub> (top, incident side)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n1,set:v=>S.n1=clamp(v,1,3),chips:1},
- cN2:{name:'Index of refraction n2 (bottom medium)',html:'Index <var>n</var><sub>2</sub> (bottom)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n2,set:v=>S.n2=clamp(v,1,3),chips:1}};
+ cN1:{name:'Index of refraction n1 (top medium)',html:'Index <var>n</var><sub>1</sub> (top, incident side)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n1,set:v=>S.n1=Math.round(clamp(v,1,3)*100)/100,chips:1},
+ cN2:{name:'Index of refraction n2 (bottom medium)',html:'Index <var>n</var><sub>2</sub> (bottom)',unit:'no unit',min:1,max:3,step:.01,fmt:v=>v.toFixed(2),get:()=>S.n2,set:v=>S.n2=Math.round(clamp(v,1,3)*100)/100,chips:1}};
 const MATS=[['Air',1.00],['Water',1.33],['Glass',1.50],['Diamond',2.42]];
 const syncs=[];
 Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
@@ -421,8 +421,8 @@ Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
   [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
   box.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>set(+b.dataset.v));
   syncs.push(()=>{r.value=c.get();num.value=c.fmt(c.get())})});
-function refresh(){syncs.forEach(g=>g());geom();drawAll()}
-$('brew').onclick=()=>{S.th=thB();refresh()};
+function refresh(){$('brew').disabled=S.n1===S.n2;syncs.forEach(g=>g());geom();drawAll()}
+$('brew').onclick=()=>{if(S.n1===S.n2)return;S.th=thB();refresh()};
 $('reset').onclick=()=>{S={...DEF};$('pol').value='both';refresh();setView('iso')};
 ['pol','cSum','cCurve','cPlane','cAng'].forEach(i=>$(i).onchange=()=>{$('legSum').hidden=!$('cSum').checked;$('legPlane').hidden=!$('cPlane').checked;drawAll()});
 $('gMode').onchange=drawGraph;

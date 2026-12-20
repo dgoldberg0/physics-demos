@@ -33,6 +33,7 @@ svg text{fill:var(--mut);font:14px system-ui,sans-serif}
 <div class="row"><button id="play" style="min-width:6em">Play</button>
 <div style="flex:1;min-width:200px"><input id="t" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Time"></div>
 <label>Playback <select id="dur"><option value="20">slow</option><option value="10" selected>normal</option><option value="5">fast</option></select></label></div>
+<p class="mut">Choose a separation between contact and release. Both velocity arrows share a scale that shrinks at high speeds.</p>
 <div class="row"><button id="jStart">Release</button><button id="jD"></button><button id="jHit">Collision</button></div>
 
 <style>
@@ -65,13 +66,13 @@ svg text{fill:var(--mut);font:14px system-ui,sans-serif}
 const G=6.67e-11,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const DEF={m1:50,m2:100,r1:.2,r2:.2,d0:40,d:20};
 const SL={m1:['Mass m₁','kg',10,500,5,1],r1:['Radius r₁','m',.05,3,.05,2],m2:['Mass m₂','kg',10,500,5,1],r2:['Radius r₂','m',.05,3,.05,2],
- d0:['Initial center separation','m',10,80,1,1],d:['Find speeds at separation','m',1,80,.5,1]};
+ d0:['Initial center separation','m',10,80,1,1],d:['Find speeds at separation','m',.1,80,.5,1]};
 let P={...DEF},f=0,playing=false,last=0;
 const sup={'-':'⁻',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
 function sig(v){if(Math.abs(v)<1e-30)return '0';const e=Math.floor(Math.log10(Math.abs(v)));
   if(e>=-2&&e<4)return v.toPrecision(3);const [m,x]=v.toExponential(2).split('e');return m+'×10'+[...String(+x)].map(c=>sup[c]).join('')}
 /* physics */
-const M=()=>P.m1+P.m2, contact=()=>P.r1+P.r2;
+const M=()=>P.m1+P.m2, contact=()=>+(P.r1+P.r2).toFixed(3);
 const vrel=d=>Math.sqrt(Math.max(0,2*G*M()*(1/d-1/P.d0)));
 /* exact radial fall: time to go from rest at d0 to separation d */
 const tAt=d=>{const x=Math.min(1,d/P.d0);return Math.sqrt(P.d0**3/(2*G*M()))*(Math.acos(Math.sqrt(x))+Math.sqrt(x*(1-x)))};
@@ -130,10 +131,10 @@ function draw(){
 }
 function answers(){
   const d=probe(),u=vrel(d),x=P.m2/M()*(P.d0-contact());
-  $('jD').textContent='Separation '+d.toFixed(1)+' m';
+  $('jD').textContent='Separation '+sig(d)+' m';
   $('ans').innerHTML=`<p><b>(a)</b> Take both spheres as the system. Gravity between them is internal (equal and opposite, Newton's third law) and there is no external force, so total momentum stays constant. It starts at zero, so m₁v₁ = m₂v₂ in magnitude.</p>
   <p><b>(b)</b> Energy: −Gm₁m₂/d₀ = −Gm₁m₂/d + ½m₁v₁² + ½m₂v₂². With momentum this gives v_rel = √[2G(m₁+m₂)(1/d − 1/d₀)].</p>
-  <p>At d = ${d.toFixed(1)} m: (i) v₁ = <b>${sig(u*P.m2/M())} m/s</b>, v₂ = <b>${sig(u*P.m1/M())} m/s</b>. (ii) v_rel = <b>${sig(u)} m/s</b>.</p>
+  <p>At d = ${sig(d)} m: (i) v₁ = <b>${sig(u*P.m2/M())} m/s</b>, v₂ = <b>${sig(u*P.m1/M())} m/s</b>. (ii) v_rel = <b>${sig(u)} m/s</b>.</p>
   <p><b>(c)</b> The center of mass stays put, so m₁Δx₁ = m₂Δx₂. At contact Δx₁ + Δx₂ = d₀ − (r₁+r₂). So Δx₁ = m₂(d₀ − r₁ − r₂)/(m₁+m₂) = <b>${sig(x)} m</b>.</p>
   <p class="mut">Extra: the collision happens ${sig(tHit()/86400)} days after release. Acceleration is not constant, so constant-acceleration kinematics does not apply.</p>`;
 }
@@ -148,14 +149,19 @@ const inputs={};
 function setVal(k,v){
   const [,,min,max]=SL[k];
   if(Number.isFinite(v)){P[k]=Math.round(Math.min(max,Math.max(min,v))*1000)/1000;
-    if(P.d>P.d0)P.d=P.d0;stop();if(k!=='d')f=0}
+    P.d=probe();if(k==='d'&&P.d>contact()&&P.d<P.d0){P.d=+P.d.toPrecision(3);P.d=probe()}stop();if(k!=='d')f=0}
   Object.values(inputs).forEach(g=>g());answers();draw()}
 document.querySelectorAll('[data-k]').forEach(div=>{const k=div.dataset.k,[name,unit,min,max,step,dp]=SL[k];
   div.innerHTML=`<label for="${k}n"><span>${name}</span><span class="mut">${unit}</span></label>
   <div class="step"><button type="button" aria-label="Decrease ${name}">◀</button><input type="number" id="${k}n" min="${min}" max="${max}" step="any" inputmode="decimal" title="${min} to ${max} ${unit}"><button type="button" aria-label="Increase ${name}">▶</button></div>
   <input type="range" id="${k}" min="${min}" max="${max}" step="${step}" aria-label="${name} slider">`;
   const i=div.querySelector('input[type=range]'),n=div.querySelector('input[type=number]'),[dn,up]=div.querySelectorAll('button');
-  inputs[k]=()=>{i.value=P[k];const v=P[k];n.value=Math.abs(v-+v.toFixed(dp))<1e-9?v.toFixed(dp):String(v)};
+  inputs[k]=()=>{
+    if(k==='d'){
+      i.min=n.min=contact();i.max=n.max=P.d0;i.step='any';
+      n.title=contact()+' to '+P.d0+' m'
+    }
+    i.value=P[k];const v=P[k];n.value=Math.abs(v-+v.toFixed(dp))<1e-9?v.toFixed(dp):String(v)};
   i.oninput=()=>setVal(k,+i.value);
   n.onchange=()=>setVal(k,n.value===''?NaN:+n.value);
   n.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setVal(k,P[k]+(e.key==='ArrowUp'?step:-step))}};

@@ -146,8 +146,8 @@ ol.parts{margin:4px 0 0;padding-left:1.6em}
 <div id="ans" hidden></div></div>
 
 <div class="card mut" style="font-size:.9rem;margin-top:14px"><h2 style="color:var(--ink)">Model and limits</h2>
-<p>The cylinders are rigid and uniform, the rod and spring are massless, and the spring obeys Hooke's law with equilibrium where it is unstretched. The table is level and rigid, there is no rolling resistance or air drag, so the motion never dies out. In the rolling case static friction is assumed to be large enough at every instant to prevent slipping; the math section gives the smallest coefficient that works. The ring lets the rod turn freely inside it, so the spring pulls straight along the line of motion through the axis and exerts no torque.</p>
-<p>The position <var>x</var> is measured along the direction the cylinders were pulled (to the left in the picture), starting from equilibrium. A negative starting position means they were pushed toward the post instead. Normal force and friction act along each cylinder's line of contact with the table; each cylinder carries half of the total, so each of those arrows shows half. Arrow lengths use one scale for all forces and a separate scale for velocities (given in the legend). Spring coils are drawn for looks: real coil spacing and the solid length of the spring are not modeled.</p>
+<p>The cylinders are rigid and uniform, the rod and spring are massless, and the spring obeys Hooke's law. On the level table the unstretched spring marks equilibrium. A tilt shifts equilibrium to <var>Mg</var> sin θ / <var>k</var>. Only slipping with kinetic friction dissipates energy. Rolling resistance and air drag are neglected. In the rolling case static friction is assumed to be large enough at every instant to prevent slipping; the math section gives the smallest coefficient that works. The ring lets the rod turn freely inside it, so the spring pulls straight along the line of motion through the axis and exerts no torque.</p>
+<p>The position <var>x</var> is measured along the direction the cylinders were pulled (to the left in the picture), starting where the spring is unstretched. A negative starting position means they were pushed toward the post instead. Normal force and friction act along each cylinder's line of contact with the table; each cylinder carries half of the total, so each of those arrows shows half. Arrow lengths use one scale for all forces and a separate scale for velocities (given in the legend). Spring coils are drawn for looks: real coil spacing and the solid length of the spring are not modeled.</p>
 <p style="margin:0">g = 9.81 m/s².</p></div>
 
 <script type="module">
@@ -171,29 +171,62 @@ function makeModel(p,mode){
   const wr=Math.sqrt(2*p.k/(3*p.M)),ws=Math.sqrt(p.k/p.M);
   /* gravitational energy measured from the lowest point the center of mass can reach */
   const xb=2*xe-p.x0,xlow=sn>=0?Math.max(p.x0,xb):Math.min(p.x0,xb),Ug=x=>p.M*G*sn*(xlow-x),E0=.5*p.k*p.x0*p.x0+Ug(p.x0);
-  function pack(t,x,v,W,phi,f,slip){const a=(-p.k*x+p.M*G*sn+f)/p.M,Kt=.5*p.M*v*v,Kr=.5*I*W*W,U=.5*p.k*x*x,Ugr=Ug(x),E=Kt+Kr+U+Ugr;
-    return{t,x,v,a,W,al:-f*p.R/I,phi,f,slip,N,xe,Fs:-p.k*x,Fg:p.M*G*sn,Fnet:p.M*a,Kt,Kr,U,Ug:Ugr,E,E0,Q:Math.max(0,E0-E),vtop:v+p.R*W,vcon:v-p.R*W}}
+  function pack(t,x,v,W,phi,f,slip,Q=0){const a=(-p.k*x+p.M*G*sn+f)/p.M,Kt=.5*p.M*v*v,Kr=.5*I*W*W,U=.5*p.k*x*x,Ugr=Ug(x),E=Kt+Kr+U+Ugr;
+    return{t,x,v,a,W,al:-f*p.R/I,phi,f,slip,N,xe,Fs:-p.k*x,Fg:p.M*G*sn,Fnet:p.M*a,Kt,Kr,U,Ug:Ugr,E,E0,Q,vtop:v+p.R*W,vcon:v-p.R*W}}
   if(mode!=='mu'){const roll=mode==='roll',w=roll?wr:ws,A=p.x0-xe;
     return{xe,E0,T:2*PI/w,at(t){const x=xe+A*Math.cos(w*t),v=-A*w*Math.sin(w*t);
       return pack(t,x,v,roll?v/p.R:0,roll?(x-p.x0)/p.R:0,roll?p.k*(x-xe)/3:0,false)}}}
-  const mus=p.mus,muk=Math.min(p.muk,p.mus),DT=1e-4,SUB=20,H=DT*SUB,TMAX=900;
-  let x=p.x0,v=0,W=0,phi=0,f=0,slip=false;
-  const fReq=()=>p.k*(x-xe)/3;
-  function decide(){const fr=fReq();if(Math.abs(fr)<=mus*N+1e-12){slip=false;f=fr;W=v/p.R}else{slip=true;f=muk*N*Math.sign(fr)}}
-  function step(){
-    if(!slip){/* rolling: exact SHM step about xe */
-      const A=x-xe,c=Math.cos(wr*DT),s=Math.sin(wr*DT),xn=xe+A*c+v/wr*s;v=-A*wr*s+v*c;phi+=(xn-x)/p.R;x=xn;W=v/p.R;
-      const fr=fReq();if(Math.abs(fr)>mus*N){slip=true;f=muk*N*Math.sign(fr)}else f=fr}
-    else{/* slipping: constant friction, so SHM about a shifted center and steady angular acceleration */
-      const xs=xe+f/p.k,A=x-xs,c=Math.cos(ws*DT),s=Math.sin(ws*DT),al=-f*p.R/I,u0=v-p.R*W;
-      x=xs+A*c+v/ws*s;v=-A*ws*s+v*c;phi+=W*DT+.5*al*DT*DT;W+=al*DT;
-      const u1=v-p.R*W;if(u1===0||Math.sign(u1)!==Math.sign(u0))decide()}}
-  decide();
-  const S=[[x,v,W,phi,f,slip]];
-  function extend(n){while(S.length<=n&&S.length*H<TMAX){for(let i=0;i<SUB;i++)step();S.push([x,v,W,phi,f,slip])}}
-  return{xe,E0,T:2*PI/wr,at(t){const u=Math.max(0,t)/H,i=Math.floor(u);extend(i+1);
-    if(i+1>=S.length){const a=S[S.length-1];return pack(t,...a)}
-    const a=S[i],b=S[i+1],r=u-i,L=(j)=>a[j]+(b[j]-a[j])*r;return pack(t,L(0),L(1),L(2),L(3),a[4],a[5])}}}
+  // Cache exact arcs between changes in contact, so seeking never interpolates energy.
+  const limit=3*p.mus*N/p.k, kinetic=Math.min(p.muk,p.mus)*N, eps=1e-12;
+  if(!kinetic && Math.abs(p.x0-xe)>limit){
+    const free=makeModel(p,'slide');
+    return {...free,at(t){const r=free.at(t);r.slip=true;return r}}
+  }
+  function arc(start,exit=false){
+    const {t,x,v,phi,Q}=start,u=x-xe,A=Math.hypot(u,v/wr);
+    const slip=exit || Math.abs(u)>limit+eps ||
+      (Math.abs(u)>=limit-eps && u*v>0 && A>limit+eps);
+    const f=slip?Math.sign(u)*kinetic:0,w=slip?ws:wr,center=xe+f/p.k;
+    const al=-f*p.R/I;
+    function state(time){
+      const dt=time-t,c=Math.cos(w*dt),s=Math.sin(w*dt);
+      const X=center+(x-center)*c+v*s/w,V=v*c-(x-center)*w*s;
+      const angle=slip?dt*(v/p.R+al*dt/2):(X-x)/p.R;
+      const heat=slip?Math.max(0,-f*(X-x-p.R*angle)):0;
+      return pack(time,X,V,slip?v/p.R+al*dt:V/p.R,phi+angle,
+        slip?f:p.k*(X-xe)/3,slip,Q+heat)
+    }
+    let duration=Infinity;
+    if(slip){
+      // Relative velocity starts opposite f and returns to its sign within one cycle.
+      // Use cos(z)-1 = -2 sin²(z/2) near release.
+      let lo=0,hi=2*PI/ws;
+      for(let i=0;i<55;i++){
+        const dt=(lo+hi)/2,z=ws*dt;
+        const rel=-(x-center)*ws*Math.sin(z)-2*v*Math.sin(z/2)**2-p.R*al*dt;
+        if(f*rel<0)lo=dt;else hi=dt
+      }
+      duration=hi
+    }else if(A>limit+eps){
+      // x - xe = A cos(wr dt - phase). Find the next outward threshold crossing.
+      const phase=Math.atan2(v/wr,u),a=Math.acos(limit/A);
+      const next=z=>(z+2*PI)%(2*PI);
+      duration=Math.min(next(phase-a),next(phase+PI-a))/wr
+    }
+    return {state,end:t+duration,slip}
+  }
+  const arcs=[arc({t:0,x:p.x0,v:0,phi:0,Q:0})];
+  return {xe,E0,T:Number.isFinite(arcs[0].end)?null:2*PI/wr,at(t){
+    let last=arcs[arcs.length-1];
+    while(t>=last.end){
+      last=arc(last.state(last.end),!last.slip);
+      arcs.push(last)
+    }
+    let lo=0,hi=arcs.length-1;
+    while(lo<hi){const mid=(lo+hi)>>1;if(t>=arcs[mid].end)lo=mid+1;else hi=mid}
+    return arcs[lo].state(t)
+  }}
+}
 /*PHYS-END*/
 window.__phys={makeModel};
 
@@ -428,7 +461,7 @@ function drawEnergy(s){const svg=$('energy'),W=Math.max(260,svg.clientWidth||400
     el(svg,'rect',{x:l,y:y+5,width:bw,height:22,rx:4,style:'fill:var(--grid)'});
     el(svg,'rect',{x:l,y:y+5,width:Math.max(0,Math.min(1,v/E)*bw),height:22,rx:4,style:`fill:var(${c})`});
     el(svg,'text',{x:W-4,y:y+21,'text-anchor':'end',style:'fill:var(--ink)'},sig(v)+' J')});
-  $('eNote').innerHTML='Bars are fractions of the starting energy'+(tilt?'. Gravitational <var>U</var> is measured from the lowest point the center of mass reaches.':', ½<var>k</var><var>x</var><sub>0</sub><sup>2</sup>.')}
+  $('eNote').innerHTML='Bars are fractions of the starting energy'+(tilt?'. Gravitational <var>U</var> is measured from the lowest point allowed by the initial energy.':', ½<var>k</var><var>x</var><sub>0</sub><sup>2</sup>.')}
 
 /* ---------- values ---------- */
 function drawStats(s){$('tnow').innerHTML='<var>t</var> = '+t.toFixed(2)+' s';const m=MODE(),u=(v,un)=>sig(v)+' '+un,turn=m!=='slide';

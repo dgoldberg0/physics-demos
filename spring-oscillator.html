@@ -131,6 +131,7 @@ body.maxOn{overflow:hidden}
 <div class="mut note">Positive <var>x</var> is <span id="upDir">up</span>, measured from equilibrium. Drag the block to set where it starts. With "Flick to push" on, it leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step back and forward.</span></div>
 </div>
 
+<p role="alert" id="numError" hidden>Motion paused at the last recorded state. The calculation exceeded its numerical range. Adjust the settings and select Restart.</p>
 <div class="row gC"><button id="play" style="min-width:6em">Play</button>
 <button id="back" aria-label="Step back">◀</button><button id="fwd" aria-label="Step forward">▶</button>
 <button id="t0">Restart</button><span id="read"></span>
@@ -201,7 +202,7 @@ body.maxOn{overflow:hidden}
 <div class="calcOnly" style="margin-top:10px"><h2 style="color:var(--ink)">Details for linear drag</h2>
 <ul class="notes" style="margin:0;padding-left:1.2em">
 <li>Divide by <var>m</var>: <span class=nw><var>x</var>″ + 2<var>γx</var>′ + <var>ω</var><sub>0</sub>²<var>x</var> = (<var>F</var><sub>0</sub>/<var>m</var>) cos <var>ωt</var></span>, with natural angular frequency <var>ω</var><sub>0</sub> = √<span class=rt><var>k</var>/<var>m</var></span>, damping rate <var>γ</var> = <var>b</var>/(2<var>m</var>) and damping ratio <var>ζ</var> = <var>γ</var>/<var>ω</var><sub>0</sub> = <var>b</var>/(2√<span class=rt><var>mk</var></span>). Some books write <var>β</var> for <var>γ</var>, or use <var>τ</var> = <var>m</var>/<var>b</var>.</li>
-<li>Underdamped (<var>ζ</var> &lt; 1): <var>x</var> = <var>A</var>e<sup>−<var>γt</var></sup> cos(<var>ω</var><sub>d</sub><var>t</var> + <var>φ</var>) with <var>ω</var><sub>d</sub> = √<span class=rt><var>ω</var><sub>0</sub>² − <var>γ</var>²</span>. The amplitude falls by a factor of e in a time 1/<var>γ</var>, and the energy in a time 1/(2<var>γ</var>).</li>
+<li>Underdamped (<var>ζ</var> &lt; 1): <var>x</var> = <var>A</var>e<sup>−<var>γt</var></sup> cos(<var>ω</var><sub>d</sub><var>t</var> + <var>φ</var>) with <var>ω</var><sub>d</sub> = √<span class=rt><var>ω</var><sub>0</sub>² − <var>γ</var>²</span>. The amplitude falls by a factor of e in a time 1/<var>γ</var>, and the energy at successive turning points in a time 1/(2<var>γ</var>).</li>
 <li>Critically damped (<var>ζ</var> = 1): <var>x</var> = (<var>C</var><sub>1</sub> + <var>C</var><sub>2</sub><var>t</var>)e<sup>−<var>γt</var></sup>. This returns to equilibrium fastest without oscillating; it crosses equilibrium at most once.</li>
 <li>Overdamped (<var>ζ</var> &gt; 1): <var>x</var> = <var>C</var><sub>1</sub>e<sup>−(<var>γ</var>−<var>β</var>)<var>t</var></sup> + <var>C</var><sub>2</sub>e<sup>−(<var>γ</var>+<var>β</var>)<var>t</var></sup> with <var>β</var> = √<span class=rt><var>γ</var>² − <var>ω</var><sub>0</sub>²</span>.</li>
 <li>Driven: after the start-up (transient) dies away, <var>x</var> = <var>A</var> cos(<var>ωt</var> − <var>δ</var>) with <span class=nw><var>A</var> = (<var>F</var><sub>0</sub>/<var>m</var>)/√<span class=rt>(<var>ω</var><sub>0</sub>² − <var>ω</var>²)² + (2<var>γω</var>)²</span></span> and tan <var>δ</var> = 2<var>γω</var>/(<var>ω</var><sub>0</sub>² − <var>ω</var>²). The amplitude peaks at <var>ω</var><sub>r</sub> = √<span class=rt><var>ω</var><sub>0</sub>² − 2<var>γ</var>²</span> when <var>ζ</var> &lt; 1/√2; the quality factor is <var>Q</var> = <var>ω</var><sub>0</sub>/(2<var>γ</var>).</li>
@@ -253,11 +254,11 @@ function steady(w,F0,drag,coef){const w0s=S.k/S.m,f=F0/S.m,D=w0s-w*w;
 
 function sample(){const{t,x,v,Wf,Wd}=sim,f=force(t,x,v),K=.5*S.m*v*v,U=.5*S.k*x*x;
   return{t,x,v,a:(f.fs+f.fd+f.fdr)/S.m,K,U,E:K+U,Wf,Wd}}
-function restart(){viewT0=null;sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
+function restart(){$('numError').hidden=true;viewT0=null;sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
   recDt=Math.min(.01,TAU/Math.max(w0(),S.w)/40);nextRec=recDt;sceneR=niceUp(Math.max(XLIM,Math.abs(S.x0))*1.15)}
 function advance(dt){let y=[sim.x,sim.v,sim.Wf,sim.Wd],t=sim.t;const end=t+dt;
   while(t<end-1e-12){const h=Math.min(stepSize(y[1]),end-t);y=rk4(t,y,h);t+=h;
-    if(!Number.isFinite(y[0])){y=[0,0,y[2],y[3]]}
+    if(!y.every(Number.isFinite)){stop();$('numError').hidden=false;return}
     if(t>=nextRec-1e-12){sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};hist.push(sample());nextRec+=recDt;if(nextRec<t)nextRec=t+recDt}}
   sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};
   if(hist.length>300000||hist[0].t<t-600){const p0=Math.max(t-600,hist[hist.length-250000]?hist[hist.length-250000].t:-1);let i=0;while(i<hist.length&&hist[i].t<p0)i++;hist=hist.slice(i)}
