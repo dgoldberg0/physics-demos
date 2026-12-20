@@ -421,8 +421,8 @@ Object.entries(SPEC).forEach(([id,c])=>{const box=$(id);
   [dn,up].forEach(b=>b.onclick=()=>{const d=+b.dataset.d;set((Math.round(c.get()/c.step+1e-6*d)+d)*c.step)});
   box.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>set(+b.dataset.v));
   syncs.push(()=>{r.value=c.get();num.value=c.fmt(c.get())})});
-function refresh(){syncs.forEach(g=>g());geom();drawAll()}
-$('brew').onclick=()=>{S.th=thB();refresh()};
+function refresh(){$('brew').disabled=S.n1===S.n2;syncs.forEach(g=>g());geom();drawAll()}
+$('brew').onclick=()=>{if(S.n1===S.n2)return;S.th=thB();refresh()};
 $('reset').onclick=()=>{S={...DEF};$('pol').value='both';refresh();setView('iso')};
 ['pol','cSum','cCurve','cPlane','cAng'].forEach(i=>$(i).onchange=()=>{$('legSum').hidden=!$('cSum').checked;$('legPlane').hidden=!$('cPlane').checked;drawAll()});
 $('gMode').onchange=drawGraph;
