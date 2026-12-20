@@ -131,10 +131,10 @@ function draw(){
 }
 function answers(){
   const d=probe(),u=vrel(d),x=P.m2/M()*(P.d0-contact());
-  $('jD').textContent='Separation '+Number(d.toFixed(3))+' m';
+  $('jD').textContent='Separation '+sig(d)+' m';
   $('ans').innerHTML=`<p><b>(a)</b> Take both spheres as the system. Gravity between them is internal (equal and opposite, Newton's third law) and there is no external force, so total momentum stays constant. It starts at zero, so m₁v₁ = m₂v₂ in magnitude.</p>
   <p><b>(b)</b> Energy: −Gm₁m₂/d₀ = −Gm₁m₂/d + ½m₁v₁² + ½m₂v₂². With momentum this gives v_rel = √[2G(m₁+m₂)(1/d − 1/d₀)].</p>
-  <p>At d = ${+d.toFixed(3)} m: (i) v₁ = <b>${sig(u*P.m2/M())} m/s</b>, v₂ = <b>${sig(u*P.m1/M())} m/s</b>. (ii) v_rel = <b>${sig(u)} m/s</b>.</p>
+  <p>At d = ${sig(d)} m: (i) v₁ = <b>${sig(u*P.m2/M())} m/s</b>, v₂ = <b>${sig(u*P.m1/M())} m/s</b>. (ii) v_rel = <b>${sig(u)} m/s</b>.</p>
   <p><b>(c)</b> The center of mass stays put, so m₁Δx₁ = m₂Δx₂. At contact Δx₁ + Δx₂ = d₀ − (r₁+r₂). So Δx₁ = m₂(d₀ − r₁ − r₂)/(m₁+m₂) = <b>${sig(x)} m</b>.</p>
   <p class="mut">Extra: the collision happens ${sig(tHit()/86400)} days after release. Acceleration is not constant, so constant-acceleration kinematics does not apply.</p>`;
 }
@@ -149,7 +149,7 @@ const inputs={};
 function setVal(k,v){
   const [,,min,max]=SL[k];
   if(Number.isFinite(v)){P[k]=Math.round(Math.min(max,Math.max(min,v))*1000)/1000;
-    P.d=probe();stop();if(k!=='d')f=0}
+    P.d=probe();if(k==='d'&&P.d>contact()&&P.d<P.d0){P.d=+P.d.toPrecision(3);P.d=probe()}stop();if(k!=='d')f=0}
   Object.values(inputs).forEach(g=>g());answers();draw()}
 document.querySelectorAll('[data-k]').forEach(div=>{const k=div.dataset.k,[name,unit,min,max,step,dp]=SL[k];
   div.innerHTML=`<label for="${k}n"><span>${name}</span><span class="mut">${unit}</span></label>

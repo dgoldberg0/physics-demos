@@ -1,12 +1,12 @@
 # Physics Demos handoff
 
-## Simulation audit
+## Simulation audit (PR 14)
 
-Branch `fix/simulation-audit` follows #12 and #13. The rolling cylinders demo evaluates exact intervals of rolling and slipping, integrates frictional heat, and supports seeking past 900 s. The gravity probe follows the allowed separation range. The Brewster shortcut disables for equal indices. The traveling wave explains a wavelength longer than the plot. The oscillator pauses on nonfinite states and its companion page qualifies energy decay and precision.
+PR 14 is merged to main. The rolling cylinders demo evaluates exact intervals of rolling and slipping, integrates frictional heat as kinetic friction times slip distance, and runs past 900 s. The gravity separation stays between contact and release and is rounded to three significant figures. Brewster indices are rounded to 0.01, so the equal-index check works however the value was entered. The traveling wave notes when a wavelength exceeds the 4 m window. The oscillator pauses with a message on a nonfinite state, and the explanation page states the conditions behind its accuracy figures.
 
-Checked 229,824 coefficient-model states through 901 s, including backward seeks, with maximum energy residual below 3e-13 J and no decrease in accumulated heat. Reviewed all six changed pages in Chromium at 375 and 1280 px with locally served Three.js and KaTeX and fallback fonts. Verified probe clamping at contact, equal indices, the wavelength hint and forced integration failure with restart. Physical devices and live CDN loading remain unchecked.
+Checked: an independent event-driven RK4 integrator agreed with the rolling model to better than 1e-9 m and 2e-10 J in 368 parameter sets, with no heat decrease and no friction along the slip. Explanation-page accuracy figures were re-measured. Chromium at 360, 768 and 1280 px showed no horizontal overflow on any page. Physical phones and tablets, screen readers and live CDN loading remain unchecked.
 
-Review before merging. After publication, check the live pages on a phone and verify 3D loading.
+Open follow-ups: check the live pages on a phone and verify 3D loading; name the front view for angular directions in the rolling "Values now" card; keep the wavelength bracket visible for 2 m < λ ≤ 4 m; give the drive frequency behind the honey harmonic-balance figure and qualify "within 0.1 %" (water reaches about 0.4 %); explain the disabled Brewster button to screen readers; optional symmetry prediction question on wave pulses; offline fallback when CDN scripts fail.
 
 ## Shared instructions pilot
 
