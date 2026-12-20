@@ -131,6 +131,7 @@ body.maxOn{overflow:hidden}
 <div class="mut note">Positive <var>x</var> is <span id="upDir">up</span>, measured from equilibrium. Drag the block to set where it starts. With "Flick to push" on, it leaves your finger with the speed it had as you let go; hold still before letting go to release it from rest.<span class="keys"> Keys: space plays and pauses; left and right arrows step back and forward.</span></div>
 </div>
 
+<p role="alert" id="numError" hidden>Motion paused at the last recorded state. The calculation exceeded its numerical range. Adjust the settings and select Restart.</p>
 <div class="row gC"><button id="play" style="min-width:6em">Play</button>
 <button id="back" aria-label="Step back">◀</button><button id="fwd" aria-label="Step forward">▶</button>
 <button id="t0">Restart</button><span id="read"></span>
@@ -253,11 +254,11 @@ function steady(w,F0,drag,coef){const w0s=S.k/S.m,f=F0/S.m,D=w0s-w*w;
 
 function sample(){const{t,x,v,Wf,Wd}=sim,f=force(t,x,v),K=.5*S.m*v*v,U=.5*S.k*x*x;
   return{t,x,v,a:(f.fs+f.fd+f.fdr)/S.m,K,U,E:K+U,Wf,Wd}}
-function restart(){viewT0=null;sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
+function restart(){$('numError').hidden=true;viewT0=null;sim={t:0,x:S.x0,v:S.v0,Wf:0,Wd:0};hist=[sample()];seg={t:0,x:S.x0,v:S.v0};wChange=0;
   recDt=Math.min(.01,TAU/Math.max(w0(),S.w)/40);nextRec=recDt;sceneR=niceUp(Math.max(XLIM,Math.abs(S.x0))*1.15)}
 function advance(dt){let y=[sim.x,sim.v,sim.Wf,sim.Wd],t=sim.t;const end=t+dt;
   while(t<end-1e-12){const h=Math.min(stepSize(y[1]),end-t);y=rk4(t,y,h);t+=h;
-    if(!Number.isFinite(y[0])){y=[0,0,y[2],y[3]]}
+    if(!y.every(Number.isFinite)){stop();$('numError').hidden=false;return}
     if(t>=nextRec-1e-12){sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};hist.push(sample());nextRec+=recDt;if(nextRec<t)nextRec=t+recDt}}
   sim={t,x:y[0],v:y[1],Wf:y[2],Wd:y[3]};
   if(hist.length>300000||hist[0].t<t-600){const p0=Math.max(t-600,hist[hist.length-250000]?hist[hist.length-250000].t:-1);let i=0;while(i<hist.length&&hist[i].t<p0)i++;hist=hist.slice(i)}
