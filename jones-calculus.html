@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jones Calculus for Polarized Light</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<meta name="claude:search" content="Textbook-style reading on Jones calculus for polarized light: Jones vectors, the polarization ellipse, Jones matrices for polarizers, waveplates, rotators and absorbers, systems of elements, eigenpolarizations, and the coherency matrix and Stokes parameters for unpolarized light. Includes an interactive polarization ellipse, worked examples and exercises with hidden answers.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d22;--mut:#66666f;--line:#dedbd2;--grid:#e9e6de;--w:#d98f00;--acc:#1a8a47;--box:#f4f1e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--acc:#52c77e;--box:#23232b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141418;--card:#1c1c22;--ink:#eeeef2;--mut:#a2a2ad;--line:#34343d;--grid:#2a2a32;--w:#f2ac1e;--acc:#52c77e;--box:#23232b;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "STIX Two Text","Times New Roman",serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px 18px 48px}
+h1{font-size:1.9rem;line-height:1.15;margin:.4em 0 .2em}
+h2{font-size:1.3rem;margin:1.8em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:.15em}
+h3{font-size:1.08rem;margin:1.3em 0 .3em}
+p{margin:0 0 .8em}
+a{color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font:15px system-ui,sans-serif}
+button{font:15px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.sub{color:var(--mut);font-style:italic;margin:0 0 1em}
+nav.toc{font:15px/1.5 system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+nav.toc ol{margin:.3em 0 0;padding-left:1.4em}
+var{font-style:italic;padding-right:.04em}
+sub,sup{line-height:0}
+.eq{position:relative;text-align:center;margin:.7em 0;padding:2px 2.8em;line-height:2.4}
+.eq .n{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--mut);line-height:1}
+.op{margin:0 .25em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .1em;font-size:.95em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.mx{display:inline-grid;vertical-align:middle;gap:.1em .9em;padding:.1em .5em;margin:.15em .2em;position:relative;text-align:center;line-height:1.3}
+.mx::before,.mx::after{content:"";position:absolute;top:0;bottom:0;width:.35em;border:1.5px solid currentColor}
+.mx::before{left:0;border-right:0}.mx::after{right:0;border-left:0}
+.c1{grid-template-columns:auto}.c2{grid-template-columns:auto auto}
+.box{background:var(--box);border-left:4px solid var(--w);border-radius:6px;padding:10px 14px;margin:1em 0}
+.box>b:first-child{font-family:system-ui,sans-serif;font-size:.85rem;letter-spacing:.02em;display:block;margin-bottom:.2em}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:1em 0;background:var(--card)}
+.ex>b:first-child{font-family:system-ui,sans-serif;font-size:.9rem;display:block;margin-bottom:.2em}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.6em 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{font:600 .8rem system-ui,sans-serif;color:var(--mut)}
+.scroll{overflow-x:auto}
+.nw{white-space:nowrap}.mx>span{white-space:nowrap}
+.jt2 td:last-child{width:9em}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:.5em 0 1em;background:var(--card)}
+summary{cursor:pointer;font:600 .9rem system-ui,sans-serif;color:var(--acc)}
+ol.exer>li{margin-bottom:.4em}
+figure{margin:1.2em 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+figcaption{font-size:.9rem;color:var(--mut);margin-top:6px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center}
+@media (max-width:600px){.fig{grid-template-columns:minmax(0,1fr)}body{font-size:17px}.eq{padding:2px 2.4em 2px 0}}
+#ell{width:100%;max-width:300px;display:block;margin:0 auto}
+#ell line.ax{stroke:var(--mut);stroke-width:1;opacity:.6}
+#ell text{fill:var(--mut);font:italic 14px "STIX Two Text",serif}
+.f{font:15px system-ui,sans-serif}
+.f .lab{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.step{display:flex;gap:6px;margin:4px 0}
+.step button{padding:4px 12px}
+.step input{flex:1;min-width:0;font:600 1rem system-ui,sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=range]{width:100%;accent-color:var(--w)}
+#ellOut{font-size:.95rem;margin-top:6px}
+.back{font:15px system-ui,sans-serif}
+</style></head><body><main>
+<div class="top"><a class="back" href="polarization-optics.html">← Back to the polarization simulation</a><button id="theme" type="button"></button></div>
+<h1>Jones calculus for polarized light</h1>
+<p class="sub">A short chapter on describing polarization with vectors and optical elements with matrices.</p>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+<li><a href="#s1">Polarization of a plane wave</a></li>
+<li><a href="#s2">The Jones vector</a></li>
+<li><a href="#s3">Jones matrices of optical elements</a></li>
+<li><a href="#s4">Systems of elements</a></li>
+<li><a href="#s5">Eigenpolarizations</a></li>
+<li><a href="#s6">Beyond Jones: unpolarized light and Stokes parameters</a></li>
+<li><a href="#s7">Sign conventions</a></li>
+<li><a href="#s8">Exercises</a></li>
+</ol></nav>
+
+<h2 id="s1">1. Polarization of a plane wave</h2>
+<p>Consider a monochromatic plane wave of angular frequency <var>ω</var> traveling along the <var>z</var> axis. Light is a transverse wave, so its electric field has no <var>z</var> component: it lies entirely in the <var>x</var>–<var>y</var> plane. Each of the two components oscillates sinusoidally, with its own amplitude and phase:</p>
+<div class="eq"><span><var>E<sub>x</sub></var>(<var>z</var>, <var>t</var>)<span class=op>=</span><var>A<sub>x</sub></var> cos(<var>kz</var> − <var>ωt</var> + <var>φ<sub>x</sub></var>),&emsp;<var>E<sub>y</sub></var>(<var>z</var>, <var>t</var>)<span class=op>=</span><var>A<sub>y</sub></var> cos(<var>kz</var> − <var>ωt</var> + <var>φ<sub>y</sub></var>).</span><span class=n>(1.1)</span></div>
+<p>Watch the field at one point, say <var>z</var> = 0, while looking toward the source (into the oncoming light). The tip of the field vector traces a closed curve once per period. In general that curve is an ellipse, the <i>polarization ellipse</i>. Its shape depends on the ratio <var>A<sub>y</sub></var>/<var>A<sub>x</sub></var> and on the phase difference</p>
+<div class="eq"><span><var>φ</var><span class=op>=</span><var>φ<sub>y</sub></var> − <var>φ<sub>x</sub></var>.</span><span class=n>(1.2)</span></div>
+<p>Three cases have names:</p>
+<ul>
+<li><b>Linear</b> polarization: <var>φ</var> = 0 or π. The two components rise and fall together, and the tip moves back and forth along a line.</li>
+<li><b>Circular</b> polarization: <var>A<sub>x</sub></var> = <var>A<sub>y</sub></var> and <var>φ</var> = ±π/2. One component peaks while the other is zero, and the tip moves around a circle at a steady rate.</li>
+<li><b>Elliptical</b> polarization: everything else.</li>
+</ul>
+<p>The sense of rotation is the <i>handedness</i>. With the wave written as in (1.1), the tip turns counterclockwise (as seen looking toward the source) when 0 &lt; <var>φ</var> &lt; π and clockwise when −π &lt; <var>φ</var> &lt; 0. Following most optics textbooks, we call clockwise rotation <b>right-handed</b> and counterclockwise <b>left-handed</b>. Section 7 discusses why other books may disagree.</p>
+
+<figure>
+<div class="fig">
+<svg id="ell" viewBox="0 0 220 220" role="img" aria-label="Polarization ellipse traced by the field tip"></svg>
+<div>
+<div class="f" id="fAx"></div><div class="f" id="fAy"></div><div class="f" id="fPh"></div>
+<div style="margin-top:8px"><button id="ellReset" type="button">Default values</button></div>
+<div id="ellOut"></div>
+</div></div>
+<figcaption>Figure 1. The polarization ellipse traced by the field tip, seen looking toward the source, for amplitudes <var>A<sub>x</sub></var>, <var>A<sub>y</sub></var> and phase difference <var>φ</var>. The dot moves as time passes; the Jones vector is shown below the controls.</figcaption>
+</figure>
+
+<h2 id="s2">2. The Jones vector</h2>
+<p>Equation (1.1) needs four real numbers. Jones calculus, introduced by R. Clark Jones in 1941, packs them into two complex numbers. Write the field as the real part of a complex wave,</p>
+<div class="eq"><span><b><var>E</var></b>(<var>z</var>, <var>t</var>)<span class=op>=</span>Re<span style="font-size:1.3em">[</span><span class="mx c1"><span><var>E<sub>x</sub></var></span><span><var>E<sub>y</sub></var></span></span> e<sup><var>i</var>(<var>kz</var> − <var>ωt</var>)</sup><span style="font-size:1.3em">]</span>,&emsp;<var>E<sub>x</sub></var><span class=op>=</span><var>A<sub>x</sub></var>e<sup><var>iφ<sub>x</sub></var></sup>,&ensp;<var>E<sub>y</sub></var><span class=op>=</span><var>A<sub>y</sub></var>e<sup><var>iφ<sub>y</sub></var></sup>.</span><span class=n>(2.1)</span></div>
+<p>The column (<var>E<sub>x</sub></var>, <var>E<sub>y</sub></var>) is the <i>Jones vector</i>. Each entry's magnitude is a component's amplitude and its angle in the complex plane is that component's phase. Two simplifications are standard:</p>
+<ul>
+<li><b>Overall phase does not matter.</b> Multiplying both entries by the same e<sup><var>iα</var></sup> only shifts the time origin; the ellipse and handedness are unchanged.</li>
+<li><b>Normalization.</b> The time-averaged intensity is <var>I</var> = ½<var>cε</var><sub>0</sub>(|<var>E<sub>x</sub></var>|² + |<var>E<sub>y</sub></var>|²) in vacuum. When only the state matters we scale the vector so that |<var>E<sub>x</sub></var>|² + |<var>E<sub>y</sub></var>|² = 1, and then |<var>E</var>|² after an element is the fraction of the intensity that remains.</li>
+</ul>
+<table class="jt2"><tr><th>State</th><th>Jones vector</th></tr><tr><td>Horizontal (<var>x</var>)</td><td><span class=nw><span class="mx c1"><span>1</span><span>0</span></span></span></td></tr><tr><td>Vertical (<var>y</var>)</td><td><span class=nw><span class="mx c1"><span>0</span><span>1</span></span></span></td></tr><tr><td>Linear at +45°</td><td><span class=nw><span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span>1</span></span></span></td></tr><tr><td>Linear at −45°</td><td><span class=nw><span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span>−1</span></span></span></td></tr><tr><td>Linear at angle <var>θ</var></td><td><span class=nw><span class="mx c1"><span>cos <var>θ</var></span><span>sin <var>θ</var></span></span></span></td></tr><tr><td>Right circular (clockwise)</td><td><span class=nw><span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span>−<var>i</var></span></span></span></td></tr><tr><td>Left circular (counterclockwise)</td><td><span class=nw><span class=fr><span>1</span><span>√2</span></span><span class="mx c1"><span>1</span><span><var>i</var></span></span></span></td></tr><tr><td>Elliptical, major axis along <var>x</var>, axis ratio tan <var>χ</var> (right-handed for <var>χ</var> &gt; 0)</td><td><span class=nw><span class="mx c1"><span>cos <var>χ</var></span><span>−<var>i</var> sin <var>χ</var></span></span></span></td></tr></table>
+<p>Two states are <i>orthogonal</i> when their inner product vanishes, <b><var>E</var></b><sub>1</sub><sup>†</sup><b><var>E</var></b><sub>2</sub> = <var>E</var><sub>1<var>x</var></sub><sup>*</sup><var>E</var><sub>2<var>x</var></sub> + <var>E</var><sub>1<var>y</var></sub><sup>*</sup><var>E</var><sub>2<var>y</var></sub> = 0. Horizontal and vertical are orthogonal, so are +45° and −45°, and so are right and left circular. Any polarization can be written as a combination of either member of such a pair, just as any vector can be split along two perpendicular axes.</p>
+
+<h2 id="s3">3. Jones matrices of optical elements</h2>
+<p>An ideal polarizer, waveplate or rotator responds <i>linearly</i> to the field: double the input field and the output doubles; send in a sum of two fields and the output is the sum of the two outputs. Every linear map of a two-component vector is a 2 × 2 matrix, so each element is described by a <i>Jones matrix</i> <var>M</var>:</p>
+<div class="eq"><span><b><var>E</var></b><sub>out</sub><span class=op>=</span><var>M</var><b><var>E</var></b><sub>in</sub>.</span><span class=n>(3.1)</span></div>
+
+<h3>3.1 Turning an element</h3>
+<p>Most elements have a special axis. It is easiest to write <var>M</var><sub>0</sub>, the matrix with that axis along <var>x</var>, and then turn the element. Turning the element by <var>θ</var> counterclockwise is the same as turning the light by −<var>θ</var>, applying <var>M</var><sub>0</sub>, and turning back:</p>
+<div class="eq"><span><var>M</var>(<var>θ</var>)<span class=op>=</span><var>R</var>(<var>θ</var>)<var>M</var><sub>0</sub><var>R</var>(−<var>θ</var>),&emsp;<var>R</var>(<var>θ</var>)<span class=op>=</span><span class="mx c2"><span>cos <var>θ</var></span><span>−sin <var>θ</var></span><span>sin <var>θ</var></span><span>cos <var>θ</var></span></span>.</span><span class=n>(3.2)</span></div>
+
+<h3>3.2 Linear polarizer</h3>
+<p>An ideal polarizer with transmission axis along the unit vector <b><var>ê</var></b> = (cos <var>θ</var>, sin <var>θ</var>) keeps the projection of the field on <b><var>ê</var></b> and removes the rest: <b><var>E</var></b><sub>out</sub> = <b><var>ê</var></b>(<b><var>ê</var></b> · <b><var>E</var></b><sub>in</sub>). In matrix form this is <b><var>ê</var></b><b><var>ê</var></b><sup>T</sup>:</p>
+<div class="eq"><span><var>P</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>0</span></span>,&emsp;<var>P</var>(<var>θ</var>)<span class=op>=</span><span class="mx c2"><span>cos²<var>θ</var></span><span>sin <var>θ</var> cos <var>θ</var></span><span>sin <var>θ</var> cos <var>θ</var></span><span>sin²<var>θ</var></span></span>.</span><span class=n>(3.3)</span></div>
+<div class="box"><b>Malus's law</b>Send in linear light at angle <var>α</var>, <b><var>E</var></b><sub>in</sub> = (cos <var>α</var>, sin <var>α</var>). Then <b><var>ê</var></b> · <b><var>E</var></b><sub>in</sub> = cos <var>θ</var> cos <var>α</var> + sin <var>θ</var> sin <var>α</var> = cos(<var>θ</var> − <var>α</var>), so <b><var>E</var></b><sub>out</sub> = cos(<var>θ</var> − <var>α</var>) <b><var>ê</var></b> and |<b><var>E</var></b><sub>out</sub>|² = cos²(<var>θ</var> − <var>α</var>). The transmitted intensity is <var>I</var> = <var>I</var><sub>in</sub> cos²(<var>θ</var> − <var>α</var>).</div>
+<p>Note that <var>P</var>² = <var>P</var>: a second polarizer at the same angle changes nothing.</p>
+
+<h3>3.3 Waveplates (linear retarders)</h3>
+<p>A waveplate is a slab of birefringent crystal cut so that light polarized along one axis (the <i>fast</i> axis) sees index <var>n</var><sub>f</sub> and light along the perpendicular <i>slow</i> axis sees a larger index <var>n</var><sub>s</sub>. Crossing a plate of thickness <var>d</var>, the two components gain phases <var>k</var><sub>0</sub><var>n</var><sub>f</sub><var>d</var> and <var>k</var><sub>0</sub><var>n</var><sub>s</sub><var>d</var>, where <var>k</var><sub>0</sub> = 2π/<var>λ</var><sub>0</sub>. Dropping the common phase, with the fast axis along <var>x</var>,</p>
+<div class="eq"><span><var>W</var><sub>0</sub>(<var>δ</var>)<span class=op>=</span><span class="mx c2"><span>1</span><span>0</span><span>0</span><span>e<sup><var>iδ</var></sup></span></span>,&emsp;<var>δ</var><span class=op>=</span><span class=fr><span>2π(<var>n</var><sub>s</sub> − <var>n</var><sub>f</sub>)<var>d</var></span><span><var>λ</var><sub>0</sub></span></span>.</span><span class=n>(3.4)</span></div>
+<p>The <i>retardance</i> <var>δ</var> is how far the slow component lags, in phase. Adding 2π to <var>δ</var> changes nothing, which is why thick "multi-order" plates can act like thin ones at one wavelength. Two cases are common:</p>
+<div class="eq"><span><span class=nw>quarter-wave, <var>δ</var> = π/2:&ensp;<span class="mx c2"><span>1</span><span>0</span><span>0</span><span><var>i</var></span></span>,</span>&emsp;<span class=nw>half-wave, <var>δ</var> = π:&ensp;<span class="mx c2"><span>1</span><span>0</span><span>0</span><span>−1</span></span>.</span></span><span class=n>(3.5)</span></div>
+<p>Applying (3.2) to the half-wave plate gives a matrix worth remembering:</p>
+<div class="eq"><span><var>H</var>(<var>θ</var>)<span class=op>=</span><span class="mx c2"><span>cos 2<var>θ</var></span><span>sin 2<var>θ</var></span><span>sin 2<var>θ</var></span><span>−cos 2<var>θ</var></span></span>.</span><span class=n>(3.6)</span></div>
+<p>Acting on linear light at angle <var>α</var> it gives (cos(2<var>θ</var> − <var>α</var>), sin(2<var>θ</var> − <var>α</var>)): linear light at 2<var>θ</var> − <var>α</var>, the mirror image of the input in the fast axis. A half-wave plate therefore turns linear polarization by twice the angle between the light and its fast axis.</p>
+
+<h3>3.4 Rotators</h3>
+<p>Optically active materials such as quartz along its optic axis, or a sugar solution, turn linear polarization by an angle <var>ρ</var> proportional to the path length, without changing its shape. The Jones matrix is simply the rotation matrix,</p>
+<div class="eq"><span><var>R</var>(<var>ρ</var>)<span class=op>=</span><span class="mx c2"><span>cos <var>ρ</var></span><span>−sin <var>ρ</var></span><span>sin <var>ρ</var></span><span>cos <var>ρ</var></span></span>,</span><span class=n>(3.7)</span></div>
+<p>with <var>ρ</var> &gt; 0 counterclockwise looking toward the source. Chemists call a substance dextrorotatory (+) when it turns the polarization clockwise as seen by an observer looking toward the source, so a dextrorotatory sample has <var>ρ</var> &lt; 0 in (3.7).</p>
+
+<h3>3.5 Absorbers</h3>
+<p>A neutral absorber of optical density OD multiplies the intensity by 10<sup>−OD</sup>, so it multiplies each field component by 10<sup>−OD/2</sup>: its matrix is 10<sup>−OD/2</sup> times the identity. A real (dichroic) polarizer absorbs differently along and across its axis:</p>
+<div class="eq"><span><var>D</var><sub>0</sub><span class=op>=</span><span class="mx c2"><span><var>t</var><sub>∥</sub></span><span>0</span><span>0</span><span><var>t</var><sub>⊥</sub></span></span>,&emsp;<var>t</var><span class=op>=</span>10<sup>−OD/2</sup>,</span><span class=n>(3.8)</span></div>
+<p>and the ideal polarizer (3.3) is the limit <var>t</var><sub>∥</sub> = 1, <var>t</var><sub>⊥</sub> = 0.</p>
+
+<h2 id="s4">4. Systems of elements</h2>
+<p>Light passing through elements 1, 2, …, <var>n</var> in that order is acted on first by <var>M</var><sub>1</sub>, then <var>M</var><sub>2</sub>, and so on, so the system matrix is the product with the <i>first</i> element on the <i>right</i>:</p>
+<div class="eq"><span><b><var>E</var></b><sub>out</sub><span class=op>=</span><var>M</var><sub><var>n</var></sub> ⋯ <var>M</var><sub>2</sub><var>M</var><sub>1</sub><b><var>E</var></b><sub>in</sub>.</span><span class=n>(4.1)</span></div>
+<p>Matrix multiplication does not commute, and neither do optical elements: a polarizer followed by a waveplate is not the same as a waveplate followed by a polarizer.</p>
+
+<div class="ex"><b>Example 4.1: Three polarizers</b>
+Unpolarized light of intensity <var>I</var><sub>0</sub> meets polarizers at 0°, 45° and 90°. The first passes <var>I</var><sub>0</sub>/2 (Section 6 shows why) and leaves the state (1, 0). Then
+<div class="eq"><span><var>P</var>(90°)<var>P</var>(45°)<span class="mx c1"><span>1</span><span>0</span></span><span class=op>=</span><var>P</var>(90°)<span class="mx c1"><span>½</span><span>½</span></span><span class=op>=</span><span class="mx c1"><span>0</span><span>½</span></span>,</span></div>
+so |<b><var>E</var></b>|² = ¼ and <var>I</var> = <var>I</var><sub>0</sub>/8. Without the middle polarizer, <var>P</var>(90°)(1, 0) = 0: no light. Adding a polarizer, which can only remove light, lets light through.</div>
+
+<div class="ex"><b>Example 4.2: Making circular light</b>
+Horizontal light meets a quarter-wave plate with its fast axis at 45°. From (3.2) and (3.5),
+<div class="eq"><span><var>Q</var>(45°)<span class=op>=</span><span class=fr><span>1</span><span>2</span></span><span class="mx c2"><span>1 + <var>i</var></span><span>1 − <var>i</var></span><span>1 − <var>i</var></span><span>1 + <var>i</var></span></span>,&emsp;<var>Q</var>(45°)<span class="mx c1"><span>1</span><span>0</span></span><span class=op>=</span><span class=fr><span>1 + <var>i</var></span><span>2</span></span><span class="mx c1"><span>1</span><span>−<var>i</var></span></span>.</span></div>
+Apart from the overall phase (1 + <var>i</var>)/√2, this is (1, −<var>i</var>)/√2: right circular light, with no loss of intensity. With the fast axis at −45° instead, the result is left circular.</div>
+
+<div class="ex"><b>Example 4.3: Telling right from left</b>
+A quarter-wave plate with fast axis along <var>x</var> sends right circular light to (1, −<var>i</var>·<var>i</var>)/√2 = (1, 1)/√2, linear at +45°, and left circular light to (1, −1)/√2, linear at −45°. A polarizer at +45° after the plate therefore passes all of the right circular light and none of the left.</div>
+
+<h2 id="s5">5. Eigenpolarizations</h2>
+<p>An <i>eigenpolarization</i> of an element is a state that comes out with the same shape it went in: <var>M</var><b><var>E</var></b> = <var>λ</var><b><var>E</var></b>. The eigenvalue <var>λ</var> tells what happens to that state: |<var>λ</var>|² is the fraction of intensity passed and arg <var>λ</var> is the phase it picks up.</p>
+<ul>
+<li><b>Polarizer:</b> light along the axis (<var>λ</var> = 1) and across it (<var>λ</var> = 0).</li>
+<li><b>Waveplate:</b> light along the fast axis (<var>λ</var> = 1) and along the slow axis (<var>λ</var> = e<sup><var>iδ</var></sup>). A waveplate is a linear retarder: it delays one linear state relative to the other.</li>
+<li><b>Rotator:</b> no linear state survives a rotation, but the circular ones do: <var>R</var>(<var>ρ</var>)(1, −<var>i</var>) = e<sup><var>iρ</var></sup>(1, −<var>i</var>) and <var>R</var>(<var>ρ</var>)(1, <var>i</var>) = e<sup>−<var>iρ</var></sup>(1, <var>i</var>). A rotator is a <i>circular</i> retarder: it delays one circular state relative to the other by 2<var>ρ</var>. This is the physical origin of optical activity: the material has slightly different indices for right and left circular light.</li>
+</ul>
+<p>Any input can be split into the two eigenpolarizations; each is multiplied by its eigenvalue; the output is their sum. This is often the quickest way to predict what an element does.</p>
+
+<h2 id="s6">6. Beyond Jones: unpolarized light and Stokes parameters</h2>
+<p>A Jones vector assumes a fixed phase relation between <var>E<sub>x</sub></var> and <var>E<sub>y</sub></var>. Light from the sun or a bulb is <i>unpolarized</i>: its polarization changes randomly far faster than any detector responds, so no single Jones vector describes it. What a detector can measure are time averages of products of the field components, collected in the <i>coherency matrix</i></p>
+<div class="eq"><span><var>J</var><span class=op>=</span>⟨<b><var>E</var></b><b><var>E</var></b><sup>†</sup>⟩<span class=op>=</span><span class="mx c2"><span>⟨|<var>E<sub>x</sub></var>|²⟩</span><span>⟨<var>E<sub>x</sub></var><var>E<sub>y</sub></var><sup>*</sup>⟩</span><span>⟨<var>E<sub>y</sub></var><var>E<sub>x</sub></var><sup>*</sup>⟩</span><span>⟨|<var>E<sub>y</sub></var>|²⟩</span></span>,&emsp;<var>J</var>′<span class=op>=</span><var>M</var><var>J</var><var>M</var><sup>†</sup>.</span><span class=n>(6.1)</span></div>
+<p>The intensity is the trace, <var>I</var> ∝ tr <var>J</var>. Because the same Jones matrices appear in (6.1), nothing about the elements has to change. Unpolarized light has <var>J</var> = (<var>I</var>/2) times the identity: equal average intensity along every axis and no correlation between components. Through any ideal polarizer, tr(<var>PJP</var><sup>†</sup>) = (<var>I</var>/2) tr(<var>P</var>²) = (<var>I</var>/2) tr <var>P</var> = <var>I</var>/2, since <var>P</var>² = <var>P</var> and tr <var>P</var> = cos²<var>θ</var> + sin²<var>θ</var> = 1. This is the familiar rule that a polarizer passes half of unpolarized light.</p>
+<p>The four real numbers in <var>J</var> are often rewritten as the <i>Stokes parameters</i>:</p>
+<div class="eq"><span><var>S</var><sub>0</sub> = <var>J<sub>xx</sub></var> + <var>J<sub>yy</sub></var>,&ensp;<var>S</var><sub>1</sub> = <var>J<sub>xx</sub></var> − <var>J<sub>yy</sub></var>,&ensp;<var>S</var><sub>2</sub> = 2 Re <var>J<sub>xy</sub></var>,&ensp;<var>S</var><sub>3</sub> = 2 Im <var>J<sub>xy</sub></var>.</span><span class=n>(6.2)</span></div>
+<p><var>S</var><sub>0</sub> is the intensity, <var>S</var><sub>1</sub> compares horizontal with vertical, <var>S</var><sub>2</sub> compares +45° with −45°, and <var>S</var><sub>3</sub> compares right with left circular (with the sign choice of this page, <var>S</var><sub>3</sub> = +<var>S</var><sub>0</sub> for right circular light). The <i>degree of polarization</i> is <var>P</var> = √(<var>S</var><sub>1</sub>² + <var>S</var><sub>2</sub>² + <var>S</var><sub>3</sub>²)/<var>S</var><sub>0</sub>: 1 for fully polarized light, 0 for unpolarized, in between for partly polarized. In the Stokes description each element is a 4 × 4 <i>Mueller matrix</i>; Mueller matrices can also describe elements that scramble polarization, which Jones matrices cannot. Plotting (<var>S</var><sub>1</sub>, <var>S</var><sub>2</sub>, <var>S</var><sub>3</sub>)/<var>S</var><sub>0</sub> for fully polarized light gives a point on a unit sphere, the Poincaré sphere: linear states on the equator, circular states at the poles.</p>
+
+<h2 id="s7">7. Sign conventions</h2>
+<div class="box"><b>Check your book</b>
+This chapter writes the wave as e<sup><var>i</var>(<var>kz</var> − <var>ωt</var>)</sup>. Books that use e<sup><var>i</var>(<var>ωt</var> − <var>kz</var>)</sup> have every <var>i</var> replaced by −<var>i</var>: their right circular vector is (1, <var>i</var>)/√2 and their quarter-wave plate is diag(1, −<var>i</var>). Many books also keep an overall phase factor in waveplate matrices, such as e<sup>−<var>iπ</var>/4</sup> diag(1, <var>i</var>). Finally, "right circular" means clockwise looking toward the source in most optics texts but the opposite in much of engineering and some physics texts. None of these choices changes a measured intensity, but they do change how vectors and matrices look, so compare like with like.</div>
+
+<h2 id="s8">8. Exercises</h2>
+<ol class="exer">
+<li>Linear light at 30° meets a polarizer at 75°. What fraction of the intensity passes?
+<details><summary>Answer</summary>The angle between them is 45°, so cos²45° = 0.500.</details></li>
+<li>Show that two quarter-wave plates with fast axes at 45° act together as a half-wave plate at 45°.
+<details><summary>Answer</summary><var>Q</var>(45°)² = ¼[[(1 + <var>i</var>)² + (1 − <var>i</var>)², 2(1 + <var>i</var>)(1 − <var>i</var>)], [2(1 + <var>i</var>)(1 − <var>i</var>), (1 + <var>i</var>)² + (1 − <var>i</var>)²]] = [[0, 1], [1, 0]], which is <var>H</var>(45°) from (3.6).</details></li>
+<li>Left circular light meets an ideal polarizer at angle <var>θ</var>. Show that half the intensity passes, whatever <var>θ</var> is.
+<details><summary>Answer</summary><b><var>ê</var></b> · (1, <var>i</var>)/√2 = (cos <var>θ</var> + <var>i</var> sin <var>θ</var>)/√2 = e<sup><var>iθ</var></sup>/√2, whose squared magnitude is ½.</details></li>
+<li>A quartz plate has |<var>n</var><sub>s</sub> − <var>n</var><sub>f</sub>| ≈ 0.0091. How thick must it be to act as a half-wave plate for <var>λ</var><sub>0</sub> = 589 nm (zero order)?
+<details><summary>Answer</summary>Set <var>δ</var> = π in (3.4): <var>d</var> = <var>λ</var><sub>0</sub>/(2Δ<var>n</var>) = 589 nm/(2 × 0.0091) ≈ 32.4 µm.</details></li>
+<li>Unpolarized light of intensity <var>I</var><sub>0</sub> passes a polarizer at 0°, a rotator with <var>ρ</var> = 30°, and a polarizer at 90°. Find the final intensity.
+<details><summary>Answer</summary>After the first polarizer: <var>I</var><sub>0</sub>/2, state (1, 0). The rotator gives (cos 30°, sin 30°). The last polarizer keeps sin 30° = ½ of the field, so <var>I</var> = (<var>I</var><sub>0</sub>/2)(¼) = <var>I</var><sub>0</sub>/8.</details></li>
+<li>What does a half-wave plate at any angle <var>θ</var> do to right circular light?
+<details><summary>Answer</summary><var>H</var>(<var>θ</var>)(1, −<var>i</var>) = (cos 2<var>θ</var> − <var>i</var> sin 2<var>θ</var>, sin 2<var>θ</var> + <var>i</var> cos 2<var>θ</var>) = e<sup>−2<var>iθ</var></sup>(1, <var>i</var>): it becomes left circular, for every <var>θ</var>. Only the overall phase depends on <var>θ</var>.</details></li>
+<li>Find the eigenpolarizations of a quarter-wave plate with its fast axis at 45°.
+<details><summary>Answer</summary>Linear at +45° (eigenvalue 1, the fast axis) and linear at −45° (eigenvalue <var>i</var>, the slow axis).</details></li>
+</ol>
+
+<h2>Further reading</h2>
+<p>R. Clark Jones, "A New Calculus for the Treatment of Optical Systems I: Description and Discussion of the Calculus," <i>J. Opt. Soc. Am.</i> <b>31</b>, 488–493 (1941). Most undergraduate optics textbooks, for example Hecht's <i>Optics</i>, cover Jones vectors and matrices in their chapter on polarization. To try these matrices on any chain of elements, use the <a href="polarization-optics.html">polarization simulation</a>, whose "Jones matrices" section shows the numbers for the current setup.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',D2R=Math.PI/180;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function sig(v,n=3){if(!Number.isFinite(v))return'';if(Math.abs(v)<5e-10)return(0).toFixed(n-1);
+  const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))));let s=v.toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')}
+/* Figure 1: polarization ellipse from Ax, Ay and the phase difference */
+const DEF={ax:1,ay:.5,ph:-90};let S={...DEF},t0=performance.now();
+const syncs=[];
+function ctrl(box,c){
+  box.innerHTML=`<div class="lab"><label for="${c.id}">${c.html}</label><span style="color:var(--mut)">${c.unit}</span></div>
+  <div class="step"><button type="button" aria-label="Decrease ${c.name}">◀</button><input type="number" id="${c.id}" step="any"><button type="button" aria-label="Increase ${c.name}">▶</button></div>
+  <input type="range" aria-label="${c.name} slider" min="${c.min}" max="${c.max}" step="${c.step}">`;
+  const num=box.querySelector('input[type=number]'),r=box.querySelector('input[type=range]'),[dn,up]=box.querySelectorAll('.step button');
+  const sync=()=>{r.value=S[c.k];num.value=c.fmt(S[c.k])};
+  const set=v=>{if(Number.isFinite(v))S[c.k]=clamp(v,c.min,c.max);sync();draw()};
+  r.oninput=()=>set(+r.value);num.onchange=()=>set(+num.value);
+  dn.onclick=()=>set(S[c.k]-c.step);up.onclick=()=>set(S[c.k]+c.step);syncs.push(sync);sync()}
+ctrl($('fAx'),{k:'ax',id:'nAx',name:'amplitude Ax',html:'<var>A<sub>x</sub></var>',unit:'',min:0,max:1,step:.05,fmt:v=>v.toFixed(2)});
+ctrl($('fAy'),{k:'ay',id:'nAy',name:'amplitude Ay',html:'<var>A<sub>y</sub></var>',unit:'',min:0,max:1,step:.05,fmt:v=>v.toFixed(2)});
+ctrl($('fPh'),{k:'ph',id:'nPh',name:'phase difference',html:'Phase difference <var>φ</var> = <var>φ<sub>y</sub></var> − <var>φ<sub>x</sub></var>',unit:'degrees',min:-180,max:180,step:5,fmt:v=>v.toFixed(0)});
+$('ellReset').onclick=()=>{S={...DEF};syncs.forEach(f=>f());draw()};
+const svg=$('ell'),C=110,Rr=88;
+function el(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+el('line',{class:'ax',x1:C-Rr-12,x2:C+Rr+12,y1:C,y2:C});el('line',{class:'ax',x1:C,x2:C,y1:C-Rr-12,y2:C+Rr+12});
+const tx=el('text',{x:C+Rr+6,y:C-6});tx.textContent='x';const ty=el('text',{x:C+6,y:C-Rr-4});ty.textContent='y';
+el('circle',{cx:C,cy:C,r:Rr,fill:'none',style:'stroke:var(--grid)'});
+const path=el('path',{fill:'none',style:'stroke:var(--acc)','stroke-width':2.5});
+const vec=el('line',{style:'stroke:var(--acc)','stroke-width':3,'stroke-linecap':'round'}),dot=el('circle',{r:5,style:'fill:var(--acc)'});
+const head=el('path',{style:'fill:var(--acc)'});
+/* field at z = 0 for E = Re[(Ax, Ay e^{i phi}) e^{-i w t}] */
+const F=(wt)=>[S.ax*Math.cos(wt),S.ay*Math.cos(wt-S.ph*D2R)];
+function draw(){let d='';for(let j=0;j<=96;j++){const[x,y]=F(2*Math.PI*j/96);d+=(j?'L':'M')+(C+x*Rr).toFixed(1)+' '+(C-y*Rr).toFixed(1)}path.setAttribute('d',d);
+  /* arrowhead on the ellipse showing the sense of rotation */
+  const[a,b]=F(.35),[c,e]=F(.5),X=C+c*Rr,Y=C-e*Rr,ang=Math.atan2(-(e-b),c-a);
+  head.setAttribute('d',Math.hypot(c-a,e-b)<1e-6?'':`M${X+9*Math.cos(ang)} ${Y+9*Math.sin(ang)}L${X+7*Math.cos(ang+2.3)} ${Y+7*Math.sin(ang+2.3)}L${X+7*Math.cos(ang-2.3)} ${Y+7*Math.sin(ang-2.3)}Z`);
+  const p=((S.ph%360)+540)%360-180,shape=(S.ax===0||S.ay===0||Math.abs(Math.sin(p*D2R))<1e-9)?'linear':(Math.abs(S.ax-S.ay)<1e-9&&Math.abs(Math.abs(p)-90)<1e-9)?'circular':'elliptical';
+  const hand=shape==='linear'?'':(p>0?', left-handed (counterclockwise)':', right-handed (clockwise)');
+  const n=Math.hypot(S.ax,S.ay)||1,re=S.ay*Math.cos(p*D2R)/n,im=S.ay*Math.sin(p*D2R)/n;
+  const cz=(r,i)=>Math.abs(i)<5e-4?sig(r):Math.abs(r)<5e-4?sig(i)+'<var>i</var>':sig(r)+(i<0?' − ':' + ')+sig(Math.abs(i))+'<var>i</var>';
+  $('ellOut').innerHTML=`Normalized Jones vector <span class="mx c1"><span>${sig(S.ax/n)}</span><span>${cz(re,im)}</span></span><br><b>${shape[0].toUpperCase()+shape.slice(1)}</b>${hand}.`}
+function tick(now){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const[x,y]=F((now-t0)/1000*2.2);
+  vec.setAttribute('x1',C);vec.setAttribute('y1',C);vec.setAttribute('x2',C+x*Rr);vec.setAttribute('y2',C-y*Rr);dot.setAttribute('cx',C+x*Rr);dot.setAttribute('cy',C-y*Rr)}
+  requestAnimationFrame(tick)}
+draw();requestAnimationFrame(tick);
+/* theme (shared 'theme' key) */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)'),btn=$('theme');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{const d=isDark(),t=d?'Switch to light mode':'Switch to dark mode';
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="display:block;width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
+  btn.title=t;btn.setAttribute('aria-label',t)};
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}label()};
+mq.addEventListener('change',label);addEventListener('pageshow',()=>{try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}label()});label();
+}
+</script>
+</main></body></html>
